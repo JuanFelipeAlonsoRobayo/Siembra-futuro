@@ -1,0 +1,21 @@
+flowchart TD
+    A["Padre ingresa: Alias, FechaNacimiento,\nSexoRegistrado, Municipio (DANE)"] --> B{"Validación PerfilFamiliar\n¿Fecha válida y sin PII prohibida?"}
+    B -- "No" --> B1["Rechazar con error explícito\n(Ley 1581 / DIVIPOLA)"]
+    B -- "Sí" --> C["Calcular edad exacta en años\na fecha de referencia"]
+
+    C --> D["BC NormativaYTramites:\nEvaluar reglas oficiales por edad y sexo"]
+    D --> D1["Clasificar trámites:\nVENCIDO / ACTUAL / FUTURO"]
+
+    C --> E{"¿Edad entre 3 y 17 años?"}
+    E -- "Sí" --> E1["BC OfertaEducativaYBecas:\nListar colegios del municipio\nordenados por Saber 11"]
+    E -- "No" --> E2["Omitir bloque de colegios"]
+
+    C --> F{"¿Edad >= 15 años?"}
+    F -- "Sí" --> F1["BC OfertaEducativaYBecas:\nListar programas SNIES del municipio\n+ Evaluar Gratuidad v8 + ICETEX"]
+    F -- "No" --> F2["Omitir bloque universitario"]
+
+    D1 --> G["Renderizar LineaDeTiempo unificada\ncon fuentes oficiales citadas"]
+    E1 --> G
+    E2 --> G
+    F1 --> G
+    F2 --> G

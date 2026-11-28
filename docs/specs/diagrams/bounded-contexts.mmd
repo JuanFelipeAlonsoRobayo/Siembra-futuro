@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph External["Fuentes Públicas Colombia (Batch / MCP)"]
+        ICFES["ICFES Saber 11 (.xlsx / datos.gov.co)"]
+        MEN["MEN / SNIES (Programas 2p93-tnnf)"]
+        NORMAS["Registraduría / MinSalud / SUIT / Ley 1861 / Gratuidad v8"]
+    end
+
+    ACL["Anti-Corruption Layer (ACL)\nNormalización DIVIPOLA (5 dígitos) y Versionado"]
+
+    subgraph GenAI["Capa Asistiva GenAI (Solo Lectura / Explicación)"]
+        MCP["MCP Servers\n(datos-abiertos-colombia-mcp / suit-normativa-mcp)"]
+        AGENT["Server-Side Agent + RAG Normativo\n(Genera ExplicacionNormativa con cita literal)"]
+    end
+
+    subgraph Core["Siembra Futuro (Núcleo Determinista — Monolito Modular)"]
+        PF["BC1: PerfilFamiliar (Stateless / Local-First)\nAgregado: Hijo\nVO: Alias, FechaNacimiento,\nSexoRegistrado, Municipio"]
+        NT["BC2: NormativaYTramites\nAgregado: LineaDeTiempoTramites\nMotor Determinista (8 TramiteNormativo)"]
+        OE["BC3: OfertaEducativaYBecas\nAgregado: CatalogoEducativoMunicipal\nSaber 11, SNIES, Gratuidad v8, Andrés Bello"]
+    end
+
+    ICFES --> ACL
+    MEN --> ACL
+    NORMAS --> ACL
+    ACL --> NT
+    ACL --> OE
+
+    NORMAS --> MCP
+    MEN --> MCP
+    MCP --> AGENT
+    AGENT -- "ExplicacionNormativa\n(Inmutable ante EstadoTramite / EvaluacionGratuidad)" --> NT
+    AGENT -- "ExplicacionNormativa" --> OE
+
+    PF -- "Published Language\n(PerfilEvaluacionHijo)" --> NT
+    PF -- "Published Language\n(Edad + CodigoDane)" --> OE
