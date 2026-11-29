@@ -12,7 +12,7 @@ flowchart LR
         AGENT["Server-Side Agent + RAG Normativo\n(Genera ExplicacionNormativa con cita literal)"]
     end
 
-    subgraph Core["Siembra Futuro (Núcleo Determinista — Monolito Modular)"]
+    subgraph Core["Siembra Futuro (Núcleo Determinista - Monolito Modular)"]
         PF["BC1: PerfilFamiliar (Stateless / Local-First)\nAgregado: Hijo\nVO: Alias, FechaNacimiento,\nSexoRegistrado, Municipio"]
         NT["BC2: NormativaYTramites\nAgregado: LineaDeTiempoTramites\nMotor Determinista (8 TramiteNormativo)"]
         OE["BC3: OfertaEducativaYBecas\nAgregado: CatalogoEducativoMunicipal\nSaber 11, SNIES, Gratuidad v8, Andrés Bello"]

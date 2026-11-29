@@ -15,6 +15,20 @@ En Colombia, la información oficial que un padre o acudiente necesita para acom
 ### Demostración de inexistencia de solución equivalente
 No existe en Colombia una solución pública ni comercial de libre acceso que, a partir de **tres datos normativos no identificables** (`FechaNacimiento`, `SexoRegistrado` y `Municipio` con `codigoDane`) más una etiqueta anónima (`Alias`), consolide de manera **determinista** una línea de tiempo unificada de trámites normativos, colegios ordenados por desempeño Saber 11 y elegibilidad a gratuidad en educación superior.
 
+#### Evidencia de búsqueda de soluciones equivalentes (corte: 2026-11-29)
+
+Se consultaron portales oficiales y motores de búsqueda con consultas sobre trámites por edad, colegios Saber 11, gratuidad y asistentes familiares. Se aplicaron cuatro criterios de equivalencia: (1) línea de tiempo unificada por hijo; (2) integración de trámites + colegios + educación superior; (3) filtros por edad, sexo y municipio DANE; (4) acceso libre sin PII ni login obligatorio y reglas deterministas citadas.
+
+| Alternativa | Cobertura | Brecha |
+|---|---|---|
+| GOV.CO / Carpeta Ciudadana Digital | Ventanilla única de trámites del adulto autenticado | Sin perfil de hijo ni proyección cronológica |
+| SUIT / Registraduría | Fichas y trámites de identificación puntuales | Sin integración con salud, colegios o educación superior |
+| ICFES / rankings escolares (Milton Ochoa, Supertest, ICFES Analytics, Micole, ColegiosColombia) | Consulta y ranking de colegios por municipio/puntaje | Solo cubren el frente escolar |
+| SNIES/MEN e ICETEX | Oferta de educación superior y requisitos de Gratuidad | Portales separados; cruce manual de elegibilidad |
+| Falalá | Guías y asistente conversacional para familias | No es un motor determinista ni evalúa Gratuidad |
+
+**Conclusión:** a la fecha de corte no se encontró una solución gratuita que cumpla los cuatro criterios; las alternativas son parciales y persiste la brecha de una línea de tiempo determinista, unificada y sin PII. El detalle y las fuentes se documentan en `docs/entregable-1/grupo-4-e1.md` §3.1.1.
+
 ### Justificación de criticidad y riesgo
 1. **Riesgo de pérdida de derechos y oportunidades**: Omitir ventanas críticas (registro civil en el primer mes, renovación de TI a los 14 años, inscripción Saber 11 a los 16-17, definición de situación militar a los 18 en hombres o postulación a Gratuidad) genera multas, bloqueos administrativos o pérdida de financiación universitaria.
 2. **Criticidad legal de protección de datos (Ley 1581 de 2012)**: Tratar datos de niños, niñas y adolescentes es especialmente sensible en Colombia (Art. 7, Ley 1581). **Mitigación**: diseño *privacy-by-minimal-data*; no se solicita ni almacena NUIP, documento de identidad, nombre completo real ni historia clínica (solo `alias`, fecha de nacimiento, sexo registrado y municipio).

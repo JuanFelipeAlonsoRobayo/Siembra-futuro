@@ -4,11 +4,11 @@
 
 ## 1. Equipo
 
-- **Grupo**: `Grupo #4`
+- **Grupo**: `Grupo 04`
 - **Integrantes**:
   - `Juan Felipe Alonso Robayo` — `Alonsofelipe8888@gmail.com`
-  - `[Nombre Completo 2]` — `[correo2]`
-  - `[Nombre Completo 3]` — `[correo3]`
+  - `Edgar Fernando Vega Morales` — `ferchogmv15@gmail.com`
+  - `[Nombre Completo 3 — pendiente por confirmar]` — `[correo3]`
 
 ---
 
@@ -36,6 +36,30 @@ En Colombia, la información oficial que un padre necesita sobre cada hijo está
 | **MEN / SNIES e ICETEX** | Catálogo de programas, Gratuidad v8 y créditos | Portales separados; exige cruce manual de requisitos de elegibilidad |
 
 No existe una plataforma pública o comercial de libre acceso en Colombia que unifique estos cinco frentes en una línea de tiempo determinista usando únicamente **datos mínimos no identificables**.
+
+#### 3.1.1 Evidencia de búsqueda de soluciones equivalentes (corte: 2026-11-29)
+
+Se realizó una búsqueda exploratoria el **29 de noviembre de 2026** en motores de búsqueda web y portales oficiales, con consultas como: *"plataforma integral trámites hijos colegios universidades Colombia"*, *"aplicación trámites registro civil tarjeta de identidad Colombia"*, *"consultar colegios puntaje Saber 11 por municipio"*, *"simulador elegibilidad gratuidad educación superior Colombia"*, *"línea de tiempo trámites hijos Colombia"* y *"Carpeta Ciudadana Colombia"*.
+
+**Criterios de equivalencia aplicados:**
+1. Línea de tiempo unificada por hijo (0–18+ años).
+2. Integración de trámites normativos + colegios Saber 11 + educación superior/Gratuidad.
+3. Filtros por edad, sexo registrado y municipio (código DANE).
+4. Acceso libre, sin PII ni login obligatorio, y reglas deterministas con cita oficial.
+
+| Alternativa encontrada | Qué cubre | Brecha frente a Siembra Futuro |
+|---|---|---|
+| **GOV.CO** (Portal Único del Estado) y **Carpeta Ciudadana Digital** | GOV.CO busca entre más de 74.000 trámites; Carpeta Ciudadana reúne 114 documentos e historial del adulto autenticado | GOV.CO es un buscador genérico por trámite y Carpeta Ciudadana exige cédula y registro de mayor de edad; no crea perfil de hijo ni línea de tiempo por edad/sexo |
+| **SUIT – Función Pública** | Fichas técnicas de trámites de todas las entidades | Buscador institucional sin perfil familiar ni proyección cronológica |
+| **Registraduría Nacional** | Requisitos y estado de registro civil, tarjeta de identidad y cédula | Trámites aislados; no integra salud, colegios ni educación superior |
+| **ICFES / datos.gov.co** | Resultados agregados Saber 11 y series históricas | Datos crudos o visores estadísticos; sin recomendación por hijo ni cruce con trámites |
+| **Rankings y directorios escolares** (Milton Ochoa, Supertest, ICFES Analytics, Micole, ColegiosColombia) | Búsqueda y ranking de colegios por municipio o puntaje | Cubren solo el frente escolar; no incluyen trámites, gratuidad ni perfil de hijo |
+| **SNIES/MEN e ICETEX** | Consulta de programas de educación superior y requisitos de Gratuidad | Portales separados; el padre debe cruzar manualmente oferta, municipio y elegibilidad |
+| **Falalá** (asistente familiar con IA) | Guías de trámites, lugares, cursos y actividades para familias; app gratuita | Asistente conversacional y directorio, no un motor determinista con línea de tiempo, reglas versionadas ni evaluación de Gratuidad |
+
+**Conclusión:** a la fecha de corte no se encontró una plataforma pública o comercial gratuita que cumpla simultáneamente los cuatro criterios. Las alternativas existentes son valiosas pero **parciales**: GOV.CO/Carpeta Ciudadana resuelven la ventanilla del adulto; SUIT/Registraduría cubren trámites puntuales; los rankings escolares cubren solo colegios; SNIES/ICETEX cubren solo educación superior; y Falalá ofrece guías y un asistente conversacional, pero no una proyección determinista por hijo. Persiste la brecha de una **línea de tiempo unificada, determinista y sin PII** que integre los tres frentes.
+
+**Fuentes consultadas:** `gov.co`, `carpetaciudadana.and.gov.co`, `registraduria.gov.co`, `icfes.gov.co/estadisticas-oficiales`, `snies.mineducacion.gov.co/portal/CONSULTAS-PUBLICAS/`, `web.icetex.gov.co/ies/politica-de-gratuidad`, `falala.tech`, `miltonochoa.com.co/ranking-colegios`, `supertest.co/resultados/colegios`, `icfes-analytics.com`, `micole.net/co`, `colegioscolombia.org`.
 
 ### 3.2 Criticidad y análisis de riesgo
 1. **Impacto legal y financiero familiar**: Incumplir ventanas de edad (registro civil en el primer mes, Saber 11, libreta militar a los 18 en hombres, postulación a Gratuidad) deriva en sanciones, retrasos escolares o pérdida de financiación.
@@ -127,7 +151,7 @@ El repositorio está configurado para **OpenCode** mediante `AGENTS.md` (reglas 
 2. **`spec-rtm-auditor`** (`.opencode/skills/spec-rtm-auditor/SKILL.md`): Audita trazabilidad bidireccional (`sdd.md` ↔ `*.feature`), cumplimiento del Lenguaje Ubicuo, rigor cuantitativo de NFRs, ausencia de PII prohibida y actualiza automáticamente `docs/specs/rtm.csv`.
 
 ### Informe de correcciones de alucinaciones y defectos (evidencia real en OpenCode)
-Al ejecutar `spec-rtm-auditor` en **OpenCode**, la skill emitió un estado inicial `FAIL` y detectó **6 defectos reales** que fueron corregidos antes de etiquetar `v0.1.0`:
+Al ejecutar `spec-rtm-auditor` en **OpenCode**, la skill emitió un estado inicial `FAIL` y detectó **5 defectos reales** que fueron corregidos antes de etiquetar `v0.1.0`, además de **2 validaciones adicionales** de las skills:
 1. **CRÍTICO (`rtm.csv`)**: Comas sin entrecomillar en el campo `resumen` de `NFR-04` desplazaban las columnas (9 en vez de 7). Corregido con entrecomillado CSV y validado con `csv.DictReader`.
 2. **MEDIO (`RF-02`, granularidad temporal)**: `RangoEdad` solo manejaba años enteros, impidiendo evaluar `VENCIDO` tras el primer mes (30 días) en *Registro civil de nacimiento*. Se agregó unidad `DIAS | ANIOS` y escenario borde (27 vs 32 días).
 3. **MEDIO (`RF-02`, cardinalidad)**: Se desambigüó la Tarjeta de Identidad en 2 `TramiteNormativo` separados (primera vez 7 años y renovación 14 años, total 8 trámites) con escenario `@RF-02` a los 14 años.
