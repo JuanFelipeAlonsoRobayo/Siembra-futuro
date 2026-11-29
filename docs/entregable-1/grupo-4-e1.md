@@ -8,7 +8,7 @@
 - **Integrantes**:
   - `Juan Felipe Alonso Robayo` — `Alonsofelipe8888@gmail.com`
   - `Edgar Fernando Vega Morales` — `ferchogmv15@gmail.com`
-  - `[Nombre Completo 3 — pendiente por confirmar]` — `[correo3]`
+  - `Juan David Carranza Sánchez` — `jdcarranzas@unal.edu.co`
 
 ---
 
