@@ -24,7 +24,8 @@ Plataforma de software **determinista** para padres y acudientes en Colombia que
 │   │   ├── ADR-001-stack.md                       # Next.js + TypeScript + PostgreSQL (Monolito Modular)
 │   │   └── ADR-002-datos-y-genai.md               # Normalización DIVIPOLA, Local-First y RAG/MCP
 │   ├── entregable-1/
-│   │   └── grupo-4-e1.md                          # Informe técnico Entregable 1
+│   │   ├── grupo-4-e1.md                          # Informe técnico Entregable 1
+│   │   └── grupo-4-e1.pdf                         # PDF de entrega (diagramas + Anexo A RTM)
 │   └── specs/
 │       ├── ddd.md                                 # Problema en Colombia, Bounded Contexts, Lenguaje Ubicuo, Agregados
 │       ├── sdd.md                                 # Requisitos Funcionales (RF-01..RF-06) y NFRs cuantitativos (NFR-01..NFR-05)
@@ -38,6 +39,8 @@ Plataforma de software **determinista** para padres y acudientes en Colombia que
 │           ├── colegios-saber11.feature
 │           ├── universidades-becas.feature
 │           └── nfrs-calidad.feature
+├── scripts/
+│   └── build_report_pdf.py                        # Markdown + Mermaid -> PDF (Edge headless)
 ```
 
 ---
@@ -50,3 +53,13 @@ Plataforma de software **determinista** para padres y acudientes en Colombia que
 El repositorio incluye dos skills reutilizables en `.opencode/skills/`:
 - `spec-rtm-auditor`: valida trazabilidad bidireccional `SDD ↔ BDD ↔ RTM`, Lenguaje Ubicuo, NFRs cuantitativos y cero PII (`Resultado: PASS`, 11/11 requisitos, 23 escenarios).
 - `ddd-to-bdd-impact`: evalúa cambios normativos de forma incremental sin reescribir especificaciones desde cero.
+
+## Generación del PDF del Entregable 1
+`docs/entregable-1/grupo-4-e1.pdf` se regenera desde el Markdown con:
+
+```bash
+python scripts/build_report_pdf.py            # reutiliza los SVG ya renderizados
+python scripts/build_report_pdf.py --force-mermaid   # vuelve a renderizar los diagramas
+```
+
+El script renderiza los diagramas Mermaid (`@mermaid-js/mermaid-cli`), convierte el Markdown a HTML con tablas y bloques Gherkin, construye el Anexo A desde `docs/specs/rtm.csv`, imprime a PDF con Microsoft Edge headless y numera las páginas. Requiere Python 3.10+, `markdown`, `pymupdf` (opcional), Node.js y Edge.
