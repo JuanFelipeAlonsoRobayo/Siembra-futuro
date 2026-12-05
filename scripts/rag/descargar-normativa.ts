@@ -82,6 +82,8 @@ function limpiarPdfMinEducacion(texto: string): string {
     .filter(
       (l) =>
         !/^Ministerio de Educación Nacional\s+Página/.test(l.trim()) &&
+        // Encabezado de cada página en el modo `-raw`: aparece solo en su línea y corta párrafos.
+        l.trim() !== 'Ministerio de Educación Nacional' &&
         !/^Página \| \d+$/.test(l.trim()) &&
         !/^(Dirección: Calle 43|Conmutador:|Línea Gratuita:)/.test(l.trim()) &&
         !/^_{5,}$/.test(l.trim()) &&
@@ -111,7 +113,9 @@ async function main() {
     if (doc.formato === 'pdf') {
       const ruta = join(temporal, `${doc.id}.pdf`);
       writeFileSync(ruta, contenido);
-      const crudo = execFileSync('pdftotext', ['-enc', 'UTF-8', ruta, '-'], { encoding: 'utf8' });
+      const crudo = execFileSync('pdftotext', ['-raw', '-enc', 'UTF-8', ruta, '-'], {
+        encoding: 'utf8',
+      });
       texto = limpiarPdfMinEducacion(unificarSaltos(crudo));
     } else {
       texto = htmlATexto(unificarSaltos(contenido.toString('utf8')));

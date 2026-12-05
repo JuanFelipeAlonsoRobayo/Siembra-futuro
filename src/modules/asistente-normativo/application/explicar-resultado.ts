@@ -42,6 +42,19 @@ async function conTiempoLimite<T>(
   }
 }
 
+/**
+ * Categoría de una falla del generador para el evento de degradación (observabilidad). Solo el
+ * tipo de error, nunca el mensaje ni la respuesta del modelo: `HTTP_429` (cuota), `HTTP_503`
+ * (modelo saturado), `RESPUESTA_INVALIDA` (JSON o esquema inválido) o `OTRO`.
+ */
+export function causaDeFalla(error: unknown): string {
+  const status = (error as { status?: unknown } | null)?.status;
+  if (typeof status === 'number' && Number.isInteger(status)) return `HTTP_${status}`;
+  const nombre = (error as { name?: unknown } | null)?.name;
+  if (nombre === 'ZodError' || error instanceof SyntaxError) return 'RESPUESTA_INVALIDA';
+  return 'OTRO';
+}
+
 /** Fragmentos del artículo que fundamenta la regla, en orden; si no está, el mejor rankeado. */
 function citaExtractiva(fragmentos: readonly FragmentoRecuperado[], articulo: string) {
   const delArticulo = fragmentos
@@ -71,7 +84,7 @@ export async function explicarResultado(
     estado: resultado.estado,
     referenciaNormativa: resultado.referenciaNormativa,
   };
-  const publicar = async (explicacion: ExplicacionNormativa) => {
+  const publicar = async (explicacion: ExplicacionNormativa, causa?: string) => {
     await deps.eventos.publicar({
       nombre: explicacion.degradado ? 'ExplicacionDegradada' : 'ExplicacionGenerada',
       version: 1,
@@ -81,6 +94,7 @@ export async function explicarResultado(
         tema: explicacion.tema,
         modo: explicacion.modo,
         ...(explicacion.motivoDegradacion ? { motivo: explicacion.motivoDegradacion } : {}),
+        ...(causa ? { causa } : {}),
       },
     });
     return Object.freeze(explicacion);
@@ -105,6 +119,7 @@ export async function explicarResultado(
   if (!deps.generador) return publicar({ ...extractiva, degradado: false });
 
   let motivo: MotivoDegradacion;
+  let causa: string | undefined;
   try {
     const generador = deps.generador;
     const salida = await conTiempoLimite(
@@ -132,6 +147,7 @@ export async function explicarResultado(
     motivo = 'CITA_NO_VERIFICADA';
   } catch (error) {
     motivo = error instanceof TiempoAgotado ? 'TIEMPO_AGOTADO' : 'GENERADOR_NO_DISPONIBLE';
+    if (motivo === 'GENERADOR_NO_DISPONIBLE') causa = causaDeFalla(error);
   }
-  return publicar({ ...extractiva, degradado: true, motivoDegradacion: motivo });
+  return publicar({ ...extractiva, degradado: true, motivoDegradacion: motivo }, causa);
 }

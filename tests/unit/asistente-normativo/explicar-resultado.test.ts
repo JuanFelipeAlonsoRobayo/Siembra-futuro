@@ -7,6 +7,7 @@ import {
   type IndiceNormativo,
   type ResultadoDeterminista,
 } from '@/modules/asistente-normativo';
+import { causaDeFalla } from '@/modules/asistente-normativo/application/explicar-resultado';
 import { construirPrompt } from '@/modules/asistente-normativo/infrastructure/generador-gemini';
 import { EventBusEnMemoria, type EventoDominio } from '@/shared/kernel';
 
@@ -174,6 +175,38 @@ describe('explicarResultado — guardia determinista de RF-06 (CAL-03)', () => {
     expect(prompt).toContain('SITUACION_MILITAR');
     expect(prompt).toContain(ART_11);
     expect(prompt).not.toMatch(/\d{4}-\d{2}-\d{2}|alias|codigoDane|\b\d{5}\b/);
+  });
+
+  it('falla del generador: el evento lleva solo la categoría del error (HTTP_503), no el mensaje', async () => {
+    const generador: GeneradorExplicacion = {
+      modo: 'gemini',
+      generar: async () => {
+        throw Object.assign(new Error('The model is overloaded. Texto interno del proveedor'), {
+          status: 503,
+        });
+      },
+    };
+    const { deps: d, eventos } = deps({ generador });
+    const e = await explicarResultado(resultado, d);
+    expect(e).toMatchObject({ degradado: true, motivoDegradacion: 'GENERADOR_NO_DISPONIBLE' });
+    expect(eventos[0]!.payload).toEqual({
+      tema: 'SITUACION_MILITAR',
+      modo: 'extractivo',
+      motivo: 'GENERADOR_NO_DISPONIBLE',
+      causa: 'HTTP_503',
+    });
+    expect(JSON.stringify(eventos[0])).not.toContain('overloaded');
+  });
+
+  it('causaDeFalla clasifica cuota, saturación, respuesta inválida y otros', () => {
+    expect(causaDeFalla({ status: 429 })).toBe('HTTP_429');
+    expect(causaDeFalla(Object.assign(new Error('x'), { status: 503 }))).toBe('HTTP_503');
+    expect(causaDeFalla(new SyntaxError('Unexpected token'))).toBe('RESPUESTA_INVALIDA');
+    expect(causaDeFalla(Object.assign(new Error('x'), { name: 'ZodError' }))).toBe(
+      'RESPUESTA_INVALIDA',
+    );
+    expect(causaDeFalla(new Error('red caída'))).toBe('OTRO');
+    expect(causaDeFalla(null)).toBe('OTRO');
   });
 
   it('el prompt explica qué significa el estado (ACTUAL no es "al día")', () => {

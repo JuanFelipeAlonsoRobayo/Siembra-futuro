@@ -31,7 +31,7 @@ Puerto `ExplicadorNormativo` con adaptadores `GeminiRagExplicador` (SHOULD), `Ex
 - Commits / PR:
 
 ## Evidencia (2026-12-05)
-- Corpus oficial en `data/normativa/` (Decreto Ley 1260/1970, Decreto 64/2020, Ley 1861/2017, Reglamento de Gratuidad v8), descargado con `npm run rag:descargar` e indexado por artículos con `npm run rag:index` (incluido en `db:setup`): 285 fragmentos.
+- Corpus oficial en `data/normativa/` (Decreto Ley 1260/1970, Decreto 64/2020, Ley 1861/2017, Reglamento de Gratuidad v8), descargado con `npm run rag:descargar` e indexado por artículos con `npm run rag:index` (incluido en `db:setup`): 288 fragmentos (el PDF de Gratuidad se extrae con `pdftotext -raw` desde el 2026-12-05, revision-humana.md #16).
 - Modo extractivo: búsqueda de texto completo (`tsvector` `spanish`) restringida al documento del tema y priorizando el artículo que fundamenta la regla. 5 de los 6 temas con norma descargable devuelven la cita literal; PAI, Saber 11 y cédula devuelven `degradado: true` + `SIN_TEXTO_INDEXADO` con el enlace oficial.
 - Guardia: el estado se copia del motor y la respuesta se congela; una cita del generador que no aparece en los fragmentos se descarta (`CITA_NO_VERIFICADA`); timeout → `TIEMPO_AGOTADO` con la cita extractiva. 13 pruebas (`tests/unit/asistente-normativo/`, `tests/integration/explicaciones.test.ts`), incluida la del payload del generador (solo `tema`, `nombreTema`, `estado`, `fragmentos`).
 - Mutación manual: desactivar la verificación de cita literal → 2 pruebas fallan.
@@ -45,3 +45,5 @@ Puerto `ExplicadorNormativo` con adaptadores `GeminiRagExplicador` (SHOULD), `Ex
   - El prompt ahora pide de 1 a 3 oraciones completas sin puntos suspensivos (revision-humana.md #15).
 - Los embeddings quedan vacíos: la recuperación es léxica.
 - Pendiente (SHOULD): servidor MCP de solo lectura.
+- Observabilidad (2026-12-05): el evento `ExplicacionDegradada` incluye `causa` (`HTTP_429`, `HTTP_503`, `RESPUESTA_INVALIDA`, `OTRO`) cuando el generador falla; solo la categoría, nunca el mensaje del proveedor. En la prueba de la app identificó un `HTTP_503` de Gemini.
+- Prueba de la app completa en navegador con Gemini: 22/22 casos, documentados en `docs/entregable-2/guia-de-uso.md`.
