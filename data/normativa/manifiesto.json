@@ -1,0 +1,22 @@
+[
+  {
+    "id": "decreto-1260-1970",
+    "fechaDescarga": "2026-12-05",
+    "hashSha256": "077a6f24a8e38f70b520cd31dab0c7fab204e1f12f3ebfd73a00c6e35292387b"
+  },
+  {
+    "id": "decreto-64-2020",
+    "fechaDescarga": "2026-12-05",
+    "hashSha256": "a1eb529887bd65c728f30329e8d65c251d358a7f8ca0264743877aba02cfe7b0"
+  },
+  {
+    "id": "ley-1861-2017",
+    "fechaDescarga": "2026-12-05",
+    "hashSha256": "1010f5308e0532a956f8a3ba594672da1b2ce0131b81f775877e9a61b225d962"
+  },
+  {
+    "id": "gratuidad-v8",
+    "fechaDescarga": "2026-12-05",
+    "hashSha256": "10378a141aee9d30fb871ae44a4e8acc3a39b435d2b7b9c3809b571726f096e5"
+  }
+]

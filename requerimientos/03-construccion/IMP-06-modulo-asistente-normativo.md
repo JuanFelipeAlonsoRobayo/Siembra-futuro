@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | 🟡 MUST completo (Gemini real sin probar con clave; MCP: SHOULD pendiente) |
 | Prioridad | MUST |
 | Responsable | — |
 | Trazabilidad | RF-06, ADR-005, NFR-06 (propuesto) |
@@ -12,20 +12,28 @@
 Puerto `ExplicadorNormativo` con adaptadores `GeminiRagExplicador` (SHOULD), `ExtractivoExplicador` (MUST, búsqueda de texto completo en PostgreSQL, sin API key) y `FakeExplicador` (pruebas). Indexación de documentos oficiales en `fragmento_normativo`. Ver [arquitectura.md](../arquitectura.md) §4.
 
 ## Criterios de aceptación
-- [ ] Modo extractivo devuelve fragmento oficial + `citaLiteral` + `referenciaNormativa` sin API key
-- [ ] Modo Gemini: `citaLiteral` verificada textualmente contra un fragmento recuperado; si no, cae al modo extractivo
-- [ ] Timeout `RAG_TIMEOUT_MS` → `degradado: true` + `referenciaNormativa`
-- [ ] El `estado` de la respuesta es siempre el del motor
-- [ ] La petición a Gemini no contiene datos del perfil (prueba que inspecciona el payload)
-- [ ] Sin `GEMINI_API_KEY` el sistema arranca en modo extractivo
+- [x] Modo extractivo devuelve fragmento oficial + `citaLiteral` + `referenciaNormativa` sin API key
+- [x] Modo Gemini: `citaLiteral` verificada textualmente contra un fragmento recuperado; si no, cae al modo extractivo
+- [x] Timeout `RAG_TIMEOUT_MS` → `degradado: true` + `referenciaNormativa`
+- [x] El `estado` de la respuesta es siempre el del motor
+- [x] La petición a Gemini no contiene datos del perfil (prueba que inspecciona el payload)
+- [x] Sin `GEMINI_API_KEY` el sistema arranca en modo extractivo
 
 ## Tareas
-- [ ] Script de indexación (`npm run rag:index`) con los documentos oficiales del E1
-- [ ] Adaptador extractivo
-- [ ] Adaptador Gemini con `@google/genai`, temperatura 0 y salida JSON validada
+- [x] Script de indexación (`npm run rag:index`) con los documentos oficiales del E1
+- [x] Adaptador extractivo
+- [x] Adaptador Gemini con `@google/genai`, temperatura 0 y salida JSON validada
 - [ ] (SHOULD) Servidor MCP mínimo de solo lectura
 
 ## Evidencia
 - Prompt / herramienta IA:
 - Revisión humana:
 - Commits / PR:
+
+## Evidencia (2026-12-05)
+- Corpus oficial en `data/normativa/` (Decreto Ley 1260/1970, Decreto 64/2020, Ley 1861/2017, Reglamento de Gratuidad v8), descargado con `npm run rag:descargar` e indexado por artículos con `npm run rag:index` (incluido en `db:setup`): 285 fragmentos.
+- Modo extractivo: búsqueda de texto completo (`tsvector` `spanish`) restringida al documento del tema y priorizando el artículo que fundamenta la regla. 5 de los 6 temas con norma descargable devuelven la cita literal; PAI, Saber 11 y cédula devuelven `degradado: true` + `SIN_TEXTO_INDEXADO` con el enlace oficial.
+- Guardia: el estado se copia del motor y la respuesta se congela; una cita del generador que no aparece en los fragmentos se descarta (`CITA_NO_VERIFICADA`); timeout → `TIEMPO_AGOTADO` con la cita extractiva. 13 pruebas (`tests/unit/asistente-normativo/`, `tests/integration/explicaciones.test.ts`), incluida la del payload del generador (solo `tema`, `nombreTema`, `estado`, `fragmentos`).
+- Mutación manual: desactivar la verificación de cita literal → 2 pruebas fallan.
+- Adaptador `GeneradorGemini` (`@google/genai` 3.7, temperatura 0, `responseJsonSchema`, `abortSignal`): **no se ha ejecutado contra la API real** (no hay `GEMINI_MODEL` configurado en el equipo de desarrollo). Los embeddings quedan vacíos: la recuperación es léxica.
+- Pendiente (SHOULD): servidor MCP de solo lectura.

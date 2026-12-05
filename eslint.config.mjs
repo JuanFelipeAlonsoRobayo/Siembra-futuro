@@ -11,6 +11,8 @@ export default defineConfig([
       // IMP-08: ningún catch vacío.
       'no-empty': ['error', { allowEmptyCatch: false }],
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // Omitir una propiedad con { omitida, ...resto } es intencional.
+      '@typescript-eslint/no-unused-vars': ['warn', { ignoreRestSiblings: true }],
     },
   },
 ]);

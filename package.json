@@ -19,13 +19,17 @@
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:setup": "npm run db:migrate && npm run db:seed && npm run rag:index",
     "db:seed": "tsx scripts/seed/cargar-semilla.ts",
     "seed:divipola": "tsx scripts/seed/descargar-divipola.ts",
     "openapi:gen": "tsx scripts/generar-openapi.ts",
-    "openapi:check": "tsx scripts/generar-openapi.ts --check"
+    "openapi:check": "tsx scripts/generar-openapi.ts --check",
+    "seed:oferta": "tsx scripts/seed/descargar-oferta.ts",
+    "rag:descargar": "node --use-system-ca --import tsx scripts/rag/descargar-normativa.ts",
+    "rag:index": "tsx scripts/rag/indexar.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.0",
     "pg": "^8.23.1",

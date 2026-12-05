@@ -1,0 +1,14 @@
+{
+  "colegios": {
+    "fuente": "ICFES Saber 11 resultados únicos (datos.gov.co)",
+    "datasetId": "kgxf-xxbe",
+    "periodo": "20224",
+    "fechaCorte": "2023-08-23"
+  },
+  "programas": {
+    "fuente": "MEN matrícula educación superior (datos.gov.co)",
+    "datasetId": "5wck-szir",
+    "periodo": "2021",
+    "fechaCorte": "2025-10-28"
+  }
+}

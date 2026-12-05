@@ -69,7 +69,7 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
 | [DIS-01](02-diseno/DIS-01-modelo-datos.md) | Modelo de datos PostgreSQL sin PII (Drizzle) | MUST | ✅ | — | ARQ-02 |
-| [DIS-02](02-diseno/DIS-02-contratos-api.md) | Contratos de API (OpenAPI 3.1 generado desde zod) | MUST | 🟡 | — | DIS-01 |
+| [DIS-02](02-diseno/DIS-02-contratos-api.md) | Contratos de API (OpenAPI 3.1 generado desde zod) | MUST | ✅ | — | DIS-01 |
 | [DIS-03](02-diseno/DIS-03-eventos-dominio.md) | Contratos de eventos de dominio | MUST | ⬜ | — | ARQ-04 |
 | [DIS-04](02-diseno/DIS-04-diagramas-secuencia.md) | Diagramas de secuencia de 3 flujos principales | MUST | ⬜ | — | DIS-02 |
 
@@ -80,10 +80,10 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | [IMP-01](03-construccion/IMP-01-kernel-compartido.md) | Scaffolding y kernel compartido | MUST | ✅ | — | ARQ-01 |
 | [IMP-02](03-construccion/IMP-02-modulo-perfil-familiar.md) | Módulo `perfil-familiar` (RF-01) | MUST | ✅ | — | IMP-01, DIS-01 |
 | [IMP-03](03-construccion/IMP-03-modulo-normativa-tramites.md) | Módulo `normativa-tramites` (RF-02) | MUST | ✅ | — | IMP-02 |
-| [IMP-04](03-construccion/IMP-04-modulo-oferta-educativa.md) | Módulo `oferta-educativa` (RF-03, RF-04, RF-05) | MUST | ⬜ | — | IMP-02, IMP-05 |
-| [IMP-05](03-construccion/IMP-05-modulo-fuentes-publicas.md) | Módulo `fuentes-publicas`: ACL, ingesta y datos semilla | MUST | ⬜ | — | DIS-01 |
-| [IMP-06](03-construccion/IMP-06-modulo-asistente-normativo.md) | Módulo `asistente-normativo`: RAG con Gemini y modo extractivo (RF-06) | MUST | ⬜ | — | IMP-03, IMP-04, DIS-01 |
-| [IMP-07](03-construccion/IMP-07-interfaz-usuario.md) | Interfaz de usuario | MUST | ⬜ | — | IMP-03, IMP-04 |
+| [IMP-04](03-construccion/IMP-04-modulo-oferta-educativa.md) | Módulo `oferta-educativa` (RF-03, RF-04, RF-05) | MUST | ✅ | — | IMP-02, IMP-05 |
+| [IMP-05](03-construccion/IMP-05-modulo-fuentes-publicas.md) | Módulo `fuentes-publicas`: ACL, ingesta y datos semilla | MUST | 🟡 | — | DIS-01 |
+| [IMP-06](03-construccion/IMP-06-modulo-asistente-normativo.md) | Módulo `asistente-normativo`: RAG con Gemini y modo extractivo (RF-06) | MUST | 🟡 | — | IMP-03, IMP-04, DIS-01 |
+| [IMP-07](03-construccion/IMP-07-interfaz-usuario.md) | Interfaz de usuario | MUST | ✅ | — | IMP-03, IMP-04 |
 | [IMP-08](03-construccion/IMP-08-errores-y-logs.md) | Manejo de errores y logs por petición | MUST | ✅ | — | IMP-01 |
 
 ### 04-calidad — Calidad y pruebas

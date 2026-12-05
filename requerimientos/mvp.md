@@ -47,14 +47,14 @@ En orden de construcción. Estos son los **únicos** requerimientos de código q
 | 2 | [OPS-01](05-operacion/OPS-01-docker-compose.md) docker-compose | `docker compose up` con `db`, `migrate`, `app` | 🟡 |
 | 3 | [OPS-02](05-operacion/OPS-02-env-example.md) `.env.example` | Configuración validada, modo sin clave | 🟡 |
 | 4 | [DIS-01](02-diseno/DIS-01-modelo-datos.md) Modelo de datos | Tablas y migraciones | ✅ |
-| 5 | [DIS-02](02-diseno/DIS-02-contratos-api.md) Contratos de API | Esquemas `zod` y OpenAPI | 🟡 (F1–F2 listos) |
+| 5 | [DIS-02](02-diseno/DIS-02-contratos-api.md) Contratos de API | Esquemas `zod` y OpenAPI | ✅ |
 | 6 | [IMP-08](03-construccion/IMP-08-errores-y-logs.md) Errores y logs | `requestId`, `problem+json`, logs sin PII | ✅ |
 | 7 | [IMP-02](03-construccion/IMP-02-modulo-perfil-familiar.md) perfil-familiar | F1 (API) | ✅ |
 | 8 | [IMP-03](03-construccion/IMP-03-modulo-normativa-tramites.md) normativa-tramites | F2 (API) | ✅ |
-| 9 | [IMP-05](03-construccion/IMP-05-modulo-fuentes-publicas.md) fuentes-publicas (solo seed) | Datos de F3 y F4 | ⬜ |
-| 10 | [IMP-04](03-construccion/IMP-04-modulo-oferta-educativa.md) oferta-educativa | F3, F4, F5 | ⬜ |
-| 11 | [IMP-06](03-construccion/IMP-06-modulo-asistente-normativo.md) asistente-normativo | F6 (extractivo obligatorio, Gemini después) | ⬜ |
-| 12 | [IMP-07](03-construccion/IMP-07-interfaz-usuario.md) Interfaz | Todas las funcionalidades en pantalla | ⬜ |
+| 9 | [IMP-05](03-construccion/IMP-05-modulo-fuentes-publicas.md) fuentes-publicas (solo seed) | Datos de F3 y F4 | ✅ (seed) |
+| 10 | [IMP-04](03-construccion/IMP-04-modulo-oferta-educativa.md) oferta-educativa | F3, F4, F5 | ✅ |
+| 11 | [IMP-06](03-construccion/IMP-06-modulo-asistente-normativo.md) asistente-normativo | F6 (extractivo obligatorio, Gemini después) | ✅ (extractivo; Gemini sin probar con clave) |
+| 12 | [IMP-07](03-construccion/IMP-07-interfaz-usuario.md) Interfaz | Todas las funcionalidades en pantalla | ✅ |
 
 ### Pruebas que demuestran que el MVP funciona
 

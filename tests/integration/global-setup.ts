@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
+import { indexarNormativa } from '../../scripts/rag/indexar';
 import { cargarSemilla } from '../../scripts/seed/cargar-semilla';
 
 export const URL_PRUEBAS =
@@ -12,6 +13,7 @@ export default async function setup() {
   try {
     await migrate(drizzle({ client: pool }), { migrationsFolder: 'drizzle' });
     await cargarSemilla(URL_PRUEBAS);
+    await indexarNormativa(URL_PRUEBAS);
   } catch (error) {
     throw new Error(
       `No se pudo preparar la BD de pruebas en ${URL_PRUEBAS.replace(/\/\/.*@/, '//***@')}. ` +

@@ -21,6 +21,22 @@ const enLinea = (schema: z.ZodType) => {
   return resto;
 };
 
+const parametroCodigoDane = {
+  name: 'codigoDane',
+  in: 'path',
+  required: true,
+  description: 'Código DIVIPOLA de 4 o 5 dígitos',
+  schema: { type: 'string', pattern: '^\\d{4,5}$' },
+};
+/** Un parámetro de consulta por cada campo de un esquema zod de objeto. */
+const parametrosDeConsulta = (esquema: z.ZodObject) =>
+  Object.entries(esquema.shape).map(([name, campo]) => ({
+    name,
+    in: 'query',
+    required: false,
+    schema: enLinea(campo as z.ZodType),
+  }));
+
 const { schemas } = z.toJSONSchema(z.globalRegistry, {
   target: 'draft-2020-12',
   uri: (id) => `#/components/schemas/${id}`,
@@ -66,6 +82,68 @@ const documento = {
             content: json(ref('RespuestaMunicipios')),
           },
           '400': problema('Consulta inválida'),
+        },
+      },
+    },
+    '/municipios/{codigoDane}/colegios': {
+      get: {
+        summary:
+          'Colegios del municipio ordenados por puntaje global Saber 11, con fuente y fecha de corte (RF-03)',
+        parameters: [parametroCodigoDane, ...parametrosDeConsulta(c.ConsultaPaginada)],
+        responses: {
+          '200': {
+            description:
+              'Página de colegios (lista vacía con aviso si el municipio no tiene datos)',
+            content: json(ref('RespuestaColegios')),
+          },
+          '400': problema('Código DANE o paginación inválidos'),
+          '404': problema('Municipio inexistente (MUNICIPIO_INEXISTENTE)'),
+        },
+      },
+    },
+    '/municipios/{codigoDane}/programas': {
+      get: {
+        summary:
+          'Programas de educación superior del municipio con filtros y oferta destacada (RF-04)',
+        parameters: [parametroCodigoDane, ...parametrosDeConsulta(c.ConsultaProgramas)],
+        responses: {
+          '200': {
+            description: 'Página de programas, filtros aplicados y destacados',
+            content: json(ref('RespuestaProgramas')),
+          },
+          '400': problema('Código DANE, filtro o paginación inválidos'),
+          '404': problema('Municipio inexistente (MUNICIPIO_INEXISTENTE)'),
+        },
+      },
+    },
+    '/gratuidad/evaluaciones': {
+      post: {
+        summary:
+          'Evalúa la elegibilidad a la Política de Gratuidad (Reglamento Operativo v8, Art. 11) (RF-05)',
+        requestBody: { required: true, content: json(ref('SolicitudEvaluacionGratuidad')) },
+        responses: {
+          '200': {
+            description: 'Evaluación determinista orientativa',
+            content: json(ref('RespuestaEvaluacionGratuidad')),
+          },
+          '400': problema('Entrada inválida o campos no permitidos (PII_PROHIBIDA)'),
+        },
+      },
+    },
+    '/explicaciones': {
+      post: {
+        summary:
+          'Explicación normativa con cita literal; nunca modifica el estado del motor (RF-06)',
+        requestBody: { required: true, content: json(ref('SolicitudExplicacion')) },
+        responses: {
+          '200': {
+            description:
+              'Explicación (degradado: true si solo hay referencia oficial o cita sin resumen)',
+            content: json(ref('RespuestaExplicacion')),
+          },
+          '400': problema(
+            'TEMA_DESCONOCIDO, ESTADO_NO_CORRESPONDE, PII_PROHIBIDA o entrada inválida',
+          ),
         },
       },
     },

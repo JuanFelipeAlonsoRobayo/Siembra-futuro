@@ -5,6 +5,7 @@
 import { RelojSistema } from '@/shared/kernel';
 import { obtenerDb } from '@/shared/infrastructure/db';
 import { buscarMunicipios } from './application/buscar-municipios';
+import { obtenerMunicipio } from './application/obtener-municipio';
 import type { CatalogoMunicipios, Municipio } from './application/puertos';
 import {
   validarPerfil,
@@ -19,7 +20,7 @@ export type { SexoRegistrado } from './domain/sexo-registrado';
 export type { ErrorCampoPerfil } from './domain/errores-perfil';
 export { SEXOS_REGISTRADOS } from './domain/sexo-registrado';
 export { validarAlias } from './domain/alias';
-export { validarPerfil, buscarMunicipios };
+export { validarPerfil, buscarMunicipios, obtenerMunicipio };
 
 /** Servicios del módulo conectados a PostgreSQL (raíz de composición). */
 export function serviciosPerfilFamiliar() {
@@ -28,5 +29,6 @@ export function serviciosPerfilFamiliar() {
   return {
     validarPerfil: (solicitud: SolicitudPerfil) => validarPerfil(solicitud, { catalogo, reloj }),
     buscarMunicipios: (texto: string) => buscarMunicipios(texto, catalogo),
+    obtenerMunicipio: (codigoDane: string) => obtenerMunicipio(codigoDane, catalogo),
   };
 }
