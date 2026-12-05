@@ -97,5 +97,5 @@ El dominio se divide en **3 Bounded Contexts** con responsabilidades claras (ver
   - `ProgramaSuperior` (`codigoSnies`, `institucion`, `nombrePrograma`, `nivelFormacion: TECNICO | TECNOLOGICO | UNIVERSITARIO`, `modalidad: PRESENCIAL | VIRTUAL | DISTANCIA`, `sector: OFICIAL | PRIVADO`, `codigoDaneMunicipio`).
 - **Objetos de Valor**:
   - `PuntajeSaber11` (número decimal entre `0.0` y `500.0`).
-  - `CriteriosGratuidad` (`edad`, `grupoSisben`, `tieneTituloProfesional`, `sectorInstitucion`).
-  - `EvaluacionGratuidad` (`estado`, `criteriosCumplidos`, `criteriosFaltantes`, `articulosAplicables`).
+  - `CriteriosGratuidad` (`sectorInstitucion`, `tieneTituloProfesional`, `grupoSisben: A | B | C | D | NO_REGISTRADO`, `estrato: 1..6 | SIN_ESTRATO`, `perteneceGrupoPriorizado`; todos declarativos y opcionales salvo `sectorInstitucion`). Corresponden a los numerales 1, 2 y 3 del Art. 11 del Reglamento Operativo de Gratuidad v8 (MinEducación, agosto de 2026). La edad no es criterio del Art. 11: solo activa el bloque desde los 15 años. Los grupos poblacionales 3.2 a 3.8 (indígena, Rrom, NARP, víctima, discapacidad, campesina, privada de la libertad) se declaran con una sola respuesta agregada, sin indicar cuál (Ley 1581 de 2012).
+  - `EvaluacionGratuidad` (`estado`, `criteriosCumplidos`, `criteriosNoCumplidos`, `criteriosFaltantes`, `articulosAplicables`; invariante: algún criterio no cumplido ⇒ `NO_ELEGIBLE`; si no, alguno faltante ⇒ `REQUIERE_VERIFICACION`; si no ⇒ `ELEGIBLE`).

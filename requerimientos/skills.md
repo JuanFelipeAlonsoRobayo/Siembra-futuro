@@ -67,7 +67,7 @@ El enunciado del Entregable 2 exige **al menos dos Skills nuevas enfocadas en ar
 
 ## 3. `gherkin-step-implementer` (programación / pruebas — SHOULD)
 
-**Propósito**: generar las *step definitions* de Cucumber-js para los 23 escenarios de `docs/specs/features/*.feature` **sin modificar los escenarios** y sin pruebas engañosas.
+**Propósito**: generar las *step definitions* de Cucumber-js para los 25 escenarios de `docs/specs/features/*.feature` **sin modificar los escenarios** y sin pruebas engañosas.
 
 **Reglas**
 1. Prohibido editar `.feature`; si un escenario parece incorrecto, se detiene y propone pasar por `ddd-to-bdd-impact`.

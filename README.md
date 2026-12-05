@@ -33,7 +33,7 @@ Plataforma de software **determinista** para padres y acudientes en Colombia que
 │       ├── diagrams/
 │       │   ├── bounded-contexts.mmd               # Context Map y arquitectura híbrida (Mermaid)
 │       │   └── flujo-timeline.mmd                 # Flujo de generación de LineaDeTiempo (Mermaid)
-│       └── features/                              # 23 escenarios Gherkin (Given-When-Then)
+│       └── features/                              # 25 escenarios Gherkin (Given-When-Then)
 │           ├── tramites-normativos.feature
 │           ├── colegios-saber11.feature
 │           ├── universidades-becas.feature
@@ -48,5 +48,5 @@ Plataforma de software **determinista** para padres y acudientes en Colombia que
 
 ## Validación de Especificaciones con OpenCode
 El repositorio incluye dos skills reutilizables en `.opencode/skills/`:
-- `spec-rtm-auditor`: valida trazabilidad bidireccional `SDD ↔ BDD ↔ RTM`, Lenguaje Ubicuo, NFRs cuantitativos y cero PII (`Resultado: PASS`, 11/11 requisitos, 23 escenarios).
+- `spec-rtm-auditor`: valida trazabilidad bidireccional `SDD ↔ BDD ↔ RTM`, Lenguaje Ubicuo, NFRs cuantitativos y cero PII (`Resultado: PASS`, 11/11 requisitos, 25 escenarios tras la propagación de RF-05 en el E2).
 - `ddd-to-bdd-impact`: evalúa cambios normativos de forma incremental sin reescribir especificaciones desde cero.

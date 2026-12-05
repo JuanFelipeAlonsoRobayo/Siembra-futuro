@@ -54,6 +54,8 @@ Alcance: MVP (sin tarifas, sin geolocalización, sin notificaciones, sin login, 
 - **Bounded Context**: `OfertaEducativaYBecas`
 - **Descripción**: Para hijos de **15 años en adelante**, el sistema evalúa la elegibilidad a la política de Gratuidad en matrícula e inscripción (Reglamento Operativo v8, Art. 11) con base en criterios declarativos (institución oficial, sin título profesional previo, grupo Sisbén IV o población priorizada) y muestra líneas informativas vigentes de ICETEX junto con información de mérito de la Distinción Andrés Bello (Saber 11).
 - **Reglas de negocio**:
+  - Requisitos del Art. 11 (Reglamento Operativo v8, MinEducación, agosto de 2026): (1) programa de pregrado en una IES **pública**; (2) **no** tener título profesional universitario; (3) pertenecer a **alguno** de estos grupos: estrato 1, 2, 3 o sin estrato; grupos A, B o C del Sisbén IV; población indígena, Rrom, NARP, víctima del conflicto, con discapacidad, campesina o privada de la libertad.
+  - Un requisito incumplido ⇒ `NO_ELEGIBLE` (p. ej. institución privada). Sin incumplidos pero con información faltante ⇒ `REQUIERE_VERIFICACION` con `criteriosFaltantes`. Todos cumplidos ⇒ `ELEGIBLE`. El numeral 3 solo se marca incumplido si se respondieron Sisbén, estrato y población priorizada y ninguno califica.
   - La evaluación siempre cita el artículo aplicable del Reglamento v8 y aclara que el resultado es orientativo y sujeto a validación de la IES.
 - **Trazabilidad BDD**: `docs/specs/features/universidades-becas.feature` (`@RF-05`).
 

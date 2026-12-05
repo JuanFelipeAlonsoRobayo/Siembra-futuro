@@ -91,7 +91,7 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
 | [CAL-01](04-calidad/CAL-01-pruebas-unitarias.md) | Pruebas unitarias de dominio | MUST | 🟡 | — | IMP-02, IMP-03, IMP-04 |
-| [CAL-02](04-calidad/CAL-02-bdd-cucumber.md) | Ejecutar los 23 escenarios Gherkin existentes | MUST | ⬜ | — | IMP-03, IMP-04, IMP-06 |
+| [CAL-02](04-calidad/CAL-02-bdd-cucumber.md) | Ejecutar los 25 escenarios Gherkin existentes | MUST | ✅ | — | IMP-03, IMP-04, IMP-06 |
 | [CAL-03](04-calidad/CAL-03-contrato-guardia-determinista.md) | Prueba de contrato de la guardia determinista | MUST | ⬜ | — | IMP-06 |
 | [CAL-04](04-calidad/CAL-04-integracion-api.md) | Pruebas de integración de la API con PostgreSQL real | MUST | 🟡 | — | IMP-02..IMP-06 |
 | [CAL-05](04-calidad/CAL-05-esquema-sin-pii.md) | Prueba de esquema sin PII | MUST | ✅ | — | DIS-01 |

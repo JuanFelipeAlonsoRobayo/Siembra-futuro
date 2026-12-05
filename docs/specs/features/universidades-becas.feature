@@ -49,3 +49,19 @@ Característica: Universidades, programas SNIES y elegibilidad a Gratuidad e ICE
     Entonces el resultado es "REQUIERE_VERIFICACION"
     Y el sistema detalla los criteriosFaltantes y articulosAplicables del "Reglamento Operativo de Gratuidad v8, Art. 11"
     Y aclara que la validación final corresponde a la IES
+
+  @RF-05
+  Escenario: Evaluación determinista ELEGIBLE por estrato socioeconómico aunque el grupo Sisbén no califique
+    Dado un Hijo de 17 años aspirante a una institución de sector "OFICIAL"
+    Y declara no tener título profesional previo, grupo Sisbén IV "D" y estrato "2"
+    Cuando solicita la EvaluacionGratuidad en OfertaEducativaYBecas
+    Entonces el resultado es "ELEGIBLE"
+    Y el criterio de grupo poblacional se cumple por el numeral 3 del "Reglamento Operativo de Gratuidad v8, Art. 11"
+
+  @RF-05
+  Escenario: Evaluación determinista NO_ELEGIBLE cuando ningún grupo poblacional del numeral 3 califica
+    Dado un Hijo de 17 años aspirante a una institución de sector "OFICIAL"
+    Y declara no tener título profesional previo, grupo Sisbén IV "D", estrato "4" y no pertenecer a una población priorizada
+    Cuando solicita la EvaluacionGratuidad en OfertaEducativaYBecas
+    Entonces el resultado es "NO_ELEGIBLE"
+    Y el sistema indica como criterio no cumplido el grupo poblacional del numeral 3 del "Reglamento Operativo de Gratuidad v8, Art. 11"

@@ -61,7 +61,7 @@ En orden de construcción. Estos son los **únicos** requerimientos de código q
 | Requerimiento | Qué demuestra |
 |---|---|
 | [CAL-01](04-calidad/CAL-01-pruebas-unitarias.md) Unitarias | Las reglas de dominio son correctas (≥ 90 % de cobertura en `domain/`) |
-| [CAL-02](04-calidad/CAL-02-bdd-cucumber.md) BDD | Los 18 escenarios `@RF-*` del E1 pasan sin modificarse |
+| [CAL-02](04-calidad/CAL-02-bdd-cucumber.md) BDD | Los 20 escenarios `@RF-*` pasan: los 18 del E1 sin modificarse y 2 agregados a `@RF-05` con `ddd-to-bdd-impact` |
 | [CAL-03](04-calidad/CAL-03-contrato-guardia-determinista.md) Guardia determinista | La IA no puede cambiar un estado |
 | [CAL-04](04-calidad/CAL-04-integracion-api.md) Integración | Cada endpoint funciona contra PostgreSQL real |
 | [CAL-05](04-calidad/CAL-05-esquema-sin-pii.md) Sin PII | Ni la BD ni los logs guardan datos del hijo |

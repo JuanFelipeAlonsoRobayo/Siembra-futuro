@@ -33,5 +33,5 @@ Colegios por Saber 11 (3–17 años), programas SNIES con filtros y destacados (
 - Endpoints: `GET /municipios/{codigoDane}/colegios`, `GET /municipios/{codigoDane}/programas`, `POST /gratuidad/evaluaciones`.
 - Los 9 escenarios @RF-03/04/05 tienen prueba con su nombre: 11 de integración contra PostgreSQL con la semilla real (`tests/integration/oferta-educativa.test.ts`) y unitarias con dobles (`tests/unit/oferta-educativa/`), incluidas 1 000 entradas *property-based* de Gratuidad.
 - Mutación manual: aceptar Sisbén D como grupo válido → 1 prueba falla.
-- Desviación respecto del E1 (registrada en `skills/revision-humana.md` #9): el Art. 11 v8 también acepta estrato 1–3 o sin estrato; `sdd.md` solo menciona Sisbén o población priorizada. Pendiente propagar con `ddd-to-bdd-impact`.
+- Desviación respecto del E1 (registrada en `skills/revision-humana.md` #9): el Art. 11 v8 también acepta estrato 1–3 o sin estrato; `sdd.md` solo mencionaba Sisbén o población priorizada. Propagado a `ddd.md`, `sdd.md` y 2 escenarios `@RF-05` nuevos con `ddd-to-bdd-impact` y re-auditado con `spec-rtm-auditor` (PASS, `docs/specs/prompt-logbook.md`).
 - Privacidad: los grupos 3.2–3.8 (incluida discapacidad) se declaran con una sola respuesta agregada; el evento `EvaluacionGratuidadEmitida` solo lleva el estado.
