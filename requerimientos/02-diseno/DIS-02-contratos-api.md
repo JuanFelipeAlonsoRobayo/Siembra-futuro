@@ -1,0 +1,32 @@
+# DIS-02 — Contratos de API (OpenAPI 3.1 generado desde zod)
+
+| Campo | Valor |
+|---|---|
+| Estado | ⬜ Pendiente |
+| Prioridad | MUST |
+| Responsable | — |
+| Trazabilidad | RF-01..RF-06, NFR-01, NFR-02, enunciado §4.1 sección 4 |
+| Depende de | DIS-01 |
+
+## Descripción
+API `/api/v1`, JSON, sin estado y sin autenticación. El `alias` nunca se envía al servidor. Errores en `application/problem+json` (RFC 9457) con `requestId` y `codigo` de dominio.
+
+## Criterios de aceptación
+- [ ] `POST /linea-de-tiempo` (RF-01, RF-02)
+- [ ] `GET /municipios?q=` (RF-01)
+- [ ] `GET /municipios/{codigoDane}/colegios` paginado con `fechaCorteDatos` y `usaRespaldo` (RF-03)
+- [ ] `GET /municipios/{codigoDane}/programas` con filtros y `destacados` (RF-04)
+- [ ] `POST /gratuidad/evaluaciones` (RF-05)
+- [ ] `POST /explicaciones` con `degradado` (RF-06)
+- [ ] `GET /health` y `GET /ready` (NFR-04)
+- [ ] `docs/api/openapi.yaml` se genera con `npm run openapi:gen` y `api-contract-sync` → PASS
+
+## Tareas
+- [ ] Definir esquemas `zod` por caso de uso
+- [ ] Configurar generación de OpenAPI
+- [ ] Catálogo de códigos de error de dominio
+
+## Evidencia
+- Prompt / herramienta IA:
+- Revisión humana:
+- Commits / PR:
