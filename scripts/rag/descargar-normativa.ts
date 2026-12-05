@@ -77,8 +77,16 @@ function htmlATexto(html: string): string {
 
 /** Quita encabezados y pies de página repetidos y la tabla de contenido del PDF de MinEducación. */
 function limpiarPdfMinEducacion(texto: string): string {
-  return texto
-    .split('\n')
+  const lineas = texto.split('\n');
+  // Tabla de contenido: en el modo `-raw` sus entradas ("ARTÍCULO 11. REQUISITOS…") no llevan
+  // puntos guía y el fragmentador las tomaría como artículos. Se descarta desde "TABLA DE
+  // CONTENIDO" hasta la primera línea que abre un artículo real ("Artículo 1.").
+  const inicioTabla = lineas.findIndex((l) => l.trim() === 'TABLA DE CONTENIDO');
+  const primerArticulo = lineas.findIndex((l) => /^Artículo 1\.\s/.test(l.trim()));
+  if (inicioTabla >= 0 && primerArticulo > inicioTabla) {
+    lineas.splice(inicioTabla, primerArticulo - inicioTabla);
+  }
+  return lineas
     .filter(
       (l) =>
         !/^Ministerio de Educación Nacional\s+Página/.test(l.trim()) &&

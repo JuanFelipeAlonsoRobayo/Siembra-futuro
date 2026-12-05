@@ -1,10 +1,13 @@
-// Prueba de la app en navegador (Edge) para la guía de uso. Uso: node e2e-guia.mjs <carpeta-capturas>
+// Prueba de la app en navegador (Edge) para la guía de uso.
+// Uso: [MODO=gemini|extractivo] [URL=http://localhost:3400/] node e2e-guia.mjs <carpeta-capturas>
+// MODO debe coincidir con EXPLICADOR_MODO de la app: cambia lo que se espera de C09 y C10.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 const CAPTURAS = process.argv[2];
-const URL = 'http://localhost:3400/';
+const URL = process.env.URL ?? 'http://localhost:3400/';
+const GEMINI = (process.env.MODO ?? 'gemini') === 'gemini';
 const browser = await chromium.launch({ channel: 'msedge' });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'es-CO' });
 const errores = [];
@@ -99,14 +102,17 @@ async function explicar(contenedor, nombre) {
 await evaluar({ sector: 'OFICIAL' });
 const resGratuidad = page.locator('.resultado-gratuidad');
 const eg = await explicar(resGratuidad, 'Gratuidad');
-caso('C09', 'Explicar Gratuidad (REQUIERE VERIFICACION) con Gemini', 'Resumen + cita literal del Art. 11 + estado intacto', `${eg.conResumen ? 'con resumen' : 'sin resumen'}, ${eg.ms} ms, estado: ${/REQUIERE VERIFICACION/.test(eg.texto)}`, eg.conResumen && /Art[ií]culo 11/.test(eg.texto) && /REQUIERE VERIFICACION/.test(eg.texto));
+// Modo extractivo: sin resumen, pero con la cita del artículo y sin aviso de degradación.
+const resumenEsperado = (e) => (GEMINI ? e.conResumen : !e.conResumen && !/El resumen automático/.test(e.texto));
+const citaGratuidadLimpia = /Art[ií]culo 11\. Requisitos de acceso/.test(eg.texto) && !/__|REQUISITOS DE ACCESO/.test(eg.texto);
+caso('C09', `Explicar Gratuidad (REQUIERE VERIFICACION), modo ${GEMINI ? 'Gemini' : 'extractivo'}`, `${GEMINI ? 'Resumen + ' : ''}cita literal limpia del Art. 11 + estado intacto`, `${eg.conResumen ? 'con resumen' : 'sin resumen'}, ${eg.ms} ms, cita limpia: ${citaGratuidadLimpia}, estado: ${/REQUIERE VERIFICACION/.test(eg.texto)}`, resumenEsperado(eg) && citaGratuidadLimpia && /REQUIERE VERIFICACION/.test(eg.texto));
 await resGratuidad.scrollIntoViewIfNeeded();
 await foto('04-explicacion-gratuidad.png');
 
 const liMilitar = page.locator('.lista-tramites li', { hasText: 'situación militar' });
 const em = await explicar(liMilitar, 'Situación militar');
 const afirmaCumplimiento = /cumple con|está al día|ya (definió|realizó)/i.test(em.texto);
-caso('C10', 'Explicar situación militar (ACTUAL) con Gemini', 'Resumen sin afirmar que ya se cumplió + cita Ley 1861 Art. 11', `${em.conResumen ? 'con resumen' : 'sin resumen'}, ${em.ms} ms, afirma cumplimiento: ${afirmaCumplimiento}`, em.conResumen && !afirmaCumplimiento && /Ley 1861/.test(em.texto));
+caso('C10', `Explicar situación militar (ACTUAL), modo ${GEMINI ? 'Gemini' : 'extractivo'}`, `${GEMINI ? 'Resumen sin afirmar que ya se cumplió + ' : ''}cita Ley 1861 Art. 11`, `${em.conResumen ? 'con resumen' : 'sin resumen'}, ${em.ms} ms, afirma cumplimiento: ${afirmaCumplimiento}`, resumenEsperado(em) && !afirmaCumplimiento && /Ley 1861/.test(em.texto));
 await liMilitar.scrollIntoViewIfNeeded();
 await foto('05-explicacion-militar.png', false);
 // Repetición: cerrar y volver a abrir (debe salir de la caché del servidor)

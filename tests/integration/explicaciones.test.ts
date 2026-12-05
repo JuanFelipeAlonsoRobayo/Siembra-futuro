@@ -55,6 +55,13 @@ describe('POST /api/v1/explicaciones contra el índice normativo real (RF-06)', 
     expect(e.estado).toBe('REQUIERE_VERIFICACION');
     expect(e.citaLiteral).toContain('No tener título profesional universitario.');
     expect(e.citaLiteral).toContain('Grupos A, B o C del Sisbén IV');
+    // Texto limpio del PDF (revision-humana.md #16): empieza en el artículo real, no en la tabla
+    // de contenido, y no trae encabezados de página ni campos subrayados.
+    expect(e.citaLiteral).toMatch(/^Artículo 11\. Requisitos de acceso/);
+    expect(e.citaLiteral).toContain('3. Población Rrom.');
+    expect(e.citaLiteral).not.toMatch(
+      /_{2,}|^Ministerio de Educación Nacional$|REQUISITOS DE ACCESO/m,
+    );
   });
 
   it('@RF-06 escenario 2: trámite sin texto indexado → degradado con la ReferenciaNormativa oficial y estado intacto', async () => {

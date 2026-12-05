@@ -2,7 +2,7 @@
 
 Siembra Futuro le dice a un padre o acudiente en Colombia qué trámites oficiales le corresponden a cada hijo según su edad y sexo registrado, qué colegios de su municipio tienen mejor puntaje Saber 11, qué programas de educación superior hay cerca y si podría acceder a la Política de Gratuidad en la Matrícula. Cada resultado cita la norma oficial que lo respalda.
 
-Todos los casos de la [sección 4](#4-casos-probados) se ejecutaron en un navegador real el **2026-12-05** y pasaron (22/22).
+Todos los casos de la [sección 4](#4-casos-probados) se ejecutaron en un navegador real el **2026-12-05** y pasaron en los dos modos del explicador: **22/22 con Gemini** y **22/22 en modo extractivo**.
 
 ---
 
@@ -121,7 +121,14 @@ En **Sus hijos** seleccione un perfil para verlo; **Editar** cambia sus datos (e
 
 ## 4. Casos probados
 
-**Entorno:** `docker compose up --build` en Windows 11, Microsoft Edge automatizado con Playwright, `EXPLICADOR_MODO=gemini` con `gemini-3.5-flash-lite`, caché de explicaciones vacía al iniciar. **Fecha de la prueba: 2026-12-05** (la aplicación calcula las edades con la fecha de hoy en Colombia). Script: [`evidencia/e2e-guia.mjs`](evidencia/e2e-guia.mjs); resultados crudos: [`evidencia/resultados-e2e-2026-12-05.json`](evidencia/resultados-e2e-2026-12-05.json).
+**Entorno:** `docker compose up --build` en Windows 11, Microsoft Edge automatizado con Playwright, caché de explicaciones vacía al iniciar. **Fecha de la prueba: 2026-12-05** (la aplicación calcula las edades con la fecha de hoy en Colombia). Script: [`evidencia/e2e-guia.mjs`](evidencia/e2e-guia.mjs).
+
+| Corrida | `EXPLICADOR_MODO` | Resultado | Resultados crudos |
+|---|---|---|---|
+| 1 | `gemini` (`gemini-3.5-flash-lite`) | 22/22 | [`resultados-e2e-gemini-2026-12-05.json`](evidencia/resultados-e2e-gemini-2026-12-05.json) |
+| 2 | `extractivo` (el de `.env.example`), tras reiniciar Docker | 22/22 | [`resultados-e2e-extractivo-2026-12-05.json`](evidencia/resultados-e2e-extractivo-2026-12-05.json) |
+
+La tabla muestra la corrida con Gemini; en modo extractivo C09 y C10 verifican lo contrario: la cita literal **sin** resumen y sin aviso de falla (C09: 105 ms, C10: 50 ms).
 
 | # | Caso | Datos de entrada | Resultado esperado | Resultado obtenido | ✔ |
 |---|---|---|---|---|---|
@@ -133,7 +140,7 @@ En **Sus hijos** seleccione un perfil para verlo; **Editar** cambia sus datos (e
 | C06 | Gratuidad | Oficial, sin responder lo demás | Requiere verificación | Requiere verificación | ✅ |
 | C07 | Gratuidad por estrato | Oficial, sin título, Sisbén D, estrato 2 | Elegible (Art. 11, numeral 3) | Elegible | ✅ |
 | C08 | Gratuidad sin grupo | Oficial, sin título, Sisbén D, estrato 4, no priorizado | No elegible | No elegible | ✅ |
-| C09 | Explicar Gratuidad | Resultado "Requiere verificación" | Resumen + cita literal del Art. 11, estado intacto | Con resumen, 1,35 s | ✅ |
+| C09 | Explicar Gratuidad | Resultado "Requiere verificación" | Resumen + cita literal del Art. 11 (desde "Artículo 11. Requisitos…", sin ruido del PDF), estado intacto | Con resumen, 1,35 s | ✅ |
 | C10 | Explicar situación militar | Trámite en ACTUAL | Resumen que **no** afirma que ya se cumplió + cita de la Ley 1861 | Con resumen, 1,86 s, sin afirmar cumplimiento | ✅ |
 | C11 | Repetir una explicación | Cerrar y volver a abrir C10 | Mismo texto, desde la caché | Mismo texto en 23 ms | ✅ |
 | C12 | Explicar vacunación PAI | Trámite sin texto indexado | Aviso + enlace oficial, sin resumen | Aviso + enlace oficial | ✅ |
@@ -190,7 +197,7 @@ Con la aplicación corriendo en `http://localhost:3400` (cambie `URL` en el scri
 
 ```bash
 npm install --no-save playwright-core
-node docs/entregable-2/evidencia/e2e-guia.mjs docs/entregable-2/capturas
+MODO=extractivo node docs/entregable-2/evidencia/e2e-guia.mjs docs/entregable-2/capturas   # o MODO=gemini
 ```
 
-El script borra los perfiles del navegador de prueba, recorre los 22 casos, guarda las capturas y escribe `docs/entregable-2/resultados-e2e.json`. C09 a C11 necesitan `EXPLICADOR_MODO=gemini`; en modo extractivo esos tres casos fallan por diseño (no hay resumen).
+El script borra los perfiles del navegador de prueba, recorre los 22 casos, guarda las capturas y escribe `docs/entregable-2/resultados-e2e.json`. `MODO` debe coincidir con el `EXPLICADOR_MODO` de la app (por defecto, `gemini`): cambia lo que se espera de C09 y C10. Si la app no corre en el puerto 3400, indique `URL=http://localhost:<puerto>/`.

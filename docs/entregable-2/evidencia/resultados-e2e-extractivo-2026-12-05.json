@@ -1,0 +1,159 @@
+{
+  "fecha": "2026-12-05T20:29:02.879Z",
+  "casos": [
+    {
+      "id": "C01",
+      "descripcion": "Hijo de 18 años (masculino, Medellín): situación militar y cédula",
+      "esperado": "ACTUAL y ACTUAL",
+      "obtenido": "ACTUAL Definición de la situación militar · ACTUAL Cédula por primera vez e inscripción para votar",
+      "ok": true
+    },
+    {
+      "id": "C02",
+      "descripcion": "Hijo de 18 años: colegios fuera de rango",
+      "esperado": "Aviso \"aplica de 3 a 17 años\"",
+      "obtenido": "Colegios por puntaje Saber 11  Fuera de rango La consulta escolar aplica de 3 a 17 años.",
+      "ok": true
+    },
+    {
+      "id": "C03",
+      "descripcion": "Hijo de 18 años: educación superior y Gratuidad visibles",
+      "esperado": "Bloques activos",
+      "obtenido": "programas: true, gratuidad: true",
+      "ok": true
+    },
+    {
+      "id": "C04",
+      "descripcion": "Gratuidad — Oficial, sin título, Sisbén B",
+      "esperado": "ELEGIBLE",
+      "obtenido": "Elegible",
+      "ok": true
+    },
+    {
+      "id": "C05",
+      "descripcion": "Gratuidad — Institución privada",
+      "esperado": "NO ELEGIBLE",
+      "obtenido": "No elegible",
+      "ok": true
+    },
+    {
+      "id": "C06",
+      "descripcion": "Gratuidad — Oficial, sin responder lo demás",
+      "esperado": "REQUIERE VERIFICACION",
+      "obtenido": "Requiere verificación",
+      "ok": true
+    },
+    {
+      "id": "C07",
+      "descripcion": "Gratuidad — Oficial, sin título, Sisbén D y estrato 2 (Art. 11 v8, numeral 3)",
+      "esperado": "ELEGIBLE",
+      "obtenido": "Elegible",
+      "ok": true
+    },
+    {
+      "id": "C08",
+      "descripcion": "Gratuidad — Oficial, sin título, Sisbén D, estrato 4, no priorizado",
+      "esperado": "NO ELEGIBLE",
+      "obtenido": "No elegible",
+      "ok": true
+    },
+    {
+      "id": "C09",
+      "descripcion": "Explicar Gratuidad (REQUIERE VERIFICACION), modo extractivo",
+      "esperado": "cita literal limpia del Art. 11 + estado intacto",
+      "obtenido": "sin resumen, 105 ms, cita limpia: true, estado: true",
+      "ok": true
+    },
+    {
+      "id": "C10",
+      "descripcion": "Explicar situación militar (ACTUAL), modo extractivo",
+      "esperado": "cita Ley 1861 Art. 11",
+      "obtenido": "sin resumen, 50 ms, afirma cumplimiento: false",
+      "ok": true
+    },
+    {
+      "id": "C11",
+      "descripcion": "Repetir la explicación de situación militar",
+      "esperado": "Mismo resumen, desde la caché",
+      "obtenido": "14 ms (antes 50 ms), mismo texto: true",
+      "ok": true
+    },
+    {
+      "id": "C12",
+      "descripcion": "Explicar vacunación PAI (sin texto normativo indexado)",
+      "esperado": "Aviso + enlace oficial, sin resumen",
+      "obtenido": "Estado calculado por el motor de reglas: VENCIDO. La explicación no lo modifica.  No hay texto normativo descargado para este tema en el pro",
+      "ok": true
+    },
+    {
+      "id": "C13",
+      "descripcion": "Hija de 18 años (femenino): situación militar",
+      "esperado": "No aparece",
+      "obtenido": "(no aparece)",
+      "ok": true
+    },
+    {
+      "id": "C14",
+      "descripcion": "Bebé: registro civil a los 27 y a los 32 días",
+      "esperado": "ACTUAL → VENCIDO",
+      "obtenido": "ACTUAL Registro civil de nacimiento → VENCIDO Registro civil de nacimiento",
+      "ok": true
+    },
+    {
+      "id": "C15",
+      "descripcion": "Hijo de 10 años en Bogotá: colegios",
+      "esperado": "Ordenados por puntaje + aviso de dataset histórico",
+      "obtenido": "10 en la página, ordenados: true, primero: LIC CAMPO DAVID (381.44)",
+      "ok": true
+    },
+    {
+      "id": "C16",
+      "descripcion": "Hijo de 10 años: educación superior",
+      "esperado": "Etapa futura (desde los 15 años)",
+      "obtenido": "Educación superior, Gratuidad e ICETEX  Etapa futura La oferta de educación superior y la evaluación de Gratuidad aplican desde los 15 años.",
+      "ok": true
+    },
+    {
+      "id": "C17",
+      "descripcion": "Hija de 16 años en San José del Guaviare: oferta destacada",
+      "esperado": "Técnicos/tecnológicos y virtuales/a distancia",
+      "obtenido": "Técnicos y tecnológicos en el municipio (30) | Virtuales y a distancia (45)",
+      "ok": true
+    },
+    {
+      "id": "C18",
+      "descripcion": "Filtro por sector Oficial",
+      "esperado": "Solo programas oficiales",
+      "obtenido": "Oficial",
+      "ok": true
+    },
+    {
+      "id": "C19",
+      "descripcion": "Fecha de nacimiento futura",
+      "esperado": "Error de validación, no se guarda",
+      "obtenido": "El perfil del hijo tiene datos inválidos. La fecha de nacimiento no puede ser posterior a la fecha de referencia.",
+      "ok": true
+    },
+    {
+      "id": "C20",
+      "descripcion": "Recargar la página",
+      "esperado": "Los 5 perfiles siguen en el navegador",
+      "obtenido": "5 perfiles",
+      "ok": true
+    },
+    {
+      "id": "C21",
+      "descripcion": "Privacidad: peticiones al servidor",
+      "esperado": "0 peticiones con el alias",
+      "obtenido": "37 peticiones, 0 con alias",
+      "ok": true
+    },
+    {
+      "id": "C22",
+      "descripcion": "Errores en el navegador",
+      "esperado": "Solo el 400 esperado de la fecha futura",
+      "obtenido": "ninguno inesperado",
+      "ok": true
+    }
+  ]
+}
