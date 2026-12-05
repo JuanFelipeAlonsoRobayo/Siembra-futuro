@@ -8,6 +8,7 @@ import { obtenerEventBus } from '@/shared/infrastructure/eventos';
 import { explicarResultado } from './application/explicar-resultado';
 import type { GeneradorExplicacion, IndiceNormativo } from './application/puertos';
 import type { ResultadoDeterminista } from './domain/explicacion';
+import { GeneradorConCache } from './infrastructure/generador-con-cache';
 import { GeneradorFake } from './infrastructure/generador-fake';
 import { GeneradorGemini } from './infrastructure/generador-gemini';
 import { IndiceNormativoDrizzle } from './infrastructure/indice-normativo-drizzle';
@@ -25,13 +26,19 @@ export type {
 export { DOCUMENTOS_NORMATIVOS, FUENTES_POR_TEMA, TEMA_GRATUIDAD } from './domain/corpus';
 export { citaEsLiteral, fragmentarPorArticulos } from './domain/fragmentar';
 export { explicarResultado };
-export { GeneradorFake };
+export { GeneradorConCache, GeneradorFake };
+
+/** Una sola instancia por proceso: la caché de explicaciones debe sobrevivir entre peticiones. */
+let generadorGeminiCompartido: GeneradorExplicacion | undefined;
 
 function generadorConfigurado(): GeneradorExplicacion | undefined {
   const config = obtenerConfiguracion();
   if (config.modoExplicador === 'fake') return new GeneradorFake();
   if (config.modoExplicador === 'gemini' && config.gemini.apiKey && config.gemini.modelo) {
-    return new GeneradorGemini(config.gemini.apiKey, config.gemini.modelo);
+    generadorGeminiCompartido ??= new GeneradorConCache(
+      new GeneradorGemini(config.gemini.apiKey, config.gemini.modelo),
+    );
+    return generadorGeminiCompartido;
   }
   return undefined; // extractivo
 }

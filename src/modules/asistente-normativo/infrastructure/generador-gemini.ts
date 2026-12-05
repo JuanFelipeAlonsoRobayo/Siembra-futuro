@@ -17,7 +17,8 @@ const INSTRUCCIONES = [
   'No decidas ni cambies el resultado: el estado ya lo calculó un motor determinista y se muestra aparte.',
   'El estado de un trámite solo compara la edad con la ventana de la norma: nunca afirmes que el trámite ya se hizo, que se cumple o que está al día.',
   'Para "citaLiteral" prefiere el fragmento que establece la obligación, el plazo o los requisitos del tema.',
-  'Responde en JSON con: "resumenClaro" (máximo 3 frases, en español) y "citaLiteral" (una o más oraciones copiadas EXACTAMENTE, carácter por carácter, de uno de los fragmentos).',
+  'Responde en JSON con: "resumenClaro" (máximo 3 frases, en español) y "citaLiteral" (de una a tres oraciones completas copiadas EXACTAMENTE, carácter por carácter, de uno de los fragmentos).',
+  'En "citaLiteral" no uses puntos suspensivos ni omitas, resumas o reordenes partes: si el texto es largo, copia menos oraciones, pero completas.',
 ].join('\n');
 
 /**

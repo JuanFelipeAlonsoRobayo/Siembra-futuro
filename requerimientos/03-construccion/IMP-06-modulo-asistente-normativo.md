@@ -40,5 +40,8 @@ Puerto `ExplicadorNormativo` con adaptadores `GeminiRagExplicador` (SHOULD), `Ex
   - Todas las citas devueltas por Gemini pasaron la guardia de cita literal; ningún estado cambió.
   - Defecto encontrado y corregido: el modelo leía `ACTUAL` como "está al día" (revision-humana.md #14). El prompt ahora incluye el significado fijo de cada estado (`SIGNIFICADO_ESTADO`) y una prueba unitaria lo verifica.
   - El plan de la clave admite unas 9–10 llamadas por minuto; las demás responden HTTP 429 y la explicación se degrada a la cita extractiva (`GENERADOR_NO_DISPONIBLE`), como exige RF-06.
+- Caché de explicaciones (`GeneradorConCache`, 2026-12-05): una instancia por proceso, clave SHA-256 de lo enviado al modelo (tema, estado, fragmentos; sin datos del perfil), máximo 200 entradas. No guarda errores (HTTP 429/503, tiempo agotado) ni citas que la guardia rechazaría; dos solicitudes simultáneas comparten una llamada. 8 pruebas unitarias; quitar el guardado rompe 6.
+  - Medido contra la API real, 3 rondas de las 18 combinaciones tema × estado: ronda 1 → 18/18 con resumen de Gemini en 17,8 s; rondas 2 y 3 → 18/18 en 22 ms y 33 ms en total, sin llamar a Gemini. Estados intactos en las 54 respuestas.
+  - El prompt ahora pide de 1 a 3 oraciones completas sin puntos suspensivos (revision-humana.md #15).
 - Los embeddings quedan vacíos: la recuperación es léxica.
 - Pendiente (SHOULD): servidor MCP de solo lectura.
