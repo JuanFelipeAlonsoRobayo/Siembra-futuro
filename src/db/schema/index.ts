@@ -1,5 +1,9 @@
 /**
- * Esquemas Drizzle (DIS-01). Un archivo por módulo; se exportan todos desde aquí.
- * La migración 0000 solo habilita la extensión pgvector; las tablas llegan con DIS-01.
+ * Esquemas Drizzle (DIS-01). Un archivo por módulo.
+ * Regla NFR-05 / Ley 1581: no existe ninguna tabla de usuarios, hijos o perfiles.
  */
-export {};
+export * from './comunes';
+export * from './fuentes-publicas';
+export * from './oferta-educativa';
+export * from './normativa-tramites';
+export * from './asistente-normativo';

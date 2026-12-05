@@ -1,0 +1,79 @@
+%% Modelo de datos PostgreSQL (DIS-01, ADR-004). Fuente: src/db/schema/*.ts y drizzle/0001_modelo_datos.sql
+%% Ninguna tabla guarda datos de personas (NFR-05, Ley 1581 de 2012): el perfil del hijo vive en el navegador.
+erDiagram
+    municipio ||--o{ colegio_saber11 : "tiene"
+    municipio ||--o{ programa_superior : "ofrece"
+    dataset_snapshot |o--o{ colegio_saber11 : "origen"
+    dataset_snapshot |o--o{ programa_superior : "origen"
+    documento_normativo ||--|{ fragmento_normativo : "se divide en"
+
+    municipio {
+        char5 codigo_dane PK "DIVIPOLA, CHECK ^[0-9]{5}$"
+        text nombre
+        char2 codigo_departamento "CHECK = left(codigo_dane, 2)"
+        text departamento
+    }
+    colegio_saber11 {
+        varchar codigo_dane_sede PK
+        varchar periodo_icfes PK "p. ej. 2024-2"
+        char5 codigo_dane_municipio FK "índice (municipio, puntaje DESC)"
+        text nombre
+        sector sector "OFICIAL | PRIVADO"
+        numeric puntaje_global "CHECK 0..500"
+        int numero_evaluados
+        varchar fuente
+        int dataset_snapshot_id FK
+    }
+    programa_superior {
+        varchar codigo_snies PK
+        char5 codigo_dane_municipio PK,FK "índice de filtros RF-04"
+        text institucion
+        text nombre_programa
+        nivel_formacion nivel_formacion "TECNICO | TECNOLOGICO | UNIVERSITARIO"
+        modalidad modalidad "PRESENCIAL | VIRTUAL | DISTANCIA"
+        sector sector "OFICIAL | PRIVADO"
+        varchar fuente
+        int dataset_snapshot_id FK
+    }
+    dataset_snapshot {
+        serial id PK
+        varchar fuente
+        varchar dataset_id
+        date fecha_corte
+        char64 hash_sha256
+        int filas
+        estado_snapshot estado "COMPLETO | FALLIDO"
+        timestamptz creado_en
+    }
+    regla_tramite {
+        varchar codigo PK "8 reglas, copia del catálogo versionado"
+        int orden
+        text nombre
+        text entidad
+        int rango_min "CHECK 0 <= min <= max"
+        int rango_max
+        unidad_edad unidad "DIAS | ANIOS"
+        aplica_a_sexo aplica_a_sexo "AMBOS | MASCULINO | FEMENINO"
+        text norma
+        text url_oficial "CHECK https"
+        varchar version_catalogo
+        date fecha_verificacion
+    }
+    documento_normativo {
+        varchar id PK
+        text titulo
+        text norma
+        text entidad
+        text url_oficial
+        date fecha_descarga
+        char64 hash_sha256
+    }
+    fragmento_normativo {
+        serial id PK
+        varchar documento_id FK
+        int orden
+        varchar articulo
+        text texto "cita literal"
+        vector768 embedding "HNSW coseno (modo Gemini)"
+        tsvector tsv "GENERATED, GIN, spanish (modo extractivo)"
+    }

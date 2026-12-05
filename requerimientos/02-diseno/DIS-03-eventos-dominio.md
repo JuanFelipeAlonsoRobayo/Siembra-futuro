@@ -23,3 +23,6 @@ Documentar en `docs/api/eventos.md` los eventos versionados (`v1`) con esquema `
 - Prompt / herramienta IA:
 - Revisión humana:
 - Commits / PR:
+
+## Decisión registrada (2026-12-05)
+`LineaDeTiempoCalculada` v1 ya está implementado con payload `{ edadAnios, versionCatalogo, conteoPorEstado }`. Se omitieron `sexoRegistrado` y `codigoDane` aunque no son PII directa: combinados con la edad reducen el anonimato y ningún consumidor del MVP los necesita. Falta documentar los otros 5 eventos.

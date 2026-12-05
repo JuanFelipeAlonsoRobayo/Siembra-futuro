@@ -1,6 +1,12 @@
 import { ZodError } from 'zod';
 import { ErrorDominio, ErrorInfraestructura, type Logger } from '@/shared/kernel';
 
+export interface ErrorDeCampo {
+  readonly campo: string;
+  readonly codigo?: string;
+  readonly mensaje: string;
+}
+
 /** Cuerpo `application/problem+json` (RFC 9457) con extensiones del proyecto. */
 export interface Problema {
   readonly type: string;
@@ -10,7 +16,7 @@ export interface Problema {
   readonly instance?: string;
   readonly codigo: string;
   readonly requestId: string;
-  readonly errores?: ReadonlyArray<{ readonly campo: string; readonly mensaje: string }>;
+  readonly errores?: ReadonlyArray<ErrorDeCampo>;
 }
 
 export const TIPO_PROBLEMA_BASE = 'https://siembra-futuro.local/problemas/';
@@ -20,6 +26,17 @@ export function respuestaProblema(problema: Problema): Response {
     status: problema.status,
     headers: { 'content-type': 'application/problem+json; charset=utf-8' },
   });
+}
+
+/** Extrae `detalles.errores` si tiene la forma { campo, codigo?, mensaje }[]. */
+function erroresDeCampo(detalles?: Readonly<Record<string, unknown>>): ErrorDeCampo[] | undefined {
+  const errores = detalles?.errores;
+  if (!Array.isArray(errores)) return undefined;
+  return errores
+    .filter(
+      (e): e is ErrorDeCampo => typeof e?.campo === 'string' && typeof e?.mensaje === 'string',
+    )
+    .map(({ campo, codigo, mensaje }) => ({ campo, codigo, mensaje }));
 }
 
 const ESTADO_POR_TIPO = { VALIDACION: 400, PII_PROHIBIDA: 400, NO_ENCONTRADO: 404 } as const;
@@ -45,6 +62,7 @@ export function errorARespuesta(
       instance: instancia,
       codigo: error.codigo,
       requestId,
+      ...(erroresDeCampo(error.detalles) ? { errores: erroresDeCampo(error.detalles) } : {}),
     });
   }
 
@@ -53,7 +71,10 @@ export function errorARespuesta(
       campo: issue.path.join('.') || '(raíz)',
       mensaje: issue.message,
     }));
-    logger.warn({ codigo: 'ENTRADA_INVALIDA', campos: errores.map((e) => e.campo) }, 'entrada inválida');
+    logger.warn(
+      { codigo: 'ENTRADA_INVALIDA', campos: errores.map((e) => e.campo) },
+      'entrada inválida',
+    );
     return respuestaProblema({
       type: TIPO_PROBLEMA_BASE + 'entrada_invalida',
       title: 'Solicitud inválida',

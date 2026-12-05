@@ -28,6 +28,10 @@ describe('logger (ADR-008, NFR-05)', () => {
     const { logger, registros } = loggerCapturado();
     logger.child({ requestId: 'req-12345678' }).warn({ alias: 'x' }, 'aviso');
     const [registro] = registros();
-    expect(registro).toMatchObject({ requestId: 'req-12345678', alias: TEXTO_REDACTADO, nivel: 'warn' });
+    expect(registro).toMatchObject({
+      requestId: 'req-12345678',
+      alias: TEXTO_REDACTADO,
+      nivel: 'warn',
+    });
   });
 });

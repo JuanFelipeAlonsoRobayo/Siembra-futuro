@@ -33,7 +33,9 @@ describe('manejadorApi (IMP-08)', () => {
   });
 
   it('propaga un x-request-id válido del cliente y reemplaza uno inseguro', async () => {
-    const valido = await invocar(async () => Response.json({}), { 'x-request-id': 'cliente-abc-123' });
+    const valido = await invocar(async () => Response.json({}), {
+      'x-request-id': 'cliente-abc-123',
+    });
     expect(valido.respuesta.headers.get('x-request-id')).toBe('cliente-abc-123');
     expect(resolverRequestId('malo\ninyectado')).not.toContain('\n');
     expect(resolverRequestId(null)).toMatch(/^[0-9a-f-]{36}$/);
@@ -41,7 +43,10 @@ describe('manejadorApi (IMP-08)', () => {
 
   it('ErrorDominio de validación → 400 problem+json con código y requestId', async () => {
     const { respuesta } = await invocar(async () => {
-      throw new ErrorDominio('FECHA_NACIMIENTO_FUTURA', 'La fecha de nacimiento no puede ser futura.');
+      throw new ErrorDominio(
+        'FECHA_NACIMIENTO_FUTURA',
+        'La fecha de nacimiento no puede ser futura.',
+      );
     });
     expect(respuesta.status).toBe(400);
     expect(respuesta.headers.get('content-type')).toContain('application/problem+json');

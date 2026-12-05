@@ -18,7 +18,9 @@ export const RUTAS_REDACTADAS = [
 
 export const TEXTO_REDACTADO = '[REDACTADO]';
 
-export function crearLogger(opciones: { nivel?: string; destino?: DestinationStream } = {}): Logger {
+export function crearLogger(
+  opciones: { nivel?: string; destino?: DestinationStream } = {},
+): Logger {
   const nivel = opciones.nivel ?? process.env.LOG_LEVEL ?? 'info';
   const base = pino(
     {

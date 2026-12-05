@@ -63,6 +63,14 @@ module.exports = {
       to: { path: 'node_modules/@google/genai' },
     },
     {
+      name: 'contratos-puros',
+      comment:
+        'src/contratos solo depende de zod: la interfaz los importa sin arrastrar BD ni servidor (DIS-02).',
+      severity: 'error',
+      from: { path: '^src/contratos/' },
+      to: { pathNot: ['^src/contratos/', 'node_modules/zod/'] },
+    },
+    {
       name: 'sin-ciclos',
       severity: 'error',
       from: {},

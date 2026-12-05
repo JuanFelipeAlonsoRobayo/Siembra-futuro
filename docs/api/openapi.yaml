@@ -1,0 +1,433 @@
+# Generado por scripts/generar-openapi.ts a partir de src/contratos/api-v1.ts. No editar a mano.
+openapi: 3.1.0
+info:
+  title: Siembra Futuro API
+  version: 0.2.0
+  description: API stateless y sin autenticación. No acepta alias, nombres ni documentos de identidad (Ley 1581 de 2012). Toda respuesta incluye la cabecera x-request-id.
+servers:
+  - url: /api/v1
+paths:
+  /linea-de-tiempo:
+    post:
+      summary: Calcula la línea de tiempo de trámites y bloques educativos de un hijo (RF-01, RF-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudLineaDeTiempo"
+      responses:
+        "200":
+          description: Línea de tiempo determinista
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaLineaDeTiempo"
+        "400":
+          description: Perfil inválido (PERFIL_INVALIDO), campos no permitidos (PII_PROHIBIDA) o entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "503":
+          description: Base de datos no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+  /municipios:
+    get:
+      summary: Busca municipios DIVIPOLA por nombre o código (RF-01)
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 60
+            description: Nombre (sin tildes) o código DANE
+            example: medellin
+      responses:
+        "200":
+          description: Municipios encontrados (máx. 20)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaMunicipios"
+        "400":
+          description: Consulta inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+  /health:
+    get:
+      summary: Vivacidad del proceso
+      responses:
+        "200":
+          description: Proceso vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    const: ok
+                  servicio:
+                    type: string
+                required:
+                  - estado
+                  - servicio
+                additionalProperties: false
+  /ready:
+    get:
+      summary: "Preparación: base de datos y pgvector"
+      responses:
+        "200":
+          description: Listo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    enum:
+                      - listo
+                      - no_listo
+                  chequeos:
+                    type: object
+                    properties:
+                      baseDatos:
+                        type: string
+                        enum:
+                          - ok
+                          - error
+                          - ausente
+                      pgvector:
+                        type: string
+                        enum:
+                          - ok
+                          - error
+                          - ausente
+                    required:
+                      - baseDatos
+                      - pgvector
+                    additionalProperties: false
+                required:
+                  - estado
+                  - chequeos
+                additionalProperties: false
+        "503":
+          description: No listo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado:
+                    type: string
+                    enum:
+                      - listo
+                      - no_listo
+                  chequeos:
+                    type: object
+                    properties:
+                      baseDatos:
+                        type: string
+                        enum:
+                          - ok
+                          - error
+                          - ausente
+                      pgvector:
+                        type: string
+                        enum:
+                          - ok
+                          - error
+                          - ausente
+                    required:
+                      - baseDatos
+                      - pgvector
+                    additionalProperties: false
+                required:
+                  - estado
+                  - chequeos
+                additionalProperties: false
+components:
+  schemas:
+    Municipio:
+      $id: "#/components/schemas/Municipio"
+      type: object
+      properties:
+        codigoDane:
+          type: string
+          pattern: ^\d{5}$
+        nombre:
+          type: string
+        departamento:
+          type: string
+      required:
+        - codigoDane
+        - nombre
+        - departamento
+      additionalProperties: false
+    SolicitudLineaDeTiempo:
+      $id: "#/components/schemas/SolicitudLineaDeTiempo"
+      type: object
+      properties:
+        fechaNacimiento:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Fecha ISO-8601 (AAAA-MM-DD)
+          example: 2012-05-10
+        sexoRegistrado:
+          type: string
+          enum:
+            - MASCULINO
+            - FEMENINO
+        codigoDane:
+          type: string
+          description: Código DIVIPOLA de 4 o 5 dígitos; se normaliza a 5
+          example: "5001"
+        fechaReferencia:
+          description: Fecha de evaluación; por defecto, hoy en Colombia
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          example: 2012-05-10
+      required:
+        - fechaNacimiento
+        - sexoRegistrado
+        - codigoDane
+      additionalProperties: false
+    ReferenciaNormativa:
+      $id: "#/components/schemas/ReferenciaNormativa"
+      type: object
+      properties:
+        entidad:
+          type: string
+        norma:
+          type: string
+        urlOficial:
+          type: string
+          format: uri
+        fechaVerificacion:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Fecha ISO-8601 (AAAA-MM-DD)
+          example: 2012-05-10
+        metodoVerificacion:
+          type: string
+          enum:
+            - HTTP_200
+            - INDICE_BUSCADOR
+      required:
+        - entidad
+        - norma
+        - urlOficial
+        - fechaVerificacion
+        - metodoVerificacion
+      additionalProperties: false
+    ItemTramite:
+      $id: "#/components/schemas/ItemTramite"
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        entidad:
+          type: string
+        estado:
+          type: string
+          enum:
+            - VENCIDO
+            - ACTUAL
+            - FUTURO
+        rangoEdad:
+          type: object
+          properties:
+            minValor:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            maxValor:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            unidad:
+              type: string
+              enum:
+                - DIAS
+                - ANIOS
+          required:
+            - minValor
+            - maxValor
+            - unidad
+          additionalProperties: false
+        referenciaNormativa:
+          $ref: "#/components/schemas/ReferenciaNormativa"
+      required:
+        - codigo
+        - nombre
+        - entidad
+        - estado
+        - rangoEdad
+        - referenciaNormativa
+      additionalProperties: false
+    RespuestaLineaDeTiempo:
+      $id: "#/components/schemas/RespuestaLineaDeTiempo"
+      type: object
+      properties:
+        perfil:
+          type: object
+          properties:
+            edadAnios:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            edadDias:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            fechaReferencia:
+              type: string
+              pattern: ^\d{4}-\d{2}-\d{2}$
+              description: Fecha ISO-8601 (AAAA-MM-DD)
+              example: 2012-05-10
+            municipio:
+              $ref: "#/components/schemas/Municipio"
+          required:
+            - edadAnios
+            - edadDias
+            - fechaReferencia
+            - municipio
+          additionalProperties: false
+        tramites:
+          type: object
+          properties:
+            versionCatalogo:
+              type: string
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/ItemTramite"
+            resumen:
+              type: object
+              properties:
+                VENCIDO:
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+                ACTUAL:
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+                FUTURO:
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+              required:
+                - VENCIDO
+                - ACTUAL
+                - FUTURO
+              additionalProperties: false
+          required:
+            - versionCatalogo
+            - items
+            - resumen
+          additionalProperties: false
+        bloques:
+          type: object
+          properties:
+            colegios:
+              type: object
+              properties:
+                estado:
+                  type: string
+                  enum:
+                    - ACTIVO
+                    - FUERA_DE_RANGO
+                    - ETAPA_FUTURA
+                aviso:
+                  type: string
+              required:
+                - estado
+              additionalProperties: false
+            educacionSuperior:
+              type: object
+              properties:
+                estado:
+                  type: string
+                  enum:
+                    - ACTIVO
+                    - FUERA_DE_RANGO
+                    - ETAPA_FUTURA
+                aviso:
+                  type: string
+              required:
+                - estado
+              additionalProperties: false
+          required:
+            - colegios
+            - educacionSuperior
+          additionalProperties: false
+      required:
+        - perfil
+        - tramites
+        - bloques
+      additionalProperties: false
+    RespuestaMunicipios:
+      $id: "#/components/schemas/RespuestaMunicipios"
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Municipio"
+      required:
+        - items
+      additionalProperties: false
+    Problema:
+      $id: "#/components/schemas/Problema"
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        detail:
+          type: string
+        instance:
+          type: string
+        codigo:
+          type: string
+        requestId:
+          type: string
+        errores:
+          type: array
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+              codigo:
+                type: string
+              mensaje:
+                type: string
+            required:
+              - campo
+              - mensaje
+            additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - codigo
+        - requestId
+      additionalProperties: false

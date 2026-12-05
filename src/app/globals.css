@@ -2,7 +2,12 @@
   --verde: #2e7d32;
   --texto: #1b1b1b;
   --fondo: #fafaf7;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   color: var(--texto);
   background: var(--fondo);
 }
