@@ -53,7 +53,7 @@ En orden de construcción. Estos son los **únicos** requerimientos de código q
 | 8 | [IMP-03](03-construccion/IMP-03-modulo-normativa-tramites.md) normativa-tramites | F2 (API) | ✅ |
 | 9 | [IMP-05](03-construccion/IMP-05-modulo-fuentes-publicas.md) fuentes-publicas (solo seed) | Datos de F3 y F4 | ✅ (seed) |
 | 10 | [IMP-04](03-construccion/IMP-04-modulo-oferta-educativa.md) oferta-educativa | F3, F4, F5 | ✅ |
-| 11 | [IMP-06](03-construccion/IMP-06-modulo-asistente-normativo.md) asistente-normativo | F6 (extractivo obligatorio, Gemini después) | ✅ (extractivo; Gemini sin probar con clave) |
+| 11 | [IMP-06](03-construccion/IMP-06-modulo-asistente-normativo.md) asistente-normativo | F6 (extractivo obligatorio, Gemini después) | ✅ (extractivo y Gemini) |
 | 12 | [IMP-07](03-construccion/IMP-07-interfaz-usuario.md) Interfaz | Todas las funcionalidades en pantalla | ✅ |
 
 ### Pruebas que demuestran que el MVP funciona

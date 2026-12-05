@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟡 MUST completo (Gemini real sin probar con clave; MCP: SHOULD pendiente) |
+| Estado | 🟡 MUST completo (Gemini probado con la API real; MCP: SHOULD pendiente) |
 | Prioridad | MUST |
 | Responsable | — |
 | Trazabilidad | RF-06, ADR-005, NFR-06 (propuesto) |
@@ -35,5 +35,10 @@ Puerto `ExplicadorNormativo` con adaptadores `GeminiRagExplicador` (SHOULD), `Ex
 - Modo extractivo: búsqueda de texto completo (`tsvector` `spanish`) restringida al documento del tema y priorizando el artículo que fundamenta la regla. 5 de los 6 temas con norma descargable devuelven la cita literal; PAI, Saber 11 y cédula devuelven `degradado: true` + `SIN_TEXTO_INDEXADO` con el enlace oficial.
 - Guardia: el estado se copia del motor y la respuesta se congela; una cita del generador que no aparece en los fragmentos se descarta (`CITA_NO_VERIFICADA`); timeout → `TIEMPO_AGOTADO` con la cita extractiva. 13 pruebas (`tests/unit/asistente-normativo/`, `tests/integration/explicaciones.test.ts`), incluida la del payload del generador (solo `tema`, `nombreTema`, `estado`, `fragmentos`).
 - Mutación manual: desactivar la verificación de cita literal → 2 pruebas fallan.
-- Adaptador `GeneradorGemini` (`@google/genai` 3.7, temperatura 0, `responseJsonSchema`, `abortSignal`): **no se ha ejecutado contra la API real** (no hay `GEMINI_MODEL` configurado en el equipo de desarrollo). Los embeddings quedan vacíos: la recuperación es léxica.
+- Adaptador `GeneradorGemini` (`@google/genai` 3.7, temperatura 0, `responseJsonSchema`, `abortSignal`): probado contra la API real el 2026-12-05 con `gemini-3.5-flash-lite` (prueba manual: los 6 temas con texto indexado × sus 3 estados = 18 llamadas):
+  - Latencia 0,8–1,5 s por explicación, dentro de `RAG_TIMEOUT_MS = 3000`.
+  - Todas las citas devueltas por Gemini pasaron la guardia de cita literal; ningún estado cambió.
+  - Defecto encontrado y corregido: el modelo leía `ACTUAL` como "está al día" (revision-humana.md #14). El prompt ahora incluye el significado fijo de cada estado (`SIGNIFICADO_ESTADO`) y una prueba unitaria lo verifica.
+  - El plan de la clave admite unas 9–10 llamadas por minuto; las demás responden HTTP 429 y la explicación se degrada a la cita extractiva (`GENERADOR_NO_DISPONIBLE`), como exige RF-06.
+- Los embeddings quedan vacíos: la recuperación es léxica.
 - Pendiente (SHOULD): servidor MCP de solo lectura.

@@ -175,4 +175,15 @@ describe('explicarResultado — guardia determinista de RF-06 (CAL-03)', () => {
     expect(prompt).toContain(ART_11);
     expect(prompt).not.toMatch(/\d{4}-\d{2}-\d{2}|alias|codigoDane|\b\d{5}\b/);
   });
+
+  it('el prompt explica qué significa el estado (ACTUAL no es "al día")', () => {
+    const prompt = construirPrompt({
+      tema: 'SITUACION_MILITAR',
+      nombreTema: 'Definición de la situación militar',
+      estado: 'ACTUAL',
+      fragmentos: [{ articulo: 'Artículo 11', texto: ART_11 }],
+    });
+    expect(prompt).toContain('ACTUAL (la edad está dentro de la ventana de edad');
+    expect(prompt).toContain('no indica si ya se hizo');
+  });
 });
