@@ -1,0 +1,67 @@
+# Siembra Futuro — entorno completo del prototipo (OPS-01, ver docs/specs/diagrams/despliegue.mmd)
+#   cp .env.example .env
+#   docker compose up --build
+# Luego abrir http://localhost:3000 (o el puerto definido en APP_HOST_PORT)
+name: siembra-futuro
+
+x-env-file: &env-file
+  env_file:
+    - path: .env
+      required: false
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: siembra
+      POSTGRES_PASSWORD: siembra
+      POSTGRES_DB: siembra
+    ports:
+      - "${DB_HOST_PORT:-54329}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siembra -d siembra"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Aplica migraciones (y más adelante datos semilla e índice RAG). Se ejecuta una vez.
+  migrate:
+    build:
+      context: .
+      target: tools
+    <<: *env-file
+    environment:
+      DATABASE_URL: postgres://siembra:siembra@db:5432/siembra
+    command: ["npm", "run", "db:setup"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    <<: *env-file
+    environment:
+      DATABASE_URL: postgres://siembra:siembra@db:5432/siembra
+    ports:
+      - "${APP_HOST_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/v1/ready >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | 🟡 En progreso |
 | Prioridad | MUST |
 | Responsable | — |
 | Trazabilidad | Enunciado §4.2 |
@@ -13,14 +13,14 @@ Variables documentadas en [arquitectura.md](../arquitectura.md) §7.
 
 ## Criterios de aceptación
 - [ ] Contiene todas las variables usadas por el código (verificado con búsqueda de `process.env`)
-- [ ] Ninguna clave real en el repositorio; `.env` en `.gitignore`
-- [ ] Validación de variables al arrancar con `zod` (error claro si falta algo obligatorio)
+- [x] Ninguna clave real en el repositorio; `.env` en `.gitignore`
+- [ ] Validación de variables al arrancar (hoy se valida en el primer uso; falta forzarla al iniciar el proceso) con `zod` (error claro si falta algo obligatorio)
 
 ## Tareas
-- [ ] Crear `.env.example`
-- [ ] Módulo de configuración validada
+- [x] Crear `.env.example`
+- [x] Módulo de configuración validada
 
 ## Evidencia
-- Prompt / herramienta IA:
+- Prompt / herramienta IA: Claude Code (2026-12-05) — ver bitácora #3 en `docs/entregable-2/bitacora-generacion.md`
 - Revisión humana:
 - Commits / PR:

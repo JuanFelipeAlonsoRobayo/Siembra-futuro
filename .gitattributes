@@ -1,0 +1,5 @@
+# Finales de línea consistentes entre Windows, macOS y Linux (y dentro de Docker).
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.xlsx binary

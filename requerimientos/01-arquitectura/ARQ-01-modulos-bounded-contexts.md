@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | 🟡 En progreso |
 | Prioridad | MUST |
 | Responsable | — |
 | Trazabilidad | ADR-001, ADR-002, RF-01..RF-06, `docs/specs/diagrams/bounded-contexts.mmd` |
@@ -12,16 +12,16 @@
 Crear un módulo por Bounded Context (`perfil-familiar`, `normativa-tramites`, `oferta-educativa`) y dos de soporte (`fuentes-publicas`, `asistente-normativo`). Cada módulo expone solo su `index.ts`. Ver [arquitectura.md](../arquitectura.md) §2.
 
 ## Criterios de aceptación
-- [ ] Existen los 5 módulos en `src/modules/`
-- [ ] Cada módulo tiene `index.ts` como única API pública
-- [ ] `dependency-cruiser` falla ante importaciones cruzadas no permitidas (`npm run lint:arch`)
+- [x] Existen los 5 módulos en `src/modules/`
+- [x] Cada módulo tiene `index.ts` como única API pública
+- [x] `dependency-cruiser` falla ante importaciones cruzadas no permitidas (`npm run lint:arch`)
 
 ## Tareas
-- [ ] Generar el esqueleto de carpetas
-- [ ] Configurar `dependency-cruiser` con las reglas de [arquitectura.md](../arquitectura.md) §3
+- [x] Generar el esqueleto de carpetas
+- [x] Configurar `dependency-cruiser` con las reglas de [arquitectura.md](../arquitectura.md) §3
 - [ ] Ejecutar `layer-boundary-guard`
 
 ## Evidencia
-- Prompt / herramienta IA:
+- Prompt / herramienta IA: Claude Code (2026-12-05) — ver bitácora #3 en `docs/entregable-2/bitacora-generacion.md`
 - Revisión humana:
 - Commits / PR:

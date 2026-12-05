@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | 🟡 En progreso |
 | Prioridad | MUST |
 | Responsable | — |
 | Trazabilidad | Enunciado §3 (código por capas), ADR-001 |
@@ -19,10 +19,10 @@ Separar la lógica de negocio de las interfaces y de las llamadas a IA. Reglas d
 
 ## Tareas
 - [ ] Definir puertos por módulo
-- [ ] Crear reglas en `dependency-cruiser`
+- [x] Crear reglas en `dependency-cruiser`
 - [ ] Documentar ejemplos en [arquitectura.md](../arquitectura.md)
 
 ## Evidencia
-- Prompt / herramienta IA:
+- Prompt / herramienta IA: Claude Code (2026-12-05) — ver bitácora #3 en `docs/entregable-2/bitacora-generacion.md`
 - Revisión humana:
 - Commits / PR:

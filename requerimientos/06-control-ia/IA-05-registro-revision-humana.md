@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | 🟡 En progreso |
 | Prioridad | MUST |
 | Responsable | — |
 | Trazabilidad | Enunciado §3 y §4.1 sección 5 |

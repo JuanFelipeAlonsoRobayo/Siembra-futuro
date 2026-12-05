@@ -1,0 +1,16 @@
+# Registro de revisión humana — errores e inventos de la IA
+
+Requerimiento: [IA-05](../requerimientos/06-control-ia/IA-05-registro-revision-humana.md). Formato definido en [`requerimientos/skills.md` §4](../requerimientos/skills.md#4-registro-de-revisión-humana).
+
+Herramienta de generación: **Claude Code** (todo el código y la configuración). Cada fila describe un error real de la IA detectado durante la construcción, su evidencia y cómo se corrigió y previno.
+
+Categorías: `PERDIDA_CONTEXTO`, `RUPTURA_CAPAS`, `ERROR_INTEGRACION`, `PRUEBA_ENGANOSA`, `ALUCINACION_NORMATIVA`, `FUGA_PII`, `ALCANCE`.
+
+| # | Fecha | Tarea / requerimiento | Error o invento de la IA | Categoría | Evidencia | Corrección del equipo | Prevención (skill / regla) | Revisor |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-05 | IMP-01 / ARQ-02 — reglas de `dependency-cruiser` | La regla `aplicacion-sin-infraestructura` solo prohibía `src/modules/*/infrastructure/`. Una capa `application/` podía importar `src/shared/infrastructure/db.ts` (Drizzle) o `drizzle-orm` directamente y `lint:arch` seguía en verde: la regla daba una falsa sensación de seguridad. | `RUPTURA_CAPAS` / `PRUEBA_ENGANOSA` | Prueba con violaciones sembradas: 2 de 3 detectadas (`__infra_ok.ts` → `shared/infrastructure/db.ts` no se reportó). | Se amplió la regla a `src/shared/infrastructure/` y `src/app/`, y se agregó `aplicacion-sin-frameworks` (pg, drizzle-orm, next, @google/genai, pino, opossum). Re-prueba: 5 de 5 violaciones sembradas detectadas. | Toda regla de arquitectura nueva se valida sembrando violaciones (checklist de `layer-boundary-guard`). | *pendiente* |
+| 2 | 2026-12-05 | IMP-01 — dependencias | La IA propuso instalar la última versión publicada de TypeScript (7.0) y ESLint 10 sin revisar compatibilidad; `eslint-config-next@16.5` exige `typescript >=4.8.4 <6.1.0`. | `ERROR_INTEGRACION` | `npm view eslint-config-next@16.5.0 peerDependencies` | Se fijó TypeScript 6.0.3 y ESLint 9. | Revisar `peerDependencies` antes de fijar versiones mayores. | *pendiente* |
+| 3 | 2026-12-05 | IMP-01 — `RelojFijo` (kernel) | La primera versión validaba la fecha con `Date.parse`, que no garantiza rechazar fechas inexistentes como `2026-02-30`; para un motor que calcula edades en días eso produce resultados silenciosamente erróneos. | `PRUEBA_ENGANOSA` | `src/shared/kernel/clock.ts`: primera versión generada en la sesión (no llegó a commit); detectado al diseñar los casos de prueba | Se agregó `esFechaIsoValida` con verificación de ida y vuelta (`toISOString`) y pruebas para `2026-02-30`, `2026-02-29` y `2024-02-29`. | Las pruebas de fechas incluyen siempre casos de calendario inválidos y bisiestos. | *pendiente* |
+| 4 | 2026-12-05 | OPS-01 — docker-compose | La IA fijó el puerto 3000 del host suponiendo que estaba libre; en el equipo de desarrollo lo usaba Grafana (y el 3100 Loki, segundo intento también a ciegas). | `ERROR_INTEGRACION` | `Bind for 127.0.0.1:3000 failed: port is already allocated` | Puerto configurable `APP_HOST_PORT` (3000 por defecto, 3400 en el equipo local); antes de elegir otro puerto se revisaron `docker ps` y `netstat`. | README documenta `APP_HOST_PORT`; diagnosticar antes de reintentar. | *pendiente* |
+
+> **Revisor**: cada integrante que valide una fila escribe su nombre. Una fila sin revisor no cuenta como revisión humana en el informe.

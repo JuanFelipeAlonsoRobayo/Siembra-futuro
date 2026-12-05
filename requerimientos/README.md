@@ -23,6 +23,7 @@ No negociable: núcleo determinista, cero PII, capas verificadas, ≥ 2 skills +
 
 | Documento | Contenido |
 |---|---|
+| [mvp.md](mvp.md) | **Alcance del MVP**: funcionalidades, requerimientos que lo bloquean, definición de terminado y guion de demo |
 | [arquitectura.md](arquitectura.md) | Decisiones tomadas, módulos, capas, frontera determinista ↔ IA, despliegue y variables de entorno |
 | [skills.md](skills.md) | Skills del E1 y las nuevas del E2, su especificación y el formato del registro de revisión humana |
 | [_plantilla.md](_plantilla.md) | Plantilla para nuevos requerimientos |
@@ -46,7 +47,7 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 |---|---|---|---|---|---|
 | [B-01](00-brechas/B-01-rama-entregable-2.md) | Rama `entregable-2` en repositorio público | MUST | 🟡 | — | — |
 | [B-02](00-brechas/B-02-cuatro-integrantes.md) | Equipo de 4 integrantes con correos institucionales y roles | MUST | 🟡 | — | — |
-| [B-03](00-brechas/B-03-carpeta-skills.md) | Carpeta `/skills` en la raíz | MUST | ⬜ | — | — |
+| [B-03](00-brechas/B-03-carpeta-skills.md) | Carpeta `/skills` en la raíz | MUST | 🟡 | — | — |
 | [B-04](00-brechas/B-04-evidencia-100-ia.md) | Evidencia de que el 100 % del código lo generó la IA | MUST | ⬜ | — | — |
 | [B-05](00-brechas/B-05-presupuesto-latencia-rag.md) | Presupuesto de latencia de la capa RAG no definido | SHOULD | ⬜ | — | — |
 | [B-06](00-brechas/B-06-secciones-informe.md) | Estructura del informe: 7 secciones y máximo 20 páginas | MUST | ✅ | — | — |
@@ -56,8 +57,8 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
-| [ARQ-01](01-arquitectura/ARQ-01-modulos-bounded-contexts.md) | Módulos alineados a los Bounded Contexts | MUST | ⬜ | — | B-01 |
-| [ARQ-02](01-arquitectura/ARQ-02-capas-hexagonales.md) | Capas `domain` / `application` / `infrastructure` por módulo | MUST | ⬜ | — | ARQ-01 |
+| [ARQ-01](01-arquitectura/ARQ-01-modulos-bounded-contexts.md) | Módulos alineados a los Bounded Contexts | MUST | 🟡 | — | B-01 |
+| [ARQ-02](01-arquitectura/ARQ-02-capas-hexagonales.md) | Capas `domain` / `application` / `infrastructure` por módulo | MUST | 🟡 | — | ARQ-01 |
 | [ARQ-03](01-arquitectura/ARQ-03-frontera-determinista-ia.md) | Frontera determinista vs. IA y guardia de RF-06 | MUST | ⬜ | — | ARQ-02 |
 | [ARQ-04](01-arquitectura/ARQ-04-comunicacion-modulos.md) | Comunicación in-process y eventos de dominio | MUST | ⬜ | — | ARQ-01 |
 | [ARQ-05](01-arquitectura/ARQ-05-diagramas-arquitectura.md) | Diagramas de arquitectura (C4 y despliegue) | MUST | ✅ | — | ARQ-01 |
@@ -76,14 +77,14 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
-| [IMP-01](03-construccion/IMP-01-kernel-compartido.md) | Scaffolding y kernel compartido | MUST | ⬜ | — | ARQ-01 |
+| [IMP-01](03-construccion/IMP-01-kernel-compartido.md) | Scaffolding y kernel compartido | MUST | ✅ | — | ARQ-01 |
 | [IMP-02](03-construccion/IMP-02-modulo-perfil-familiar.md) | Módulo `perfil-familiar` (RF-01) | MUST | ⬜ | — | IMP-01, DIS-01 |
 | [IMP-03](03-construccion/IMP-03-modulo-normativa-tramites.md) | Módulo `normativa-tramites` (RF-02) | MUST | ⬜ | — | IMP-02 |
 | [IMP-04](03-construccion/IMP-04-modulo-oferta-educativa.md) | Módulo `oferta-educativa` (RF-03, RF-04, RF-05) | MUST | ⬜ | — | IMP-02, IMP-05 |
 | [IMP-05](03-construccion/IMP-05-modulo-fuentes-publicas.md) | Módulo `fuentes-publicas`: ACL, ingesta y datos semilla | MUST | ⬜ | — | DIS-01 |
 | [IMP-06](03-construccion/IMP-06-modulo-asistente-normativo.md) | Módulo `asistente-normativo`: RAG con Gemini y modo extractivo (RF-06) | MUST | ⬜ | — | IMP-03, IMP-04, DIS-01 |
 | [IMP-07](03-construccion/IMP-07-interfaz-usuario.md) | Interfaz de usuario | MUST | ⬜ | — | IMP-03, IMP-04 |
-| [IMP-08](03-construccion/IMP-08-errores-y-logs.md) | Manejo de errores y logs por petición | MUST | ⬜ | — | IMP-01 |
+| [IMP-08](03-construccion/IMP-08-errores-y-logs.md) | Manejo de errores y logs por petición | MUST | ✅ | — | IMP-01 |
 
 ### 04-calidad — Calidad y pruebas
 
@@ -103,8 +104,8 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
-| [OPS-01](05-operacion/OPS-01-docker-compose.md) | `docker-compose.yml` para levantar todo | MUST | ⬜ | — | IMP-01, DIS-01 |
-| [OPS-02](05-operacion/OPS-02-env-example.md) | `.env.example` completo y sin secretos | MUST | ⬜ | — | IMP-06 |
+| [OPS-01](05-operacion/OPS-01-docker-compose.md) | `docker-compose.yml` para levantar todo | MUST | 🟡 | — | IMP-01, DIS-01 |
+| [OPS-02](05-operacion/OPS-02-env-example.md) | `.env.example` completo y sin secretos | MUST | 🟡 | — | IMP-06 |
 | [OPS-03](05-operacion/OPS-03-readme.md) | README para instalar, ejecutar y probar desde cero | MUST | ⬜ | — | OPS-01, OPS-02 |
 
 ### 06-control-ia — Control sobre la IA
@@ -114,8 +115,8 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | [IA-01](06-control-ia/IA-01-skill-layer-boundary-guard.md) | Skill `layer-boundary-guard` (arquitectura) | MUST | ⬜ | — | B-03, ARQ-02 |
 | [IA-02](06-control-ia/IA-02-skill-api-contract-sync.md) | Skill `api-contract-sync` (programación) | MUST | ⬜ | — | B-03, DIS-02 |
 | [IA-03](06-control-ia/IA-03-skill-gherkin-step-implementer.md) | Skill `gherkin-step-implementer` (pruebas) | SHOULD | ⬜ | — | B-03 |
-| [IA-04](06-control-ia/IA-04-bitacora-generacion.md) | Bitácora de generación 100 % IA con Claude Code | MUST | ⬜ | — | — |
-| [IA-05](06-control-ia/IA-05-registro-revision-humana.md) | Registro de revisión humana de errores de la IA | MUST | ⬜ | — | B-03 |
+| [IA-04](06-control-ia/IA-04-bitacora-generacion.md) | Bitácora de generación 100 % IA con Claude Code | MUST | 🟡 | — | — |
+| [IA-05](06-control-ia/IA-05-registro-revision-humana.md) | Registro de revisión humana de errores de la IA | MUST | 🟡 | — | B-03 |
 | [IA-06](06-control-ia/IA-06-agentes-md-y-claude-code.md) | `AGENTS.md`, `CLAUDE.md` y sincronización de skills | MUST | ⬜ | — | B-03 |
 
 ### 07-documentacion — Documentación
