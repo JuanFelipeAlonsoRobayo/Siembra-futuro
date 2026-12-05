@@ -35,3 +35,10 @@ __pycache__/
 
 # Claude Code (configuración personal)
 .claude/settings.local.json
+
+# Caché del compilador de TypeScript y tipos generados por Next.js
+*.tsbuildinfo
+next-env.d.ts
+
+# Copia local de las skills para Claude Code (fuente: /skills, ver IA-06)
+.claude/skills/
