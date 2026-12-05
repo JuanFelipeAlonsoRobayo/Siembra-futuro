@@ -136,10 +136,10 @@ Motor determinista ──► ResultadoDeterminista (Readonly + Object.freeze)
 ## 7. Variables de entorno (`.env.example`)
 ```dotenv
 DATABASE_URL=postgres://siembra:siembra@db:5432/siembra
-EXPLICADOR_MODO=extractivo        # gemini | extractivo | fake
+EXPLICADOR_MODO=gemini            # gemini | extractivo | fake
 GEMINI_API_KEY=                   # vacío => se fuerza modo extractivo
-GEMINI_MODEL=                     # modelo Flash vigente, verificado en AI Studio
-GEMINI_EMBEDDING_MODEL=           # modelo de embeddings vigente (salida 768 dims)
+GEMINI_MODEL=gemini-3.5-flash-lite  # probado el 2026-12-05; verificar vigencia en AI Studio
+GEMINI_EMBEDDING_MODEL=           # sin uso en el MVP (recuperación léxica)
 RAG_TIMEOUT_MS=3000
 BREAKER_TIMEOUT_MS=2000
 LOG_LEVEL=info

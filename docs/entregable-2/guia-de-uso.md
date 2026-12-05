@@ -21,8 +21,8 @@ Abra **http://localhost:3000** (o el puerto de `APP_HOST_PORT` en `.env`). La pr
 
 | `EXPLICADOR_MODO` en `.env` | Qué muestra | Requiere |
 |---|---|---|
-| `extractivo` (por defecto) | La cita literal del artículo oficial que fundamenta la regla | Nada |
-| `gemini` | Además, un **resumen en lenguaje claro** generado por Gemini a partir de ese artículo | `GEMINI_API_KEY` y `GEMINI_MODEL` |
+| `gemini` (el de `.env.example`) | La cita literal del artículo y un **resumen en lenguaje claro** generado por Gemini a partir de ese artículo | `GEMINI_API_KEY` (y `GEMINI_MODEL`, que ya trae `gemini-3.5-flash-lite`). Sin clave, la app usa `extractivo` y lo avisa en el log |
+| `extractivo` | Solo la cita literal del artículo oficial que fundamenta la regla | Nada |
 | `fake` | Un resumen de plantilla (solo para pruebas) | Nada |
 
 Después de cambiar el modo: `docker compose up -d app`. Con cualquier modo, el **estado** (VENCIDO, ACTUAL, ELEGIBLE…) lo calcula siempre el motor de reglas; la IA nunca lo cambia. Si Gemini falla o tarda más de `RAG_TIMEOUT_MS` (3 000 ms por defecto), se muestra la cita oficial sin resumen.
@@ -126,7 +126,7 @@ En **Sus hijos** seleccione un perfil para verlo; **Editar** cambia sus datos (e
 | Corrida | `EXPLICADOR_MODO` | Resultado | Resultados crudos |
 |---|---|---|---|
 | 1 | `gemini` (`gemini-3.5-flash-lite`) | 22/22 | [`resultados-e2e-gemini-2026-12-05.json`](evidencia/resultados-e2e-gemini-2026-12-05.json) |
-| 2 | `extractivo` (el de `.env.example`), tras reiniciar Docker | 22/22 | [`resultados-e2e-extractivo-2026-12-05.json`](evidencia/resultados-e2e-extractivo-2026-12-05.json) |
+| 2 | `extractivo`, tras reiniciar Docker | 22/22 | [`resultados-e2e-extractivo-2026-12-05.json`](evidencia/resultados-e2e-extractivo-2026-12-05.json) |
 
 La tabla muestra la corrida con Gemini; en modo extractivo C09 y C10 verifican lo contrario: la cita literal **sin** resumen y sin aviso de falla (C09: 105 ms, C10: 50 ms).
 
