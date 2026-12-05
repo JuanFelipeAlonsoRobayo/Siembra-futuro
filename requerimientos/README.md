@@ -6,6 +6,19 @@ Backlog para construir **Siembra Futuro** a partir de las especificaciones del E
 - Los `RF-XX` / `NFR-XX` de `docs/specs/sdd.md` siguen siendo la fuente de verdad funcional; aquí se definen los requerimientos de arquitectura, diseño, construcción, pruebas y entrega que los implementan.
 - No confundir esta carpeta con `/skills` (exigida por el enunciado para las skills de IA).
 
+## Alcance MVP (decidido 2026-12-05)
+
+Objetivo: prototipo funcional de punta a punta con `docker compose up` y probado. Se recorta:
+
+| Recorte | En el MVP |
+|---|---|
+| Ingesta en vivo desde portales (IMP-05) | Solo datos semilla reales de 3 municipios; ingesta en vivo pasa a COULD |
+| Servidor MCP (IMP-06) | COULD; se documenta como trabajo futuro y limitación |
+| k6 (CAL-07) | Corrida corta para tener números reales en la tabla comparativa |
+| CI (CAL-09) | Mínima o fuera si no hay tiempo |
+
+No negociable: núcleo determinista, cero PII, capas verificadas, ≥ 2 skills + revisión humana, README reproducible.
+
 ## Documentos de referencia
 
 | Documento | Contenido |
@@ -31,12 +44,12 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
-| [B-01](00-brechas/B-01-rama-entregable-2.md) | Rama `entregable-2` en repositorio público | MUST | ⬜ | — | — |
-| [B-02](00-brechas/B-02-cuatro-integrantes.md) | Equipo de 4 integrantes con correos institucionales y roles | MUST | ⬜ | — | — |
+| [B-01](00-brechas/B-01-rama-entregable-2.md) | Rama `entregable-2` en repositorio público | MUST | 🟡 | — | — |
+| [B-02](00-brechas/B-02-cuatro-integrantes.md) | Equipo de 4 integrantes con correos institucionales y roles | MUST | 🟡 | — | — |
 | [B-03](00-brechas/B-03-carpeta-skills.md) | Carpeta `/skills` en la raíz | MUST | ⬜ | — | — |
 | [B-04](00-brechas/B-04-evidencia-100-ia.md) | Evidencia de que el 100 % del código lo generó la IA | MUST | ⬜ | — | — |
 | [B-05](00-brechas/B-05-presupuesto-latencia-rag.md) | Presupuesto de latencia de la capa RAG no definido | SHOULD | ⬜ | — | — |
-| [B-06](00-brechas/B-06-secciones-informe.md) | Estructura del informe: 7 secciones y máximo 20 páginas | MUST | ⬜ | — | — |
+| [B-06](00-brechas/B-06-secciones-informe.md) | Estructura del informe: 7 secciones y máximo 20 páginas | MUST | ✅ | — | — |
 | [B-07](00-brechas/B-07-plazo-alcance.md) | Congelar alcance según el plazo (MoSCoW) | MUST | ⬜ | — | — |
 
 ### 01-arquitectura — Arquitectura
@@ -47,8 +60,8 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | [ARQ-02](01-arquitectura/ARQ-02-capas-hexagonales.md) | Capas `domain` / `application` / `infrastructure` por módulo | MUST | ⬜ | — | ARQ-01 |
 | [ARQ-03](01-arquitectura/ARQ-03-frontera-determinista-ia.md) | Frontera determinista vs. IA y guardia de RF-06 | MUST | ⬜ | — | ARQ-02 |
 | [ARQ-04](01-arquitectura/ARQ-04-comunicacion-modulos.md) | Comunicación in-process y eventos de dominio | MUST | ⬜ | — | ARQ-01 |
-| [ARQ-05](01-arquitectura/ARQ-05-diagramas-arquitectura.md) | Diagramas de arquitectura (C4 y despliegue) | MUST | ⬜ | — | ARQ-01 |
-| [ARQ-06](01-arquitectura/ARQ-06-decisiones-adr.md) | Decisiones de arquitectura (ADR-003 a ADR-009) y tabla comparativa | MUST | ⬜ | — | ARQ-01 |
+| [ARQ-05](01-arquitectura/ARQ-05-diagramas-arquitectura.md) | Diagramas de arquitectura (C4 y despliegue) | MUST | ✅ | — | ARQ-01 |
+| [ARQ-06](01-arquitectura/ARQ-06-decisiones-adr.md) | Decisiones de arquitectura (ADR-003 a ADR-009) y tabla comparativa | MUST | 🟡 | — | ARQ-01 |
 
 ### 02-diseno — Diseño detallado
 

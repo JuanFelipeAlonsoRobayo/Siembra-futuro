@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | ✅ Hecho |
 | Prioridad | MUST |
 | Responsable | — |
 | Trazabilidad | Enunciado §4.1 |
@@ -11,12 +11,14 @@
 ## Descripción
 El enunciado dice "7 secciones exactas" pero enumera 6. El límite es de 20 páginas (lo que pase de la 25 no se califica).
 
+**Decisión del equipo (2026-12-05)**: el informe tendrá las **6 secciones** enumeradas en el enunciado. Si el docente aclara una 7.ª, se agrega.
+
 ## Criterios de aceptación
-- [ ] Hay respuesta del docente sobre la 7.ª sección (o se usa "7. Referencias y anexos")
-- [ ] El PDF final tiene ≤ 20 páginas
+- [x] Estructura decidida: 6 secciones
+- [ ] El PDF final tiene ≤ 20 páginas (se verifica en DOC-02)
 
 ## Tareas
-- [ ] Preguntar al docente
+- [x] Decidir sin esperar al docente
 - [ ] Reservar presupuesto de páginas por sección en [DOC-02](../07-documentacion/DOC-02-informe-grupo-4-e2.md)
 
 ## Evidencia

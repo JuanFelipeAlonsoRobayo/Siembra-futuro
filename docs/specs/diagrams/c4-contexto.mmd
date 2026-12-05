@@ -1,0 +1,23 @@
+%% C4 Nivel 1 — Contexto del sistema Siembra Futuro (ARQ-05)
+flowchart TB
+    padre["👤 Padre, madre o acudiente<br/>[Persona]<br/>Consulta trámites, colegios y educación superior<br/>para cada hijo, sin crear cuenta"]
+
+    siembra["🌱 Siembra Futuro<br/>[Sistema de software]<br/>Línea de tiempo determinista por hijo:<br/>trámites, colegios Saber 11, programas SNIES,<br/>Gratuidad y explicación normativa"]
+
+    icfes["ICFES / datos.gov.co<br/>[Sistema externo]<br/>Resultados Saber 11 por establecimiento"]
+    snies["MEN / SNIES<br/>[Sistema externo]<br/>Programas de educación superior"]
+    normas["Registraduría · MinSalud PAI · SUIT<br/>Ley 1861/2017 · Decreto 64/2020 · Gratuidad v8<br/>[Fuentes normativas oficiales]"]
+    gemini["Google Gemini API<br/>[Sistema externo — opcional]<br/>Resumen en lenguaje claro y embeddings"]
+
+    padre -- "Registra perfil anónimo y consulta<br/>[HTTPS, navegador]" --> siembra
+    siembra -- "Descarga datasets por lotes<br/>[HTTPS / Socrata, breaker 2000 ms]" --> icfes
+    siembra -- "Descarga programas por lotes<br/>[HTTPS / Socrata]" --> snies
+    siembra -- "Indexa textos oficiales<br/>[documentos descargados]" --> normas
+    siembra -- "Envía solo fragmentos normativos públicos<br/>y el estado determinista<br/>[HTTPS, timeout 3000 ms]" --> gemini
+
+    classDef persona fill:#08427b,stroke:#052e56,color:#fff
+    classDef sistema fill:#1168bd,stroke:#0b4884,color:#fff
+    classDef externo fill:#999,stroke:#6b6b6b,color:#fff
+    class padre persona
+    class siembra sistema
+    class icfes,snies,normas,gemini externo

@@ -1,0 +1,30 @@
+%% Despliegue — docker-compose del prototipo (ARQ-05, OPS-01)
+flowchart LR
+    navegador["Navegador del padre<br/>localStorage: perfiles (alias, fecha, sexo, municipio)"]
+
+    subgraph host["Host con Docker Desktop"]
+        direction TB
+        subgraph compose["docker compose — proyecto siembra-futuro"]
+            direction TB
+            app["app<br/>imagen: build Next.js<br/>puerto 3000<br/>restart: unless-stopped<br/>healthcheck: /api/v1/ready"]
+            migrate["migrate<br/>imagen: app<br/>drizzle-kit migrate + seed + rag:index<br/>se ejecuta una vez"]
+            db[("db<br/>imagen: pgvector/pgvector:pg16<br/>volumen: pgdata<br/>healthcheck: pg_isready")]
+            ingesta["ingesta<br/>perfil: ingesta (opcional)<br/>npm run ingest"]
+            mcp["mcp<br/>perfil: mcp (opcional)"]
+        end
+        env[".env<br/>(a partir de .env.example)"]
+    end
+
+    portales["datos.gov.co / ICFES / SNIES"]
+    gemini["Gemini API"]
+
+    navegador -- "http://localhost:3000" --> app
+    migrate -- "depends_on: db healthy" --> db
+    app -- "consultas SQL" --> db
+    app -. "depends_on: migrate completed" .-> migrate
+    ingesta --> db
+    mcp --> db
+    ingesta -- "HTTPS" --> portales
+    app -- "HTTPS (si hay GEMINI_API_KEY)" --> gemini
+    env -. "variables" .-> app
+    env -. "variables" .-> migrate

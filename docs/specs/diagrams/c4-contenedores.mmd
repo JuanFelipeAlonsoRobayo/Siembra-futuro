@@ -1,0 +1,32 @@
+%% C4 Nivel 2 — Contenedores de Siembra Futuro (ARQ-05)
+flowchart TB
+    padre["👤 Padre o acudiente<br/>[Persona]"]
+
+    subgraph sistema["Siembra Futuro [Sistema]"]
+        direction TB
+        spa["Interfaz web<br/>[React / Next.js, navegador]<br/>Formulario de perfil, línea de tiempo.<br/>Perfiles solo en localStorage"]
+        app["Aplicación<br/>[Next.js Route Handlers, Node.js, TypeScript]<br/>API /api/v1 stateless + monolito modular<br/>(5 módulos)"]
+        db[("Base de datos<br/>[PostgreSQL 16 + pgvector]<br/>Catálogos, reglas de trámites,<br/>snapshots, fragmentos normativos")]
+        ingesta["Ingesta<br/>[Node.js, proceso batch]<br/>ACL DIVIPOLA, snapshots,<br/>circuit breaker"]
+        migrate["Migración y seed<br/>[drizzle-kit, proceso único]<br/>Esquema, datos semilla, índice RAG"]
+        mcp["Servidor MCP<br/>[Node.js, opcional]<br/>Herramientas de solo lectura"]
+    end
+
+    portales["ICFES / datos.gov.co / SNIES<br/>[Sistemas externos]"]
+    gemini["Google Gemini API<br/>[Sistema externo — opcional]"]
+
+    padre -- "Usa<br/>[HTTPS]" --> spa
+    spa -- "Llama la API (sin alias)<br/>[JSON / HTTPS]" --> app
+    app -- "Lee catálogos y fragmentos<br/>[SQL, Drizzle]" --> db
+    app -- "Explicación RAG<br/>[HTTPS, timeout 3000 ms]" --> gemini
+    ingesta -- "Upsert + snapshot<br/>[SQL]" --> db
+    ingesta -- "Descarga por lotes<br/>[HTTPS, breaker 2000 ms]" --> portales
+    migrate -- "Crea esquema y carga seed<br/>[SQL]" --> db
+    mcp -- "Consulta de solo lectura<br/>[SQL]" --> db
+
+    classDef persona fill:#08427b,stroke:#052e56,color:#fff
+    classDef contenedor fill:#438dd5,stroke:#2e6295,color:#fff
+    classDef externo fill:#999,stroke:#6b6b6b,color:#fff
+    class padre persona
+    class spa,app,db,ingesta,migrate,mcp contenedor
+    class portales,gemini externo

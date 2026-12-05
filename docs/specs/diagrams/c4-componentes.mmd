@@ -1,0 +1,56 @@
+%% C4 Nivel 3 — Componentes del contenedor "Aplicación" (ARQ-05)
+flowchart TB
+    spa["Interfaz web<br/>[Contenedor]"]
+
+    subgraph app["Aplicación [Next.js, monolito modular]"]
+        direction TB
+        api["Route Handlers /api/v1<br/>[Adaptadores HTTP]<br/>Validación zod, problem+json, requestId"]
+
+        subgraph pf["perfil-familiar (RF-01)"]
+            pf_d["domain: FechaNacimiento,<br/>SexoRegistrado, CodigoDane"]
+        end
+        subgraph nt["normativa-tramites (RF-02)"]
+            nt_d["domain: motor de 8 ReglaTramite<br/>VENCIDO / ACTUAL / FUTURO"]
+        end
+        subgraph oe["oferta-educativa (RF-03, RF-04, RF-05)"]
+            oe_d["domain: colegios, programas,<br/>EvaluacionGratuidad"]
+        end
+        subgraph an["asistente-normativo (RF-06) — único módulo con IA"]
+            an_a["application: ExplicadorNormativo<br/>(recibe resultado congelado)"]
+            an_i["infrastructure: Gemini | Extractivo | Fake"]
+        end
+        subgraph fp["fuentes-publicas (ACL)"]
+            fp_i["Normalizador DIVIPOLA,<br/>ingesta, breaker"]
+        end
+        kernel["shared/kernel<br/>Result, Clock, EventBus, Logger"]
+    end
+
+    db[("PostgreSQL + pgvector")]
+    gemini["Gemini API"]
+
+    spa --> api
+    api --> pf
+    api --> nt
+    api --> oe
+    api --> an
+    pf -. "PerfilEvaluacionHijo" .-> nt
+    pf -. "edad + codigoDane" .-> oe
+    an_a -. "lee resultado sin modificar estado" .-> nt
+    an_a -. "lee resultado sin modificar estado" .-> oe
+    an_a --> an_i
+    an_i --> gemini
+    an_i --> db
+    oe --> db
+    nt --> db
+    fp_i --> db
+    nt -. "eventos" .-> kernel
+    oe -. "eventos" .-> kernel
+    an -. "eventos" .-> kernel
+    fp -. "eventos" .-> kernel
+
+    classDef comp fill:#85bbf0,stroke:#5d82a8,color:#000
+    classDef ia fill:#f5b041,stroke:#b9770e,color:#000
+    classDef externo fill:#999,stroke:#6b6b6b,color:#fff
+    class api,pf_d,nt_d,oe_d,fp_i,kernel comp
+    class an_a,an_i ia
+    class spa,db,gemini externo
