@@ -69,3 +69,10 @@ export function eliminarHechos(perfilId: string) {
   const { [perfilId]: _eliminado, ...resto } = leer();
   guardar(resto);
 }
+
+/** "Borrar todos mis datos": quita la clave del navegador, no solo la vacía. */
+export function borrarTodosLosHechos() {
+  cache = VACIO;
+  localStorage.removeItem(CLAVE);
+  for (const oyente of oyentes) oyente();
+}

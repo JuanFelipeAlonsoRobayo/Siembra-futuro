@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { FechaIso, Municipio, SexoRegistrado } from '@/contratos/api-v1';
-import { eliminarHechos } from './hechos';
+import { borrarTodosLosHechos, eliminarHechos } from './hechos';
 
 export const PerfilHijo = z.object({
   id: z.string(),
@@ -67,4 +67,12 @@ export function guardarPerfil(perfil: PerfilHijo) {
 export function eliminarPerfil(id: string) {
   guardar(leer().filter((p) => p.id !== id));
   eliminarHechos(id); // las marcas "Ya lo hicimos" se borran con el perfil (Ley 1581)
+}
+
+/** "Borrar todos mis datos": quita todos los perfiles y sus marcas de este navegador. */
+export function borrarTodosLosPerfiles() {
+  cache = VACIO;
+  localStorage.removeItem(CLAVE);
+  for (const oyente of oyentes) oyente();
+  borrarTodosLosHechos();
 }

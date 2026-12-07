@@ -168,6 +168,16 @@ export function Aplicacion() {
       <div className="contenido">
         {formularioAbierto ? (
           <>
+            {perfiles.length === 0 && (
+              <section className="tarjeta primer-paso" aria-labelledby="primer-paso-titulo">
+                <h2 id="primer-paso-titulo">Empecemos por su hijo</h2>
+                <p>
+                  Agregue el primer perfil para ver su línea de tiempo de trámites, los colegios de
+                  su municipio y la oferta de educación superior. Solo toma un minuto y los datos se
+                  quedan en este navegador.
+                </p>
+              </section>
+            )}
             {errorGeneral && (
               <p className="error tarjeta" role="alert">
                 {errorGeneral}
