@@ -1,12 +1,12 @@
 # Limitaciones de la IA en la construcción de Siembra Futuro
 
-**Entregable 2 · Grupo 04 · 2026-12-06**
+**Entregable 2 · Grupo 04 · 2026-12-06 (actualizado el 2026-12-07)**
 
 Este documento registra **casos reales** en los que la IA se equivocó, inventó o dio una falsa sensación de seguridad mientras construía el prototipo. No es una lista de riesgos teóricos: cada caso tiene su fila en [`skills/revision-humana.md`](../../skills/revision-humana.md), con evidencia, corrección y prevención. La bitácora de generación ([`bitacora-generacion.md`](bitacora-generacion.md)) conserva los prompts, los archivos generados y las verificaciones por sesión.
 
 Herramientas usadas: **Claude Code** (Claude Opus 5.5) y **OpenCode** (DeepSeek V4.1 Flash Free). Todo el código y la configuración del Entregable 2 fue generado por IA; el equipo revisó, ejecutó y corrigió.
 
-**Cobertura del registro:** 18 filas al cierre de este informe. Categorías más frecuentes (una fila puede tener dos): `ERROR_INTEGRACION` (10), `ALUCINACION_NORMATIVA` (3), `PRUEBA_ENGANOSA` (3), `PERDIDA_CONTEXTO` (2), `RUPTURA_CAPAS` (1) y `ALCANCE` (1). **No hubo `FUGA_PII`**: las pruebas de esquema y las inspecciones de payload encontraron 0 campos personales en el servidor, los logs y los eventos.
+**Cobertura del registro:** 23 filas al 2026-12-07. **19 son errores reales de la IA** (filas 1–18 y 22); las filas 19–21 y 23 son corridas de validación de las skills `layer-boundary-guard`, `normativa-source-verifier`, `gherkin-step-implementer` y `api-contract-sync` con violaciones sembradas a propósito, que se citan como evidencia de las skills y no se cuentan como errores. Categorías de los 19 errores (una fila puede tener dos): `ERROR_INTEGRACION` (10), `PRUEBA_ENGANOSA` (4), `ALUCINACION_NORMATIVA` (3), `PERDIDA_CONTEXTO` (2), `ALCANCE` (2) y `RUPTURA_CAPAS` (1). **No hubo `FUGA_PII`**: las pruebas de esquema y las inspecciones de payload encontraron 0 campos personales en el servidor, los logs y los eventos.
 
 ---
 
@@ -52,6 +52,13 @@ La regla `aplicacion-sin-infraestructura` de `dependency-cruiser` solo prohibía
 La IA acertó la intención (la IA solo agrega `explicacion`), pero los errores aparecieron en los bordes: el motivo de degradación, la caché y el significado de los estados. Los casos 4.2, 4.3 y 5.2 muestran que la frontera no se garantiza solo con que el `estado` se copie: hay que probar qué ocurre cuando el generador falla, cuándo se guarda una respuesta y cómo se interpreta un estado en el prompt.
 
 **Lección:** una regla de arquitectura sin una prueba de violación es una intención, no un control.
+
+### 2.3 Un control en pantalla para un dato que el contrato no entrega (fila 22)
+
+Al rediseñar la línea de tiempo (IA-08), la IA respetó la regla de no calcular estados en la UI, pero dejó visible un contador **"Próximos (< 1 año)"** "preparado" para un campo `proximidad` que no existe en el contrato. El contador valía **siempre 0**: un control que el padre nunca podría ver encendido. Lo detectó el usuario al leer el reporte. En el mismo rediseño, los contadores en cero usaban `opacity: 0.65` y bajaban el contraste por debajo de AA.
+
+- **Corrección:** "Próximo" se retiró del diseño, del código y de la skill (si se quiere, nace en el motor por `ddd-to-bdd-impact` → `api-contract-sync`); el contador en cero usa el gris neutro (6,98:1).
+- **Prevención:** no dejar en la UI controles para datos que el contrato no entrega; `npm run ui:audit` revisa el contraste de los 9 pares de tokens.
 
 ---
 
@@ -133,6 +140,13 @@ Las pruebas verificaban fragmentos que sí estaban limpios ("No tener título pr
 
 Ya descrita en §2.1. Es el mismo patrón: una prueba verde sobre el caso fácil puede ocultar la violación difícil.
 
+### 5.5 Las pruebas del auditor de la UI que no vigilaban el umbral (fila 22)
+
+La primera versión de `tests/unit/ui/auditar-ui.test.ts` sembraba un contraste muy bajo. Al mutar el auditor para que solo exigiera 3:1 en lugar de 4,5:1, **las 31 pruebas seguían en verde**: el caso sembrado era tan malo que cualquier umbral lo detectaba.
+
+- **Corrección:** caso en la frontera (3,86:1, que pasa AA para texto grande pero no para texto normal); con la mutación falla exactamente esa prueba. Las otras 3 mutaciones (sin la regla `UI-04`, `FUTURO` marcado como hecho, `eliminarPerfil` sin borrar las marcas) ya hacían fallar al menos una prueba.
+- **Prevención:** toda prueba de un umbral incluye un caso justo al otro lado del límite.
+
 **Lección:** una prueba vale por lo que **falla** cuando el sistema está mal, no por lo que pasa cuando está bien. Las mutaciones manuales y las violaciones sembradas son parte del método.
 
 ---
@@ -175,4 +189,4 @@ Las tres lecciones que se llevan al cierre son:
 
 1. **Verificar la fuente, no el recuerdo.** Ninguna norma, URL o dataset se usa sin leerlo y comprobarlo.
 2. **Probar lo que falla, no lo que pasa.** Mutaciones, violaciones sembradas y casos de calendario inválido encuentran lo que una prueba feliz esconde.
-3. **Automatizar la auditoría de lo que se olvida.** `layer-boundary-guard`, `api-contract-sync` y `spec-rtm-auditor` convierten la revisión humana en un paso repetible; el ciclo FAIL → PASS de `api-contract-sync` es la mejor prueba de su valor.
+3. **Automatizar la auditoría de lo que se olvida.** `layer-boundary-guard`, `api-contract-sync`, `spec-rtm-auditor` y el auditor de la UI (`npm run ui:audit`, skill `frontend-design-system`) convierten la revisión humana en un paso repetible; el ciclo FAIL → PASS de `api-contract-sync` es la mejor prueba de su valor.

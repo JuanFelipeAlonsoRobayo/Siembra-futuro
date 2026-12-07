@@ -29,6 +29,9 @@ Proyecto: **Siembra Futuro** — plataforma determinista para padres en Colombia
    - **Entregable 2** (fuente única en `/skills/`):
      - `layer-boundary-guard` (`/skills/layer-boundary-guard/SKILL.md`, enfoque arquitectura): audita capas, fronteras entre módulos, guardia determinista `RF-06` y PII; reporta `PASS|FAIL` sin corregir sin confirmación.
      - `api-contract-sync` (`/skills/api-contract-sync/SKILL.md`, enfoque programación): sincroniza esquemas `zod`, OpenAPI generado, Route Handlers, pruebas de integración, eventos y `rtm.csv`; detecta endpoints o campos inventados.
+     - `gherkin-step-implementer` (`/skills/gherkin-step-implementer/SKILL.md`, enfoque pruebas): implementa y audita las step definitions de Cucumber sin editar `.feature`, sin mocks del motor ni pruebas engañosas; valida con mutación.
+     - `normativa-source-verifier` (`/skills/normativa-source-verifier/SKILL.md`, enfoque dominio normativo): traza cada regla del motor a su cita literal en `data/normativa/` (hash del manifiesto) y marca `[PENDIENTE_VERIFICACION_OFICIAL]` sin corregir reglas.
+     - `frontend-design-system` (`/skills/frontend-design-system/SKILL.md`, enfoque interfaz web/móvil): sistema visual único (tokens `--sf-…`, `Plus Jakarta Sans` + `Fraunces`) y línea de tiempo con "Usted está aquí", vencidos y hechos (✓, solo en `localStorage`); la UI nunca decide estados. Se verifica con `npm run ui:audit` y `tests/unit/ui/`.
    - **Sincronización**: `npm run skills:sync` copia `/skills/*/SKILL.md` a `.opencode/skills/` y `.claude/skills/`, y las skills del E1 a `.claude/skills/` (copias ignoradas en git). OpenCode descubre `.opencode/skills/` y `.claude/skills/` automáticamente; tras clonar el repositorio, ejecutar `npm run skills:sync`. `npm run skills:check` verifica que estén sincronizadas.
 6. **Prohibiciones de proceso**:
    - No editar `docs/specs/features/*.feature` ni reglas normativas sin pasar por `ddd-to-bdd-impact` y `spec-rtm-auditor`.

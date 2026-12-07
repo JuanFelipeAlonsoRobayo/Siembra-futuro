@@ -1,6 +1,6 @@
 # Siembra Futuro — Informe técnico del Entregable 2
 
-**Grupo 04** · Prototipo `v0.2.0` · 6 de diciembre de 2026
+**Grupo 04** · Prototipo `v0.2.0` · 7 de diciembre de 2026
 
 > *Lo que tu hijo necesita, en el momento justo.*
 
@@ -42,22 +42,25 @@ El sistema pide solo tres datos del hijo —fecha de nacimiento, sexo registrado
 
 ### 2.2 Funcionalidades operativas y evidencia
 
-| Funcionalidad | Estado | Evidencia ejecutada (2026-12-05/06) |
+| Funcionalidad | Estado | Evidencia ejecutada (2026-12-05/07) |
 |---|---|---|
 | RF-01 · Perfil mínimo, DIVIPOLA y edad | Operativa | Pruebas unitarias de validación y fechas; 3 escenarios BDD; `POST /linea-de-tiempo` y `GET /municipios` cubiertos por integración |
 | RF-02 · Línea de tiempo de 8 trámites | Operativa | 4 escenarios BDD; recién nacido de 27 días en `ACTUAL` y a los 32 en `VENCIDO`; situación militar solo para sexo masculino; 1 000 casos fast-check por propiedad |
 | RF-03 · Colegios Saber 11 | Operativa | 1 511 colegios semilla; orden descendente por puntaje; aviso del periodo 2022-4; 3 escenarios BDD |
 | RF-04 · Programas SNIES | Operativa | 2 901 programas semilla; filtros por sector, nivel y modalidad; oferta destacada en San José del Guaviare; 3 escenarios BDD |
 | RF-05 · Gratuidad v8 | Operativa | 5 escenarios BDD; 9 grupos del Art. 11; 1 000 casos fast-check; caso Sisbén D + estrato 2 → `ELEGIBLE` |
-| RF-06 · Explicación con cita | Operativa | 22/22 casos E2E en modo Gemini y 22/22 en extractivo; 18/18 citas literales verificadas; degradación por 429/503/timeout |
-| Privacidad (Ley 1581) | Verificada | 0 columnas de PII en `information_schema`; 37 peticiones E2E y 0 con alias; logs sin fechas de nacimiento |
+| RF-06 · Explicación con cita | Operativa | 22/22 casos E2E en modo Gemini y 22/22 en extractivo (2026-12-05); 26/26 en extractivo sobre la interfaz rediseñada (2026-12-07); 18/18 citas literales verificadas; degradación por 429/503/timeout |
+| Interfaz web y móvil · línea de tiempo | Operativa | Sistema visual único (tokens `--sf-…`, Plus Jakarta Sans + Fraunces); marcador "Usted está aquí", vencidos resaltados y "Ya lo hicimos" solo en `localStorage`; `npm run ui:audit` PASS; 32 pruebas de la UI; 0 px de desborde a 390 px; contraste ≥ 4,5:1 |
+| Privacidad (Ley 1581) | Verificada | 0 columnas de PII en `information_schema`; 37 peticiones E2E y 0 con alias ni con marcas de "hecho"; logs sin fechas de nacimiento |
 | Operación con Docker | Verificada | `docker compose up --build --wait` desde volumen vacío; `/health` y `/ready` en 200; app y BD `healthy` |
 
 Los datos educativos cubren tres municipios: Medellín (`05001`), Bogotá (`11001`) y San José del Guaviare (`95001`). En los demás, los trámites y la Gratuidad siguen funcionando y los bloques educativos muestran un aviso. Los resultados Saber 11 son del periodo 2022-4 (`kgxf-xxbe`) porque los de 2024 no están publicados; los programas son de matrícula MEN 2021 (`5wck-szir`), el dataset nacional más reciente con nivel y modalidad. La interfaz muestra siempre la fuente y la fecha de corte.
 
-![Pantalla inicial: alta de un hijo con alias, fecha de nacimiento, sexo registrado y municipio. El perfil se guarda solo en el navegador.](capturas/01-inicio.png)
+La pantalla principal es la **línea de tiempo** del hijo: un riel vertical con el marcador "Usted está aquí" y la edad que calcula el motor; antes del marcador, lo hecho (chulo verde) y lo vencido (borde rojo); después, "Hágalo ahora" (azul) y "Más adelante". La interfaz solo traduce el estado del motor: no calcula edades ni fechas, y "Ya lo hicimos" es una marca del padre guardada en su navegador, no un estado oficial.
 
-![Explicación de la situación militar: el estado `ACTUAL` lo calcula el motor, el resumen lo genera Gemini y la cita literal de la Ley 1861 de 2017 se verifica contra el texto oficial.](capturas/05-explicacion-militar.png)
+![Línea de tiempo de un hijo de 18 años (corrida E2E del 2026-12-07): un trámite marcado como hecho, seis vencidos, el marcador "Usted está aquí" y la situación militar en "Hágalo ahora".](capturas/11-linea-de-tiempo.png)
+
+![Explicación de la situación militar en modo extractivo: el estado `ACTUAL` lo calcula el motor y la cita literal de la Ley 1861 de 2017 se verifica contra el texto oficial; en modo Gemini se agrega un resumen en lenguaje claro.](capturas/05-explicacion-militar.png)
 
 ### 2.3 Cómo se pone en marcha
 
@@ -69,7 +72,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-La primera ejecución crea las tablas, carga la semilla de municipios, colegios, programas y reglas, indexa las normas y arranca Next.js en `http://localhost:3000` (o en `APP_HOST_PORT`). Para verificar: `GET /api/v1/health` responde `200` con el proceso vivo y `GET /api/v1/ready` responde `200` cuando PostgreSQL y `pgvector` están listos. La guía completa, con los 22 casos probados en navegador real, está en [`guia-de-uso.md`](guia-de-uso.md).
+La primera ejecución crea las tablas, carga la semilla de municipios, colegios, programas y reglas, indexa las normas y arranca Next.js en `http://localhost:3000` (o en `APP_HOST_PORT`). Para verificar: `GET /api/v1/health` responde `200` con el proceso vivo y `GET /api/v1/ready` responde `200` cuando PostgreSQL y `pgvector` están listos. La guía completa, con los 26 casos probados en navegador real, está en [`guia-de-uso.md`](guia-de-uso.md).
 
 ---
 
@@ -231,7 +234,7 @@ Los tres flujos con más riesgo del sistema están documentados como diagramas d
 
 ### 5.1 Evidencia del 100 % generado por IA
 
-Todo el código y la configuración del E2 fue generado con IA. La bitácora [`docs/entregable-2/bitacora-generacion.md`](bitacora-generacion.md) tiene **15 entradas**; 12 referencian el hash del commit y 3 corresponden al cierre documental que se consolida junto con este informe. Cada entrada registra el prompt resumido, los archivos generados, la verificación ejecutada, el revisor y el veredicto.
+Todo el código y la configuración del E2 fue generado con IA. La bitácora [`docs/entregable-2/bitacora-generacion.md`](bitacora-generacion.md) tiene **17 entradas**; 15 referencian el hash del commit y las 16 y 17 (interfaz, skills nuevas y su validación, 2026-12-07) se consolidan con esta versión del informe. Cada entrada registra el prompt resumido, los archivos generados, la verificación ejecutada, el revisor y el veredicto.
 
 | Momento | Requerimientos | Verificación representativa |
 |---|---|---|
@@ -241,23 +244,27 @@ Todo el código y la configuración del E2 fue generado con IA. La bitácora [`d
 | BDD y trazabilidad | CAL-02, DOC-01 | 21 escenarios, 96 pasos; auditoría RTM con 0 huérfanos |
 | Gemini y caché | IMP-06 | 18/18 citas literales; 18/18 desde caché en 22 ms; 0 estados alterados |
 | Skills y cierre | IA-01/02, DIS-03/04, DOC-01, OPS-03 | `layer-boundary-guard` PASS; `api-contract-sync` FAIL → PASS; 174 unitarias y 35 de integración |
+| Interfaz y skill de diseño | IA-08, IMP-07 | `ui:audit` PASS; 32 pruebas de la UI con 4 mutaciones detectadas; E2E 26/26; 206 unitarias |
 
-La verificación de cierre del 2026-12-06 quedó así: `typecheck`, `lint`, `lint:arch` (93 módulos, 234 dependencias), `openapi:check` y `skills:check` en verde; `npm test` con **22 archivos y 174 pruebas**; `test:integration` con **6 archivos y 35 pruebas**; `test:bdd` con **21 escenarios y 96 pasos**; y arranque completo desde volumen vacío con `/health` y `/ready` en 200.
+La verificación de cierre del 2026-12-07 quedó en verde: `typecheck`, `lint`, `lint:arch` (97 módulos, 244 dependencias), `openapi:check`, `skills:check` y `ui:audit`; `npm test` con **25 archivos y 206 pruebas**; `test:integration` 35/35; `test:bdd` con **21 escenarios y 96 pasos**; E2E 26/26 sobre el build de producción; y arranque desde volumen vacío con `/health` y `/ready` en 200.
 
-### 5.2 Las dos skills nuevas y el ciclo FAIL → PASS
+### 5.2 Las skills nuevas y el ciclo FAIL → PASS
 
-El E2 agregó dos skills en `/skills/`, con fuente única y copias sincronizadas a `.opencode/skills/` y `.claude/skills/` mediante `npm run skills:sync`:
+El enunciado pide al menos dos skills nuevas; el E2 agregó cinco en `/skills/`, con fuente única y copias sincronizadas a `.opencode/skills/` y `.claude/skills/` mediante `npm run skills:sync`:
 
 | Skill | Enfoque | Qué audita | Salida |
 |---|---|---|---|
-| `layer-boundary-guard` | Arquitectura | Capas, fronteras entre módulos, guardia determinista de RF-06 y PII | `PASS`/`FAIL` con hallazgos y observaciones |
-| `api-contract-sync` | Programación | Esquemas zod, OpenAPI, Route Handlers, pruebas de integración, eventos y RTM | `PASS`/`FAIL` con tabla endpoint → contrato → handler → prueba → RTM |
+| `layer-boundary-guard` | Arquitectura | Capas, fronteras entre módulos, guardia determinista de RF-06 y PII | `PASS`/`FAIL` con hallazgos y observaciones; validada 3/3 (fila 19) |
+| `api-contract-sync` | Programación | Esquemas zod, OpenAPI, Route Handlers, pruebas de integración, eventos y RTM | `PASS`/`FAIL` con tabla endpoint → contrato → handler → prueba → RTM; validada 3/3 (fila 23) |
+| `gherkin-step-implementer` | Pruebas | Step definitions de Cucumber sin editar `.feature`, sin mocks del motor ni pruebas engañosas | Escenarios passed/failed/undefined; validada con 3 mutaciones (fila 21) |
+| `normativa-source-verifier` | Dominio normativo | Cada regla del motor contra su cita literal en `data/normativa/` y el hash del manifiesto | `VERIFICADO`/`SOLO_URL`/`[PENDIENTE_VERIFICACION_OFICIAL]`; validada 3/3 (fila 20) |
+| `frontend-design-system` | Interfaz web y móvil | Sistema visual único, línea de tiempo, reglas de negocio fuera de la UI, PII en la red y contraste | `npm run ui:audit` (`UI-01`…`UI-05`); validación automatizada en `tests/unit/ui/` (fila 22) |
 
-La primera corrida real de `layer-boundary-guard` dio **PASS** con 0 hallazgos bloqueantes y 2 observaciones menores (`/ready` 503 sin `problem+json` y un *pass-through* en `/explicaciones`). La primera corrida de `api-contract-sync` dio **FAIL** con 2 hallazgos MEDIO: los eventos emitidos no tenían esquema zod ni `docs/api/eventos.md`, y la RTM no trazaba endpoint ni prueba. Tras crear `src/contratos/eventos-v1.ts`, `docs/api/eventos.md`, `tests/unit/contratos/eventos-v1.test.ts` y las columnas `modulo,endpoint,prueba`, la re-auditoría dio **PASS con 0 hallazgos bloqueantes**. Ese ciclo es la evidencia de que las skills no son decorativas: encontraron lo que las verificaciones tradicionales no veían.
+La primera corrida real de `layer-boundary-guard` dio **PASS** con 0 hallazgos bloqueantes y 2 observaciones menores (`/ready` 503 sin `problem+json` y un *pass-through* en `/explicaciones`). La primera corrida de `api-contract-sync` dio **FAIL** con 2 hallazgos MEDIO: los eventos emitidos no tenían esquema zod ni `docs/api/eventos.md`, y la RTM no trazaba endpoint ni prueba. Tras crear `src/contratos/eventos-v1.ts`, `docs/api/eventos.md`, `tests/unit/contratos/eventos-v1.test.ts` y las columnas `modulo,endpoint,prueba`, la re-auditoría dio **PASS con 0 hallazgos bloqueantes**. Las skills no son decorativas: con violaciones sembradas, el checklist detectó un `estado` asignado en un Route Handler que `lint:arch` no veía (fila 19) y un `assert.ok(true)` que dejaba Cucumber 21/21 en verde (fila 21); `frontend-design-system` automatiza su validación con la regla y severidad exactas por violación.
 
 ### 5.3 Errores reales más críticos
 
-El registro completo tiene 18 filas; esta tabla resume los que más riesgo generaron. Ninguno quedó sin corrección.
+El registro completo tiene 23 filas: 19 errores de la IA y 4 corridas de validación de skills (filas 19–21 y 23). Esta tabla resume los errores que más riesgo generaron. Ninguno quedó sin corrección.
 
 | # | Categoría | Error de la IA | Evidencia | Corrección y prevención |
 |---|---|---|---|---|
@@ -270,6 +277,7 @@ El registro completo tiene 18 filas; esta tabla resume los que más riesgo gener
 | 14 | `ALUCINACION_NORMATIVA` | Gemini afirmó que la situación militar "se cumple" estando en `ACTUAL` | Lectura de 9 respuestas reales | Prompt con el significado de cada estado; prohibición de afirmar cumplimiento |
 | 16 | `ERROR_INTEGRACION` | La cita del Art. 11 mostraba ruido del PDF (`__P_o_b_l_a_c_ió_n...`) | Revisión visual de capturas | `pdftotext -raw`, filtro de encabezado y descarte de tabla de contenido |
 | 17 | `PERDIDA_CONTEXTO` / `ALCANCE` | Eventos sin esquema ni documento; RTM sin endpoint ni prueba | `api-contract-sync` → FAIL | Esquemas, documento, prueba y columnas de RTM; re-auditoría PASS |
+| 22 | `ALCANCE` / `PRUEBA_ENGANOSA` | Contador "Próximos" que siempre valía 0 (dato que el contrato no entrega); pruebas del auditor que no vigilaban el umbral de contraste | Revisión del usuario; mutación del umbral → 31/31 en verde | Control retirado del diseño; caso de contraste en la frontera (3,86:1) |
 
 **Revisión humana.** Cada fila lleva el nombre del integrante que la validó. El equipo no se limitó a leer el diff: sembró violaciones de arquitectura, rompió reglas a propósito para ver si las pruebas fallaban, consultó los datasets por SoQL, ejecutó la API real de Gemini y leyó los PDFs oficiales. Las pruebas que no fallaban con el sistema mal se corrigieron o se descartaron.
 
@@ -279,7 +287,7 @@ El registro completo tiene 18 filas; esta tabla resume los que más riesgo gener
 
 ### 6.1 Balance crítico
 
-El registro [`limitaciones-ia.md`](limitaciones-ia.md) documenta 18 casos reales. La distribución importa (una fila puede tener dos categorías): **10 errores de integración**, 3 alucinaciones normativas, 3 pruebas engañosas, 2 pérdidas de contexto, 1 ruptura de capas y 1 problema de alcance. **No hubo fugas de PII**, lo que confirma que la privacidad por diseño funcionó incluso cuando la IA se equivocó en otras cosas.
+El registro [`limitaciones-ia.md`](limitaciones-ia.md) documenta 19 casos reales. La distribución importa (una fila puede tener dos categorías): **10 errores de integración**, 4 pruebas engañosas, 3 alucinaciones normativas, 2 pérdidas de contexto, 2 problemas de alcance y 1 ruptura de capas. **No hubo fugas de PII**, lo que confirma que la privacidad por diseño funcionó incluso cuando la IA se equivocó en otras cosas.
 
 Los tres casos más peligrosos no fueron los más visibles:
 
@@ -314,7 +322,7 @@ Lo que sí está completo y probado: los 8 endpoints, los 8 trámites, los catá
 
 1. **Verificar la fuente, no el recuerdo.** Ninguna norma, URL o dataset se usa sin leerlo y comprobarlo por HTTP o por PDF oficial.
 2. **Probar lo que falla, no lo que pasa.** Las mutaciones, las violaciones sembradas y los casos de calendario inválido encuentran lo que una prueba feliz esconde.
-3. **Automatizar la auditoría de lo que se olvida.** `layer-boundary-guard`, `api-contract-sync` y `spec-rtm-auditor` convierten la revisión humana en un paso repetible; el ciclo FAIL → PASS de `api-contract-sync` es la mejor prueba de su valor.
+3. **Automatizar la auditoría de lo que se olvida.** `layer-boundary-guard`, `api-contract-sync`, `spec-rtm-auditor` y el auditor de la UI (`npm run ui:audit`) convierten la revisión humana en un paso repetible; el ciclo FAIL → PASS de `api-contract-sync` es la mejor prueba de su valor.
 4. **Declarar lo que no se midió.** NFR-01..03 no tienen k6 y NFR-04 no tiene CAL-08; decirlo es más honesto y más útil que inventar percentiles.
 5. **La IA acelera, pero no sustituye la evidencia.** Fue muy productiva para generar volumen y proponer estructuras; no fue confiable como fuente de verdad.
 

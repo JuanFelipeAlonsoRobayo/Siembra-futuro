@@ -112,12 +112,14 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
-| [IA-01](06-control-ia/IA-01-skill-layer-boundary-guard.md) | Skill `layer-boundary-guard` (arquitectura) | MUST | ✅ | — | B-03, ARQ-02 |
-| [IA-02](06-control-ia/IA-02-skill-api-contract-sync.md) | Skill `api-contract-sync` (programación) | MUST | ✅ | — | B-03, DIS-02 |
-| [IA-03](06-control-ia/IA-03-skill-gherkin-step-implementer.md) | Skill `gherkin-step-implementer` (pruebas) | SHOULD | ⬜ | — | B-03 |
+| [IA-01](06-control-ia/IA-01-skill-layer-boundary-guard.md) | Skill `layer-boundary-guard` (arquitectura) | MUST | ✅ | Juan Felipe Alonso Robayo | B-03, ARQ-02 |
+| [IA-02](06-control-ia/IA-02-skill-api-contract-sync.md) | Skill `api-contract-sync` (programación) | MUST | ✅ | Juan Felipe Alonso Robayo | B-03, DIS-02 |
+| [IA-03](06-control-ia/IA-03-skill-gherkin-step-implementer.md) | Skill `gherkin-step-implementer` (pruebas) | SHOULD | ✅ | Edgar Vega | B-03 |
 | [IA-04](06-control-ia/IA-04-bitacora-generacion.md) | Bitácora de generación 100 % IA con Claude Code | MUST | ✅ | Edgar Vega | — |
 | [IA-05](06-control-ia/IA-05-registro-revision-humana.md) | Registro de revisión humana de errores de la IA | MUST | ✅ | Edgar Vega | B-03 |
 | [IA-06](06-control-ia/IA-06-agentes-md-y-claude-code.md) | `AGENTS.md`, `CLAUDE.md` y sincronización de skills | MUST | ✅ | — | B-03 |
+| [IA-07](06-control-ia/IA-07-skill-normativa-source-verifier.md) | Skill `normativa-source-verifier` (dominio normativo) | SHOULD | ✅ | Edgar Vega | B-03 |
+| [IA-08](06-control-ia/IA-08-skill-frontend-design-system.md) | Skill `frontend-design-system` (interfaz web y móvil) | COULD | 🟡 | Edgar Vega | B-03, IA-01 |
 
 ### 07-documentacion — Documentación
 

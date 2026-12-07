@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | ✅ Hecho |
 | Prioridad | SHOULD |
-| Responsable | — |
+| Responsable | Edgar Vega |
 | Trazabilidad | CAL-02 |
 | Depende de | B-03 |
 
@@ -12,14 +12,14 @@
 Skill que genera step definitions sin modificar los `.feature` y sin pruebas engañosas. Especificación en [skills.md](../skills.md) §3.
 
 ## Criterios de aceptación
-- [ ] `/skills/gherkin-step-implementer/SKILL.md`
-- [ ] Prueba de mutación: al romper una regla, el escenario falla
+- [x] `/skills/gherkin-step-implementer/SKILL.md`
+- [x] Prueba de mutación: al romper una regla, el escenario falla
 
 ## Tareas
-- [ ] Redactar SKILL.md
-- [ ] Usarla en CAL-02
+- [x] Redactar SKILL.md
+- [x] Usarla en CAL-02 (auditoría de línea base de los 21 escenarios, fila 21)
 
 ## Evidencia
-- Prompt / herramienta IA:
-- Revisión humana:
+- Prompt / herramienta IA: Claude Code (Opus 5.5)
+- Revisión humana: `skills/revision-humana.md` fila 21
 - Commits / PR:

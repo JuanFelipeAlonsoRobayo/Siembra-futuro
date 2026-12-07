@@ -172,14 +172,15 @@ npm start
 
 ### Comandos exactos de `package.json`
 
-| Comando | Qué verifica | ¿Necesita PostgreSQL? | Resultado de referencia (2026-12-06) |
+| Comando | Qué verifica | ¿Necesita PostgreSQL? | Resultado de referencia (2026-12-07) |
 |---|---|---|---|
 | `npm run typecheck` | TypeScript estricto (`tsc --noEmit`) | No | ✅ Sin errores |
 | `npm run lint` | ESLint (Next.js + reglas del proyecto) | No | ✅ Sin errores |
-| `npm run lint:arch` | Reglas de arquitectura con dependency-cruiser | No | ✅ 93 módulos, 234 dependencias, 0 violaciones |
+| `npm run lint:arch` | Reglas de arquitectura con dependency-cruiser | No | ✅ 97 módulos, 244 dependencias, 0 violaciones |
 | `npm run openapi:check` | `docs/api/openapi.yaml` sincronizado con los contratos `zod` | No | ✅ Sincronizado |
-| `npm run skills:check` | Copias de skills sincronizadas con `/skills` | No | ✅ 2 skills E2 + 2 skills E1 |
-| `npm test` | Pruebas unitarias (Vitest) | No | ✅ 22 archivos, **174 pruebas** |
+| `npm run skills:check` | Copias de skills sincronizadas con `/skills` | No | ✅ 5 skills E2 + 2 skills E1 |
+| `npm run ui:audit` | Sistema visual y reglas de la UI (skill `frontend-design-system`): sin reglas de negocio ni PII en la UI, colores solo como tokens, contraste AA | No | ✅ PASS, 0 hallazgos |
+| `npm test` | Pruebas unitarias (Vitest), incluidas las de la UI y del auditor (`tests/unit/ui/`) | No | ✅ 25 archivos, **206 pruebas** |
 | `npm run test:integration` | Endpoints contra PostgreSQL real | **Sí** | ✅ 6 archivos, **35 pruebas** |
 | `npm run test:bdd` | Escenarios Gherkin de `docs/specs/features` | **Sí** | ✅ **21 escenarios**, 96 pasos |
 | `npm run test:coverage` | Cobertura de dominio/kernel (umbral 90 %) | No | Opcional |
@@ -193,6 +194,7 @@ npm run lint
 npm run lint:arch
 npm run openapi:check
 npm run skills:check
+npm run ui:audit
 npm test
 
 # Integración y BDD (levantan y siembran la base de datos)
@@ -210,7 +212,7 @@ docker compose down
 
 ### Prueba de navegador (opcional)
 
-La guía de uso incluye 22 casos ejecutados en un navegador real: [`docs/entregable-2/guia-de-uso.md`](docs/entregable-2/guia-de-uso.md). Para repetirlos:
+La guía de uso incluye 26 casos ejecutados en un navegador real: [`docs/entregable-2/guia-de-uso.md`](docs/entregable-2/guia-de-uso.md). Para repetirlos:
 
 ```bash
 npm install --no-save playwright-core
@@ -238,8 +240,12 @@ MODO=extractivo node docs/entregable-2/evidencia/e2e-guia.mjs docs/entregable-2/
 │   ├── db/                          # Esquema Drizzle (migraciones en /drizzle)
 │   └── config/                      # Variables de entorno validadas con zod
 ├── skills/                          # Fuente única de las skills del Entregable 2
-│   ├── layer-boundary-guard/
-│   └── api-contract-sync/
+│   ├── layer-boundary-guard/        # Arquitectura: capas, fronteras, RF-06 y PII
+│   ├── api-contract-sync/           # Programación: zod, OpenAPI, handlers, pruebas y RTM
+│   ├── gherkin-step-implementer/    # Pruebas: pasos de Cucumber sin pruebas engañosas
+│   ├── normativa-source-verifier/   # Dominio: cada regla contra su cita en data/normativa
+│   ├── frontend-design-system/      # Interfaz web y móvil (npm run ui:audit)
+│   └── revision-humana.md           # Registro de errores de la IA y validaciones
 ├── docs/
 │   ├── adr/                         # ADR-001..009 y tabla comparativa de NFR
 │   ├── api/                         # openapi.yaml generado y eventos.md
@@ -336,18 +342,20 @@ Origen de datasets y normas: [`data/seed/FUENTES.md`](data/seed/FUENTES.md).
 
 ## 9. Estado verificado
 
-Verificación ejecutada el **2026-12-06**:
+Verificación ejecutada el **2026-12-06** y repetida el **2026-12-07** tras el rediseño de la interfaz:
 
 | Evidencia | Resultado |
 |---|---|
 | `docker compose up --build --wait` desde volumen vacío | ✅ app y db `healthy`; `/api/v1/ready` → `200` (`baseDatos: ok`, `pgvector: ok`) |
-| `npm test` | ✅ 174 pruebas unitarias |
+| `npm test` | ✅ 206 pruebas unitarias (174 el 2026-12-06) |
 | `npm run test:integration` | ✅ 35 pruebas contra PostgreSQL 16 |
 | `npm run test:bdd` | ✅ 21 escenarios, 96 pasos |
-| `npm run typecheck`, `lint`, `lint:arch`, `openapi:check`, `skills:check` | ✅ En verde |
+| `npm run typecheck`, `lint`, `lint:arch`, `openapi:check`, `skills:check`, `ui:audit` | ✅ En verde |
 | E2E navegador real (2026-12-05) | ✅ 22/22 en modo Gemini y 22/22 en extractivo |
+| E2E navegador real (2026-12-07, interfaz rediseñada, build de producción) | ✅ 26/26 en extractivo |
+| Validación de las 5 skills con violaciones sembradas (2026-12-07, en copias aisladas) | ✅ `layer-boundary-guard` 3/3, `api-contract-sync` 3/3, `normativa-source-verifier` 3/3, `gherkin-step-implementer` 3/3 mutaciones, `frontend-design-system` 4 mutaciones ([`revision-humana.md`](skills/revision-humana.md) filas 19–23) |
 
-Resultados crudos del E2E: [`resultados-e2e-gemini-2026-12-05.json`](docs/entregable-2/evidencia/resultados-e2e-gemini-2026-12-05.json) y [`resultados-e2e-extractivo-2026-12-05.json`](docs/entregable-2/evidencia/resultados-e2e-extractivo-2026-12-05.json). Bitácora completa: [`docs/entregable-2/bitacora-generacion.md`](docs/entregable-2/bitacora-generacion.md).
+Resultados crudos del E2E: [`resultados-e2e-gemini-2026-12-05.json`](docs/entregable-2/evidencia/resultados-e2e-gemini-2026-12-05.json) [`resultados-e2e-extractivo-2026-12-05.json`](docs/entregable-2/evidencia/resultados-e2e-extractivo-2026-12-05.json) y [`resultados-e2e-extractivo-2026-12-07.json`](docs/entregable-2/evidencia/resultados-e2e-extractivo-2026-12-07.json). Bitácora completa: [`docs/entregable-2/bitacora-generacion.md`](docs/entregable-2/bitacora-generacion.md).
 
 ---
 

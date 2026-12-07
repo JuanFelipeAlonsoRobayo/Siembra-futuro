@@ -46,3 +46,6 @@ next-env.d.ts
 # Copias generadas por `npm run skills:sync`; la fuente única es /skills (E2)
 .opencode/skills/layer-boundary-guard/
 .opencode/skills/api-contract-sync/
+.opencode/skills/gherkin-step-implementer/
+.opencode/skills/normativa-source-verifier/
+.opencode/skills/frontend-design-system/

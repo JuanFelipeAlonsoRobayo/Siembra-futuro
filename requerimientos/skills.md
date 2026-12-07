@@ -11,10 +11,12 @@ El enunciado del Entregable 2 exige **al menos dos Skills nuevas enfocadas en ar
 | `layer-boundary-guard` | **E2** | **Arquitectura** | `/skills/layer-boundary-guard/` | [IA-01](06-control-ia/IA-01-skill-layer-boundary-guard.md) | MUST |
 | `api-contract-sync` | **E2** | **Programación** | `/skills/api-contract-sync/` | [IA-02](06-control-ia/IA-02-skill-api-contract-sync.md) | MUST |
 | `gherkin-step-implementer` | **E2** | **Programación / pruebas** | `/skills/gherkin-step-implementer/` | [IA-03](06-control-ia/IA-03-skill-gherkin-step-implementer.md) | SHOULD |
+| `normativa-source-verifier` | **E2** | **Dominio normativo / programación** | `/skills/normativa-source-verifier/` | [IA-07](06-control-ia/IA-07-skill-normativa-source-verifier.md) | SHOULD |
+| `frontend-design-system` | **E2** | **Programación / interfaz web y móvil** | `/skills/frontend-design-system/` | [IA-08](06-control-ia/IA-08-skill-frontend-design-system.md) | COULD |
 
 ### Cómo las usa Claude Code
 - Claude Code descubre skills en `.claude/skills/<nombre>/SKILL.md`; el enunciado exige `/skills/`.
-- **Fuente única: `/skills/`.** Un script `npm run skills:sync` copia cada skill a `.claude/skills/` (esa copia se ignora en git). Detalle en [IA-06](06-control-ia/IA-06-agentes-md-y-claude-code.md).
+- **Fuente única: `/skills/`.** Un script `npm run skills:sync` copia cada skill a `.opencode/skills/` y `.claude/skills/` (esas copias se ignoran en git; `npm run skills:check` verifica que estén al día). Detalle en [IA-06](06-control-ia/IA-06-agentes-md-y-claude-code.md).
 - Las skills del E1 se mantienen en `.opencode/skills/` sin cambios y también se sincronizan a `.claude/skills/` para poder invocarlas desde Claude Code.
 
 ---
@@ -77,6 +79,43 @@ El enunciado del Entregable 2 exige **al menos dos Skills nuevas enfocadas en ar
 5. Ejecuta `npm run test:bdd` y reporta escenarios `passed/failed/undefined`.
 
 **Validación**: comprobar que al alterar una regla (p. ej. situación militar para `FEMENINO`) el escenario correspondiente falla (prueba de mutación manual).
+
+**Implementación**: [`/skills/gherkin-step-implementer/SKILL.md`](../skills/gherkin-step-implementer/SKILL.md). Como los pasos de `tests/bdd/pasos/` ya existen, la skill también **audita** los pasos en verde (pruebas engañosas, mocks del motor, reloj del sistema, etiquetas excluidas) y no solo genera los faltantes.
+
+---
+
+## 3b. `normativa-source-verifier` (dominio normativo — SHOULD)
+
+**Propósito**: trazar cada regla del motor determinista (8 trámites de `catalogo-tramites.ts` y criterios de `gratuidad.ts`) hasta su fuente oficial y detectar edades, plazos, criterios o normas sin respaldo.
+
+**Reglas**
+1. Verifica el SHA-256 de `data/normativa/*.txt` contra `manifiesto.json`.
+2. Exige `referenciaNormativa` completa y busca la cita literal (`archivo:línea`) en el corpus.
+3. Clasifica cada regla: `VERIFICADO`, `SOLO_URL`, `SOLO_URL_DEBIL` (`INDICE_BUSCADOR`) o `[PENDIENTE_VERIFICACION_OFICIAL]`.
+4. Compara los valores entre código, `ddd.md`, `sdd.md` y `.feature`.
+5. No corrige reglas ni el corpus: toda corrección pasa por `ddd-to-bdd-impact` y `spec-rtm-auditor`.
+
+**Validación**: cambiar la edad de renovación de la tarjeta de identidad a 15, agregar una regla sin `urlOficial` y editar una línea de `gratuidad-v8.txt`; la skill debe reportar las tres.
+
+**Implementación**: [`/skills/normativa-source-verifier/SKILL.md`](../skills/normativa-source-verifier/SKILL.md).
+
+---
+
+## 3c. `frontend-design-system` (interfaz web y móvil — COULD)
+
+**Propósito**: una sola identidad visual para toda la plataforma (paleta "Siembra", tipografía `Plus Jakarta Sans` + `Fraunces`, espaciado de 4 px, componentes base) y la línea de tiempo de trámites como funcionalidad principal: marcador **"Usted está aquí"**, **vencidos** resaltados y **hechos** con chulo.
+
+**Reglas**
+1. La UI solo traduce `VENCIDO | ACTUAL | FUTURO` a presentación; no calcula edades, fechas ni rangos (`RF-02`, guardia de `RF-06`).
+2. Solo se muestran estados que entrega el motor. "Próximo (< 1 año)" se retiró del diseño (2026-12-07): el contrato no lo trae y la UI no puede calcularlo. Si se quiere en el futuro, nace en el motor por `ddd-to-bdd-impact` → `spec-rtm-auditor` → `api-contract-sync`.
+3. "Hecho" es una marca del padre guardada solo en `localStorage` (validada con `zod`), nunca enviada a la API (Ley 1581 de 2012).
+4. Ningún color, fuente, radio o sombra literal fuera de los tokens `--sf-…` de `globals.css`; estado siempre con ícono + texto; WCAG 2.2 AA; mobile-first (375 px) con áreas táctiles ≥ 44 px.
+
+**Verificación automática**: `npm run ui:audit` (`scripts/auditar-ui.ts`, reglas `UI-01`…`UI-05`: regla de negocio en la UI, color fuera de tokens, estilo en línea, datos locales en la red, contraste AA).
+
+**Validación (automatizada)**: `tests/unit/ui/auditar-ui.test.ts` siembra en una copia temporal de `src/app` el cálculo de "próximo" en `LineaDeTiempo.tsx`, un estado asignado a mano, un color literal en línea, las marcas de "hecho" y el `alias` hacia la API, y contrastes insuficientes; el auditor debe reportar cada una con su regla y severidad, y pasar en limpio sobre el código real. `estado-visual.test.ts` y `hechos.test.ts` cubren la traducción de estados y el almacenamiento local. Las pruebas se validaron con mutación.
+
+**Implementación**: [`/skills/frontend-design-system/SKILL.md`](../skills/frontend-design-system/SKILL.md).
 
 ---
 
