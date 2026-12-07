@@ -2,7 +2,7 @@
 
 Siembra Futuro le dice a un padre o acudiente en Colombia qué trámites oficiales le corresponden a cada hijo según su edad y sexo registrado, qué colegios de su municipio tienen mejor puntaje Saber 11, qué programas de educación superior hay cerca y si podría acceder a la Política de Gratuidad en la Matrícula. Cada resultado cita la norma oficial que lo respalda.
 
-Todos los casos de la [sección 4](#4-casos-probados) se ejecutaron en un navegador real el **2026-12-05** y pasaron en los dos modos del explicador: **22/22 con Gemini** y **22/22 en modo extractivo**.
+Todos los casos de la [sección 4](#4-casos-probados) se ejecutaron en un navegador real. El **2026-12-05** pasaron en los dos modos del explicador (**22/22 con Gemini** y **22/22 en modo extractivo**); el **2026-12-07**, tras el rediseño de la interfaz (sistema visual "Siembra" y nueva línea de tiempo, IA-08), se repitieron con 4 casos nuevos: **26/26 en modo extractivo**. Las capturas de esta guía son de la corrida del 2026-12-07.
 
 ---
 
@@ -34,9 +34,10 @@ Después de cambiar el modo: `docker compose up -d app`. Con cualquier modo, el 
 - Se piden **solo tres datos**: fecha de nacimiento, sexo registrado en el documento y municipio. Más un **alias** (por ejemplo, "Hijo mayor") para que usted distinga a sus hijos.
 - **No** se piden nombres, documentos de identidad ni datos de salud (Ley 1581 de 2012).
 - Los perfiles se guardan **solo en su navegador** (`localStorage`). El alias **nunca** se envía al servidor; el servidor calcula y no guarda nada.
+- Las marcas **"Ya lo hicimos"** de la línea de tiempo también se guardan solo en su navegador (solo el código del trámite, sin fechas ni documentos) y se borran al eliminar el perfil.
 - Las respuestas sobre Sisbén, estrato o población priorizada se usan para evaluar la Gratuidad y **no se guardan** en ningún lado.
 
-En la prueba del 2026-12-05: 37 peticiones al servidor, **0 con el alias**; en los registros del servidor, 0 fechas de nacimiento, 0 alias y 0 respuestas de Sisbén o estrato.
+En la prueba del 2026-12-05: 37 peticiones al servidor, **0 con el alias**; en los registros del servidor, 0 fechas de nacimiento, 0 alias y 0 respuestas de Sisbén o estrato. En la del 2026-12-07: 37 peticiones, **0 con el alias ni con marcas de "hecho"**.
 
 ---
 
@@ -57,19 +58,22 @@ Si un dato no es válido (fecha futura, más de 30 años, municipio inexistente)
 
 ### 3.2 Leer la línea de tiempo de trámites
 
-Los 8 trámites oficiales del prototipo se agrupan en:
+Los 8 trámites oficiales del prototipo se muestran sobre una **línea de tiempo vertical**, con el marcador **"Usted está aquí"** y la edad del hijo. Cada trámite lleva un ícono y una etiqueta (nunca solo un color):
 
-- **Para hacer ahora (ACTUAL):** la edad está dentro de la ventana que fija la norma.
-- **Plazo vencido (VENCIDO):** la edad ya pasó esa ventana. No significa que no se haya hecho: solo compara la edad con la norma.
-- **Más adelante (FUTURO):** todavía no se alcanza la edad.
+- **Plazo vencido (VENCIDO):** la edad ya pasó la ventana que fija la norma; tarjeta con borde rojo, antes del marcador. No significa que no se haya hecho: solo compara la edad con la norma.
+- **Hágalo ahora (ACTUAL):** la edad está dentro de la ventana; borde azul, justo después del marcador.
+- **Más adelante (FUTURO):** todavía no se alcanza la edad; después del marcador, sobre la línea punteada.
+- **Hecho ✓:** en un trámite vencido o actual, la casilla **"Ya lo hicimos"** lo marca en verde con un chulo. Es una marca suya, no un estado oficial: si el plazo había vencido, se sigue indicando "Plazo oficial: vencido".
 
-Cada trámite muestra la entidad responsable y un enlace a la norma oficial. La situación militar solo aparece para sexo registrado masculino (Ley 1861 de 2017).
+Arriba, tres contadores (Vencidos, Hágalo ahora, Hechos) llevan al primer trámite de cada tipo. Cada trámite muestra la entidad responsable y un enlace a la norma oficial. La situación militar solo aparece para sexo registrado masculino (Ley 1861 de 2017). En el celular, el botón **"Ir a hoy"** lleva al marcador.
+
+![Línea de tiempo de un hijo de 18 años: un trámite marcado como hecho, seis vencidos, el marcador "Usted está aquí" y la situación militar en "Hágalo ahora"](capturas/11-linea-de-tiempo.png)
 
 ![Hijo de 18 años en Medellín: trámites, colegios fuera de rango, programas y Gratuidad](capturas/02-hijo-18-medellin.png)
 
-Para un recién nacido la ventana del registro civil se cuenta en **días** (0 a 30): a los 27 días está en ACTUAL y a los 32 pasa a VENCIDO.
+Para un recién nacido la ventana del registro civil se cuenta en **días** (0 a 30): dentro de los 30 días está en "Hágalo ahora" y después pasa a "Plazo vencido".
 
-![Bebé de 27 días: registro civil, afiliación a la EPS y vacunación en ACTUAL](capturas/06-bebe-27-dias.png)
+![Bebé de 29 días: registro civil, afiliación a la EPS y vacunación en "Hágalo ahora"](capturas/06-bebe-27-dias.png)
 
 ### 3.3 Colegios del municipio (hijos de 3 a 17 años)
 
@@ -105,15 +109,15 @@ El resultado es orientativo: la validación final la hacen la institución y el 
 
 Disponible en cada trámite y en el resultado de Gratuidad. Muestra el estado calculado por el motor (que la explicación no modifica), la **cita literal** del artículo con enlace a la norma y, en modo Gemini, un **resumen en lenguaje claro**.
 
-![Explicación de situación militar con resumen de Gemini y cita literal de la Ley 1861 de 2017](capturas/05-explicacion-militar.png)
+![Explicación de situación militar en modo extractivo: estado del motor y cita literal de la Ley 1861 de 2017 (en modo Gemini se agrega el resumen)](capturas/05-explicacion-militar.png)
 
-![Explicación de Gratuidad con resumen y cita literal del Art. 11](capturas/04-explicacion-gratuidad.png)
+![Explicación de Gratuidad en modo extractivo con la cita literal del Art. 11](capturas/04-explicacion-gratuidad.png)
 
 Para vacunación (PAI), inscripción a Saber 11 y cédula, el prototipo no tiene el texto de la norma indexado: "Explicar" muestra el aviso y el enlace oficial.
 
 ### 3.7 Editar, cambiar de hijo y eliminar
 
-En **Sus hijos** seleccione un perfil para verlo; **Editar** cambia sus datos (el servidor los vuelve a validar antes de guardar) y **Eliminar** lo borra del navegador. Los perfiles siguen allí al recargar la página. La interfaz se adapta a pantallas de celular.
+En **Sus hijos** seleccione un perfil para verlo; **Editar** cambia sus datos (el servidor los vuelve a validar antes de guardar) y **Eliminar** lo borra del navegador junto con sus marcas "Ya lo hicimos". Los perfiles y las marcas siguen allí al recargar la página. La interfaz está diseñada primero para celular (375 px, sin desplazamiento horizontal, botones de al menos 44 px) y en escritorio pasa a dos columnas.
 
 ![Vista en celular (390 px)](capturas/10-movil.png)
 
@@ -121,18 +125,21 @@ En **Sus hijos** seleccione un perfil para verlo; **Editar** cambia sus datos (e
 
 ## 4. Casos probados
 
-**Entorno:** `docker compose up --build` en Windows 11, Microsoft Edge automatizado con Playwright, caché de explicaciones vacía al iniciar. **Fecha de la prueba: 2026-12-05** (la aplicación calcula las edades con la fecha de hoy en Colombia). Script: [`evidencia/e2e-guia.mjs`](evidencia/e2e-guia.mjs).
+**Entorno:** Windows 11, Microsoft Edge automatizado con Playwright, caché de explicaciones vacía al iniciar. Corridas 1 y 2: `docker compose up --build` (2026-12-05). Corrida 3: build de producción (`npm run build` + `next start -p 3400`) contra la base de datos de `docker compose up -d db` (2026-12-07). La aplicación calcula las edades con la fecha de hoy en Colombia. Script: [`evidencia/e2e-guia.mjs`](evidencia/e2e-guia.mjs).
 
 | Corrida | `EXPLICADOR_MODO` | Resultado | Resultados crudos |
 |---|---|---|---|
 | 1 | `gemini` (`gemini-3.5-flash-lite`) | 22/22 | [`resultados-e2e-gemini-2026-12-05.json`](evidencia/resultados-e2e-gemini-2026-12-05.json) |
 | 2 | `extractivo`, tras reiniciar Docker | 22/22 | [`resultados-e2e-extractivo-2026-12-05.json`](evidencia/resultados-e2e-extractivo-2026-12-05.json) |
+| 3 | `extractivo` (sin clave de Gemini), interfaz rediseñada + 4 casos nuevos (C23–C26) | 26/26 | [`resultados-e2e-extractivo-2026-12-07.json`](evidencia/resultados-e2e-extractivo-2026-12-07.json) |
 
-La tabla muestra la corrida con Gemini; en modo extractivo C09 y C10 verifican lo contrario: la cita literal **sin** resumen y sin aviso de falla (C09: 105 ms, C10: 50 ms).
+La tabla muestra la corrida 3. C09 y C10 verifican en modo extractivo la cita literal **sin** resumen y sin aviso de falla; con Gemini (corrida 1) verificaron el resumen: C09 con resumen en 1,35 s y C10 en 1,86 s, sin afirmar cumplimiento. La corrida con Gemini no se repitió sobre la interfaz nueva porque el `.env` de la prueba no tenía clave.
 
 | # | Caso | Datos de entrada | Resultado esperado | Resultado obtenido | ✔ |
 |---|---|---|---|---|---|
-| C01 | Hijo de 18 años | 2008-06-01, masculino, Medellín (05001) | Situación militar y cédula en ACTUAL | ACTUAL y ACTUAL | ✅ |
+| C01 | Hijo de 18 años | 2008-06-01, masculino, Medellín (05001) | Situación militar y cédula en ACTUAL | "Hágalo ahora" en ambas | ✅ |
+| C23 | Marcador "Usted está aquí" | El mismo hijo | Marcador con la edad del motor y `aria-current="step"` | "Usted está aquí · 18 años", `aria-current=step` | ✅ |
+| C24 | Marcar un trámite como hecho | Casilla "Ya lo hicimos" en la cédula | Chulo "Hecho", contador de hechos en 1, marca solo en `localStorage` | "Hecho", contador 1, `CEDULA_PRIMERA_VEZ` en `localStorage` | ✅ |
 | C02 | Colegios fuera de rango | El mismo hijo | Aviso "aplica de 3 a 17 años" | "Fuera de rango. La consulta escolar aplica de 3 a 17 años." | ✅ |
 | C03 | Educación superior activa | El mismo hijo | Bloques de programas y Gratuidad visibles | Ambos visibles | ✅ |
 | C04 | Gratuidad | Oficial, sin título, Sisbén B | Elegible | Elegible | ✅ |
@@ -140,22 +147,24 @@ La tabla muestra la corrida con Gemini; en modo extractivo C09 y C10 verifican l
 | C06 | Gratuidad | Oficial, sin responder lo demás | Requiere verificación | Requiere verificación | ✅ |
 | C07 | Gratuidad por estrato | Oficial, sin título, Sisbén D, estrato 2 | Elegible (Art. 11, numeral 3) | Elegible | ✅ |
 | C08 | Gratuidad sin grupo | Oficial, sin título, Sisbén D, estrato 4, no priorizado | No elegible | No elegible | ✅ |
-| C09 | Explicar Gratuidad | Resultado "Requiere verificación" | Resumen + cita literal del Art. 11 (desde "Artículo 11. Requisitos…", sin ruido del PDF), estado intacto | Con resumen, 1,35 s | ✅ |
-| C10 | Explicar situación militar | Trámite en ACTUAL | Resumen que **no** afirma que ya se cumplió + cita de la Ley 1861 | Con resumen, 1,86 s, sin afirmar cumplimiento | ✅ |
-| C11 | Repetir una explicación | Cerrar y volver a abrir C10 | Mismo texto, desde la caché | Mismo texto en 23 ms | ✅ |
+| C09 | Explicar Gratuidad | Resultado "Requiere verificación" | Cita literal del Art. 11 (desde "Artículo 11. Requisitos…", sin ruido del PDF), estado intacto | Cita limpia, sin resumen, 137 ms | ✅ |
+| C10 | Explicar situación militar | Trámite en ACTUAL | Cita de la Ley 1861, sin afirmar que ya se cumplió | Cita de la Ley 1861, 78 ms | ✅ |
+| C11 | Repetir una explicación | Cerrar y volver a abrir C10 | Mismo texto | Mismo texto en 62 ms | ✅ |
 | C12 | Explicar vacunación PAI | Trámite sin texto indexado | Aviso + enlace oficial, sin resumen | Aviso + enlace oficial | ✅ |
 | C13 | Hija de 18 años | 2008-06-01, femenino, Medellín | Sin situación militar | No aparece | ✅ |
-| C14 | Bebé: registro civil | Nacida el 2026-11-08 (27 días), luego editada a 2026-11-03 (32 días), Bogotá | ACTUAL → VENCIDO | ACTUAL → VENCIDO | ✅ |
+| C14 | Bebé: registro civil | Nacida el 2026-11-08 (29 días), luego editada a 2026-11-03 (34 días), Bogotá | ACTUAL → VENCIDO | "Hágalo ahora" → "Plazo vencido" | ✅ |
 | C15 | Colegios en Bogotá | Hijo de 10 años (2016-03-15) | Ordenados por puntaje + aviso del dataset histórico | Ordenados; aviso con `kgxf-xxbe` | ✅ |
 | C16 | Educación superior a los 10 años | El mismo hijo | Etapa futura (desde los 15 años) | Etapa futura | ✅ |
 | C17 | Municipio sin universidad presencial | Hija de 16 años (2010-02-01), San José del Guaviare (95001) | Técnicos/tecnológicos y virtuales/a distancia destacados | 30 técnicos/tecnológicos y 45 virtuales/a distancia | ✅ |
 | C18 | Filtro por sector | Sector = Oficial | Solo programas oficiales | Solo "Oficial" | ✅ |
 | C19 | Fecha futura | 2030-01-01 | Error de validación, no se guarda | "La fecha de nacimiento no puede ser posterior a la fecha de referencia." | ✅ |
 | C20 | Recargar la página | 5 perfiles creados | Los 5 siguen en el navegador | 5 perfiles | ✅ |
-| C21 | Privacidad | Todas las peticiones de la sesión | 0 peticiones con el alias | 37 peticiones, 0 con alias | ✅ |
+| C25 | Recargar la página | La marca de C24 | La marca sigue en el navegador | `CEDULA_PRIMERA_VEZ` sigue guardada | ✅ |
+| C26 | Móvil | Viewport de 390 px | Sin desplazamiento horizontal | 0 px de desborde | ✅ |
+| C21 | Privacidad | Todas las peticiones de la sesión | 0 peticiones con el alias ni con marcas de "hecho" | 37 peticiones, 0 con alias o marcas | ✅ |
 | C22 | Errores | Toda la sesión | Solo el 400 esperado de C19 | Ninguno inesperado | ✅ |
 
-> Los casos C14 dependen de la fecha: para repetirlos otro día, use una fecha de nacimiento de hace 27 y 32 días.
+> El caso C14 depende de la fecha: para repetirlo otro día, use fechas de nacimiento de hace menos y más de 30 días.
 
 ### Comportamiento ante fallas, observado en las pruebas con Gemini
 
@@ -170,9 +179,10 @@ En todos los casos el estado del trámite o de la Gratuidad se mantuvo igual. La
 
 ### Otras pruebas automáticas del proyecto
 
-| Comando | Qué verifica | Resultado (2026-12-05) |
+| Comando | Qué verifica | Resultado |
 |---|---|---|
-| `npm test` | Reglas de dominio y casos de uso | 160 pruebas ✅ |
+| `npm test` | Reglas de dominio, casos de uso, contratos y la UI (estado visual, marcas locales y auditor) | 206 pruebas ✅ (2026-12-07; 160 el 2026-12-05) |
+| `npm run ui:audit` | Sistema visual y reglas de la UI (skill `frontend-design-system`) | PASS, 0 hallazgos ✅ (2026-12-07) |
 | `npm run test:integration` | Endpoints contra PostgreSQL real (requiere `docker compose up -d db`) | 35 pruebas ✅ |
 | `npm run test:bdd` | Los escenarios Gherkin de `docs/specs/features` | 21 escenarios ✅ |
 
@@ -200,4 +210,4 @@ npm install --no-save playwright-core
 MODO=extractivo node docs/entregable-2/evidencia/e2e-guia.mjs docs/entregable-2/capturas   # o MODO=gemini
 ```
 
-El script borra los perfiles del navegador de prueba, recorre los 22 casos, guarda las capturas y escribe `docs/entregable-2/resultados-e2e.json`. `MODO` debe coincidir con el `EXPLICADOR_MODO` de la app (por defecto, `gemini`): cambia lo que se espera de C09 y C10. Si la app no corre en el puerto 3400, indique `URL=http://localhost:<puerto>/`.
+El script borra los perfiles del navegador de prueba, recorre los 26 casos, guarda las capturas y escribe `docs/entregable-2/resultados-e2e.json`. `MODO` debe coincidir con el `EXPLICADOR_MODO` de la app (por defecto, `gemini`): cambia lo que se espera de C09 y C10. Si la app no corre en el puerto 3400, indique `URL=http://localhost:<puerto>/`.

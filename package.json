@@ -29,7 +29,8 @@
     "rag:index": "tsx scripts/rag/indexar.ts",
     "test:bdd": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js",
     "skills:sync": "node scripts/skills-sync.mjs",
-    "skills:check": "node scripts/skills-sync.mjs --check"
+    "skills:check": "node scripts/skills-sync.mjs --check",
+    "ui:audit": "tsx scripts/auditar-ui.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

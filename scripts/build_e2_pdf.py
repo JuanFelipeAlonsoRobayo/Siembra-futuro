@@ -41,7 +41,7 @@ TITLE = "Siembra Futuro"
 SUBTITLE = "Informe técnico del Entregable 2"
 TAGLINE = "Lo que tu hijo necesita, en el momento justo."
 VERSION = "v0.2.0"
-DATE = "6 de diciembre de 2026"
+DATE = "7 de diciembre de 2026"
 REPO = "github.com/JuanFelipeAlonsoRobayo/Siembra-futuro · rama <code>entregable-2</code>"
 
 TEAM = [
@@ -53,6 +53,7 @@ TEAM = [
 # Clase CSS por imagen (ancho controlado para que el informe no explote en páginas).
 IMAGE_CLASSES = {
     "01-inicio.png": "fig-half",
+    "11-linea-de-tiempo.png": "fig-tall",
     "05-explicacion-militar.png": "fig-half",
     "c4-contexto.png": "fig-c4",
     "c4-contenedores.png": "fig-c4",
@@ -170,7 +171,7 @@ def cover_html() -> str:
         <div class="cover-stats">
           <div class="stat"><strong>8</strong><span>endpoints REST</span></div>
           <div class="stat"><strong>6</strong><span>eventos de dominio</span></div>
-          <div class="stat"><strong>174</strong><span>pruebas unitarias</span></div>
+          <div class="stat"><strong>206</strong><span>pruebas unitarias</span></div>
           <div class="stat"><strong>0</strong><span>campos de PII</span></div>
         </div>
         <p class="cover-foot">100 % del código y la configuración generado por IA bajo supervisión humana.</p>
@@ -485,6 +486,7 @@ figcaption {
 .fig-c4 img { width: 120mm; max-width: 100%; }
 .fig-wide img { width: 172mm; max-width: 100%; }
 .fig-seq img { width: 170mm; max-width: 100%; }
+.fig-tall img { width: 78mm; max-width: 100%; }
 """
 
 

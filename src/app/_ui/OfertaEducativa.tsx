@@ -108,13 +108,17 @@ export function Colegios({ codigoDane }: { codigoDane: string }) {
                 <tbody>
                   {datos.items.map((c, i) => (
                     <tr key={c.codigoDaneSede}>
-                      <td>
+                      <td data-etiqueta="#">
                         {(datos.paginacion.pagina - 1) * datos.paginacion.tamanoPagina + i + 1}
                       </td>
-                      <td>{c.nombre}</td>
-                      <td>{ETIQUETAS[c.sector]}</td>
-                      <td className="numero">{c.puntajeGlobal.toFixed(2)}</td>
-                      <td className="numero">{c.numeroEvaluados ?? '—'}</td>
+                      <td data-etiqueta="Establecimiento">{c.nombre}</td>
+                      <td data-etiqueta="Sector">{ETIQUETAS[c.sector]}</td>
+                      <td className="numero" data-etiqueta="Puntaje global">
+                        {c.puntajeGlobal.toFixed(2)}
+                      </td>
+                      <td className="numero" data-etiqueta="Evaluados">
+                        {c.numeroEvaluados ?? '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -153,12 +157,12 @@ function TablaProgramas({ programas, titulo }: { programas: readonly Programa[];
         <tbody>
           {programas.map((p) => (
             <tr key={p.codigoSnies}>
-              <td>{p.nombrePrograma}</td>
-              <td>{p.institucion}</td>
-              <td>{ETIQUETAS[p.nivelFormacion]}</td>
-              <td>{ETIQUETAS[p.modalidad]}</td>
-              <td>{ETIQUETAS[p.sector]}</td>
-              <td>{p.codigoSnies}</td>
+              <td data-etiqueta="Programa">{p.nombrePrograma}</td>
+              <td data-etiqueta="Institución">{p.institucion}</td>
+              <td data-etiqueta="Nivel">{ETIQUETAS[p.nivelFormacion]}</td>
+              <td data-etiqueta="Modalidad">{ETIQUETAS[p.modalidad]}</td>
+              <td data-etiqueta="Sector">{ETIQUETAS[p.sector]}</td>
+              <td data-etiqueta="SNIES">{p.codigoSnies}</td>
             </tr>
           ))}
         </tbody>

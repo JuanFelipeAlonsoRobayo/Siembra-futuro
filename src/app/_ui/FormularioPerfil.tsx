@@ -9,6 +9,7 @@ type Municipio = RespuestaMunicipios['items'][number];
 
 /** Fecha de hoy en Colombia (AAAA-MM-DD), igual que el reloj del servidor. */
 export function hoyEnColombia(): string {
+  // auditoria-ui: permitido — solo limita el campo de fecha; el servidor valida y el motor decide.
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 }
 

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { api, ErrorApi, mensajeDeError } from './cliente-api';
 import { FormularioPerfil } from './FormularioPerfil';
 import { Gratuidad } from './Gratuidad';
-import { LineaDeTiempo } from './LineaDeTiempo';
+import { LineaDeTiempo, LineaDeTiempoCargando } from './LineaDeTiempo';
 import { BloqueInactivo, Colegios, Programas } from './OfertaEducativa';
 import { eliminarPerfil, guardarPerfil, usePerfiles, type PerfilHijo } from './perfiles';
 import { useConsulta } from './use-consulta';
@@ -28,20 +28,28 @@ function PanelHijo({ perfil }: { perfil: PerfilHijo }) {
   const { datos, error, cargando } = useConsulta(clave, cargar);
 
   if (error) return <p className="error tarjeta">{error}</p>;
-  if (cargando || !datos) return <p className="tarjeta">Calculando la línea de tiempo…</p>;
+  if (cargando || !datos) return <LineaDeTiempoCargando />;
   const { perfil: p, bloques } = datos;
+  const edad = edadLegible(p.edadAnios, p.edadDias);
   return (
     <>
-      <section className="tarjeta resumen" aria-label="Resumen del perfil">
+      <section className="tarjeta resumen-hijo" aria-label="Resumen del perfil">
         <h2>{perfil.alias}</h2>
-        <p>
-          {edadLegible(p.edadAnios, p.edadDias)} ·{' '}
-          {perfil.sexoRegistrado === 'FEMENINO' ? 'Femenino' : 'Masculino'} · {p.municipio.nombre} (
-          {p.municipio.departamento})
-        </p>
-        <p className="nota">Calculado al {p.fechaReferencia} (hora de Colombia).</p>
+        <div className="datos">
+          <p>
+            <span className="edad">{edad}</span> ·{' '}
+            {perfil.sexoRegistrado === 'FEMENINO' ? 'Femenino' : 'Masculino'} · {p.municipio.nombre}{' '}
+            ({p.municipio.departamento})
+          </p>
+          <p className="nota">Calculado al {p.fechaReferencia} (hora de Colombia).</p>
+        </div>
       </section>
-      <LineaDeTiempo tramites={datos.tramites} />
+      <LineaDeTiempo
+        tramites={datos.tramites}
+        perfilId={perfil.id}
+        alias={perfil.alias}
+        edad={edad}
+      />
       {bloques.colegios.estado === 'ACTIVO' ? (
         <Colegios codigoDane={p.municipio.codigoDane} />
       ) : (
