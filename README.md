@@ -176,11 +176,11 @@ npm start
 |---|---|---|---|
 | `npm run typecheck` | TypeScript estricto (`tsc --noEmit`) | No | ✅ Sin errores |
 | `npm run lint` | ESLint (Next.js + reglas del proyecto) | No | ✅ Sin errores |
-| `npm run lint:arch` | Reglas de arquitectura con dependency-cruiser | No | ✅ 97 módulos, 244 dependencias, 0 violaciones |
+| `npm run lint:arch` | Reglas de arquitectura con dependency-cruiser | No | ✅ 101 módulos, 257 dependencias, 0 violaciones |
 | `npm run openapi:check` | `docs/api/openapi.yaml` sincronizado con los contratos `zod` | No | ✅ Sincronizado |
 | `npm run skills:check` | Copias de skills sincronizadas con `/skills` | No | ✅ 5 skills E2 + 2 skills E1 |
 | `npm run ui:audit` | Sistema visual y reglas de la UI (skill `frontend-design-system`): sin reglas de negocio ni PII en la UI, colores solo como tokens, contraste AA | No | ✅ PASS, 0 hallazgos |
-| `npm test` | Pruebas unitarias (Vitest), incluidas las de la UI y del auditor (`tests/unit/ui/`) | No | ✅ 25 archivos, **206 pruebas** |
+| `npm test` | Pruebas unitarias (Vitest), incluidas las de la UI y del auditor (`tests/unit/ui/`) | No | ✅ 26 archivos, **213 pruebas** (39 de la UI) |
 | `npm run test:integration` | Endpoints contra PostgreSQL real | **Sí** | ✅ 6 archivos, **35 pruebas** |
 | `npm run test:bdd` | Escenarios Gherkin de `docs/specs/features` | **Sí** | ✅ **21 escenarios**, 96 pasos |
 | `npm run test:coverage` | Cobertura de dominio/kernel (umbral 90 %) | No | Opcional |
@@ -347,13 +347,13 @@ Verificación ejecutada el **2026-12-06** y repetida el **2026-12-07** tras el r
 | Evidencia | Resultado |
 |---|---|
 | `docker compose up --build --wait` desde volumen vacío | ✅ app y db `healthy`; `/api/v1/ready` → `200` (`baseDatos: ok`, `pgvector: ok`) |
-| `npm test` | ✅ 206 pruebas unitarias (174 el 2026-12-06) |
+| `npm test` | ✅ 213 pruebas unitarias en 26 archivos, 39 de ellas de la UI (174 el 2026-12-06) |
 | `npm run test:integration` | ✅ 35 pruebas contra PostgreSQL 16 |
 | `npm run test:bdd` | ✅ 21 escenarios, 96 pasos |
 | `npm run typecheck`, `lint`, `lint:arch`, `openapi:check`, `skills:check`, `ui:audit` | ✅ En verde |
 | E2E navegador real (2026-12-05) | ✅ 22/22 en modo Gemini y 22/22 en extractivo |
 | E2E navegador real (2026-12-07, interfaz rediseñada, build de producción) | ✅ 26/26 en extractivo |
-| Validación de las 5 skills con violaciones sembradas (2026-12-07, en copias aisladas) | ✅ `layer-boundary-guard` 3/3, `api-contract-sync` 3/3, `normativa-source-verifier` 3/3, `gherkin-step-implementer` 3/3 mutaciones, `frontend-design-system` 4 mutaciones ([`revision-humana.md`](skills/revision-humana.md) filas 19–23) |
+| Validación de las 5 skills con violaciones sembradas (2026-12-07, en copias aisladas) | ✅ `layer-boundary-guard` 3/3, `api-contract-sync` 3/3, `normativa-source-verifier` 3/3, `gherkin-step-implementer` 3/3 mutaciones, `frontend-design-system` 4 mutaciones ([`revision-humana.md`](skills/revision-humana.md) filas 19–23; todas las filas con revisor) |
 
 Resultados crudos del E2E: [`resultados-e2e-gemini-2026-12-05.json`](docs/entregable-2/evidencia/resultados-e2e-gemini-2026-12-05.json) [`resultados-e2e-extractivo-2026-12-05.json`](docs/entregable-2/evidencia/resultados-e2e-extractivo-2026-12-05.json) y [`resultados-e2e-extractivo-2026-12-07.json`](docs/entregable-2/evidencia/resultados-e2e-extractivo-2026-12-07.json). Bitácora completa: [`docs/entregable-2/bitacora-generacion.md`](docs/entregable-2/bitacora-generacion.md).
 
@@ -362,6 +362,14 @@ Resultados crudos del E2E: [`resultados-e2e-gemini-2026-12-05.json`](docs/entreg
 ## 10. Créditos y contexto académico
 
 Proyecto del curso **Ingeniería de Software con IA** (Grupo 04). El 100 % del código y la configuración fue generado por IA bajo supervisión humana; los errores y hallazgos reales están registrados en [`skills/revision-humana.md`](skills/revision-humana.md).
+
+| Integrante | Trabajo liderado |
+|---|---|
+| Juan David Carranza Sánchez | Arquitectura (ADR, C4), núcleo determinista de trámites y capa RAG/Gemini |
+| Juan Felipe Alonso Robayo | Base de datos, contratos de API y eventos, primera interfaz y datos semilla |
+| Edgar Fernando Vega Morales | Skills `gherkin-step-implementer`, `normativa-source-verifier` y `frontend-design-system`; validación de las 5 skills con violaciones sembradas; rediseño de la línea de tiempo, bienvenida, aviso de almacenamiento local y borrado de datos; pruebas, Docker, bitácora, revisión humana e informe |
+
+Detalle de roles: [`docs/entregable-2/grupo-4-e2.md`](docs/entregable-2/grupo-4-e2.md) §1. Conclusiones del trabajo con IA: §6.5 del mismo informe.
 
 - Informe del Entregable 1: [`docs/entregable-1/grupo-4-e1.md`](docs/entregable-1/grupo-4-e1.md)
 - Guía de uso del prototipo: [`docs/entregable-2/guia-de-uso.md`](docs/entregable-2/guia-de-uso.md)

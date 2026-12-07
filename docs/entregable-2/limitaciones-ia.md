@@ -6,7 +6,7 @@ Este documento registra **casos reales** en los que la IA se equivocó, inventó
 
 Herramientas usadas: **Claude Code** (Claude Opus 5.5) y **OpenCode** (DeepSeek V4.1 Flash Free). Todo el código y la configuración del Entregable 2 fue generado por IA; el equipo revisó, ejecutó y corrigió.
 
-**Cobertura del registro:** 23 filas al 2026-12-07. **19 son errores reales de la IA** (filas 1–18 y 22); las filas 19–21 y 23 son corridas de validación de las skills `layer-boundary-guard`, `normativa-source-verifier`, `gherkin-step-implementer` y `api-contract-sync` con violaciones sembradas a propósito, que se citan como evidencia de las skills y no se cuentan como errores. Categorías de los 19 errores (una fila puede tener dos): `ERROR_INTEGRACION` (10), `PRUEBA_ENGANOSA` (4), `ALUCINACION_NORMATIVA` (3), `PERDIDA_CONTEXTO` (2), `ALCANCE` (2) y `RUPTURA_CAPAS` (1). **No hubo `FUGA_PII`**: las pruebas de esquema y las inspecciones de payload encontraron 0 campos personales en el servidor, los logs y los eventos.
+**Cobertura del registro:** 24 filas al 2026-12-07. **20 son errores reales de la IA** (filas 1–18, 22 y 24); las filas 19–21 y 23 son corridas de validación de las skills `layer-boundary-guard`, `normativa-source-verifier`, `gherkin-step-implementer` y `api-contract-sync` con violaciones sembradas a propósito, que se citan como evidencia de las skills y no se cuentan como errores. Categorías de los 20 errores (una fila puede tener dos): `ERROR_INTEGRACION` (11), `PRUEBA_ENGANOSA` (4), `ALUCINACION_NORMATIVA` (3), `PERDIDA_CONTEXTO` (2), `ALCANCE` (2) y `RUPTURA_CAPAS` (1). **No hubo `FUGA_PII`**: las pruebas de esquema y las inspecciones de payload encontraron 0 campos personales en el servidor, los logs y los eventos.
 
 ---
 
@@ -76,6 +76,7 @@ La IA escribió código que compila en su cabeza pero no en el entorno real. Los
 | 15 | Caché guardaba citas no literales | Gemini recortó la lista del Art. 11 con "..."; la guardia la rechazó bien, pero la caché la guardó y la combinación quedaba sin resumen hasta reiniciar. Además, la API también responde HTTP 503, no solo 429 | Prueba de 3 rondas contra la API real | La caché no guarda citas no literales ni errores; prompt de 1 a 3 oraciones sin puntos suspensivos |
 | 16 | Ruido del PDF en la cita | La cita del Art. 11 mostraba `___3_. __P_o_b_l_a_c_ió_n_R__ro_m_.____` y el encabezado "Ministerio de Educación Nacional". Las pruebas no lo detectaban porque verificaban fragmentos limpios | Revisión visual de las capturas | `pdftotext -raw`, filtro de encabezado y descarte de la tabla de contenido; prueba de integración que exige que la cita empiece en el artículo real |
 | 18 | `lint` no cubierto en el cierre | Dos `console.log` en `scripts/skills-sync.mjs` hacían fallar `npm run lint`, algo que las verificaciones previas no incluían | `npm run lint` → 2 errores `no-console` en líneas 83 y 94 | Excepción local justificada (script CLI) y corrida de cierre con `typecheck`, `lint`, `lint:arch`, `openapi:check`, `npm test` y `test:integration` |
+| 24 | Bienvenida y aviso local | `Bienvenida.tsx` no compilaba (`PASOS[indice]` posiblemente `undefined`); a 375 px el botón partía el lema en 6 líneas y la barra del aviso tapaba media pantalla y el campo "Alias" que recibe el foco | `typecheck` → `TS18048`; capturas a 375 px | Retorno temprano, encabezado en *grid* y aviso más corto; revisar a 375 px toda capa fija: ni `ui:audit` ni las pruebas ven el navegador |
 
 **Lección:** el entorno real (shell, puertos, versiones, cuotas, PDF) es parte del problema. La IA no lo conoce si no se le da evidencia ejecutada.
 
@@ -177,11 +178,13 @@ El MVP no es una implementación incompleta por descuido: algunos elementos se r
 4. **Reglas de arquitectura que de verdad atrapen.** Escribir una regla de `dependency-cruiser` es fácil; demostrar que detecta la violación que importa exige sembrar violaciones reales (fila 1).
 5. **Recuperación de texto normativo en español.** `tsvector` con diccionario `spanish`, PDFs con subrayados y tablas de contenido, y citas que deben coincidir literalmente. El ruido del PDF (fila 16) fue un problema de calidad visible para el usuario, no solo de pruebas.
 6. **Privacidad verificable.** "No guardamos PII" es una intención; demostrarlo exige `information_schema`, inspección de logs, payloads de eventos y una prueba E2E que cuente las peticiones que llevan el alias. La IA acertó el diseño, pero la prueba de PII también necesitó revisión humana (fila 8).
-7. **Portabilidad del entorno.** Versiones de TypeScript/ESLint, puertos ocupados, barras invertidas del shell, cuota de Gemini y diferencias entre Windows y Linux. Nada de esto aparece en el diseño; todo aparece al ejecutar (filas 2, 4, 6, 11, 13 y 18).
+7. **Portabilidad del entorno.** Versiones de TypeScript/ESLint, puertos ocupados, barras invertidas del shell, cuota de Gemini y diferencias entre Windows y Linux. Nada de esto aparece en el diseño; todo aparece al ejecutar (filas 2, 4, 6, 11, 13, 18 y 24).
 
 ---
 
 ## 8. Conclusión
+
+Las conclusiones del equipo sobre el trabajo con IA están en el §6.5 del informe ([`grupo-4-e2.md`](grupo-4-e2.md)); aquí se resumen.
 
 La IA fue muy productiva para generar volumen y para proponer estructuras, pero **no fue confiable como fuente de verdad**: inventó una URL, malinterpretó una regla de Gratuidad, afirmó que un trámite estaba cumplido y escribió pruebas que no probaban lo que decían. El equipo no reemplazó la IA: la rodeó de **evidencia ejecutada** (pruebas, mutaciones, violaciones sembradas, consultas HTTP, lectura de PDFs oficiales) y de **skills que auditan lo que la IA olvida**.
 

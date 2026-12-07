@@ -181,7 +181,7 @@ En todos los casos el estado del trámite o de la Gratuidad se mantuvo igual. La
 
 | Comando | Qué verifica | Resultado |
 |---|---|---|
-| `npm test` | Reglas de dominio, casos de uso, contratos y la UI (estado visual, marcas locales y auditor) | 206 pruebas ✅ (2026-12-07; 160 el 2026-12-05) |
+| `npm test` | Reglas de dominio, casos de uso, contratos y la UI (estado visual, marcas locales y auditor) | 213 pruebas ✅ (2026-12-07; 160 el 2026-12-05) |
 | `npm run ui:audit` | Sistema visual y reglas de la UI (skill `frontend-design-system`) | PASS, 0 hallazgos ✅ (2026-12-07) |
 | `npm run test:integration` | Endpoints contra PostgreSQL real (requiere `docker compose up -d db`) | 35 pruebas ✅ |
 | `npm run test:bdd` | Los escenarios Gherkin de `docs/specs/features` | 21 escenarios ✅ |

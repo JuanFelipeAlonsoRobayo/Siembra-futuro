@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟡 En progreso |
+| Estado | ✅ Hecho |
 | Prioridad | COULD |
 | Responsable | Edgar Vega |
 | Trazabilidad | RF-01, RF-02, RF-06 (guardia determinista en la UI), Ley 1581 de 2012 |
@@ -17,7 +17,7 @@ Skill que define un sistema visual único para la web y el móvil de Siembra Fut
 - [x] Auditor ejecutable `npm run ui:audit` (`scripts/auditar-ui.ts`) en `PASS` sobre el código real
 - [x] Pruebas de la UI (`tests/unit/ui/estado-visual.test.ts`, `hechos.test.ts`) validadas con mutación
 - [x] "Próximo (< 1 año)" descartado del diseño con justificación: el contrato no lo trae y la UI no puede calcularlo
-- [ ] Fila de `skills/revision-humana.md` firmada por un revisor humano
+- [x] Fila de `skills/revision-humana.md` firmada por un revisor humano (filas 22 y 24, Edgar Fernando Vega Morales)
 
 ## Tareas
 - [x] Redactar SKILL.md

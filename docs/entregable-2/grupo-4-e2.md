@@ -16,13 +16,13 @@ El equipo decidió presentar el informe con **tres integrantes** y los correos r
 |---|---|---|---|
 | **Juan David Carranza Sánchez** | `jdcarranzas@unal.edu.co` | Arquitectura (ADR, diagramas C4), núcleo determinista de trámites y capa RAG/Gemini | `docs/adr/`, `docs/specs/diagrams/`, `src/modules/normativa-tramites/`, `src/modules/asistente-normativo/` |
 | **Juan Felipe Alonso Robayo** | `Alonsofelipe8888@gmail.com` | Base de datos, contratos de API y eventos, frontend y datos semilla | `src/db/schema/`, `src/contratos/`, `src/app/_ui/`, `data/seed/`, `docs/api/` |
-| **Edgar Fernando Vega Morales** | `ferchogmv15@gmail.com` | Skills de control IA (`/skills`), pruebas (unitarias, integración y BDD), Docker y revisión/documentación | `skills/`, `tests/`, `docker-compose.yml`, `README.md`, `docs/entregable-2/` |
+| **Edgar Fernando Vega Morales** | `ferchogmv15@gmail.com` | Skills de control IA (`/skills`) y su validación, pruebas (unitarias, integración y BDD), rediseño de la interfaz, Docker y revisión/documentación | `skills/`, `tests/`, `src/app/_ui/`, `docker-compose.yml`, `README.md`, `docs/entregable-2/` |
 
-**Cómo se repartió el trabajo.** La arquitectura y el núcleo determinista quedaron bajo la responsabilidad de Juan David; la persistencia, los contratos y la interfaz bajo la de Juan Felipe; y la calidad, la operación y la documentación bajo la de Edgar. La separación no fue rígida: las decisiones de arquitectura se discutieron en equipo y cada integrante revisó filas de la bitácora y del registro de errores de la IA. La revisión cruzada se ve en la columna `Revisor` de `docs/entregable-2/bitacora-generacion.md` y en la última columna de `skills/revision-humana.md`: ninguna revisión quedó sin nombre.
+**Cómo se repartió el trabajo.** La arquitectura y el núcleo determinista quedaron bajo la responsabilidad de Juan David; la persistencia, los contratos y la primera interfaz bajo la de Juan Felipe; y la calidad, la operación y la documentación bajo la de Edgar. Edgar creó tres de las cinco skills (`gherkin-step-implementer`, `normativa-source-verifier` y `frontend-design-system`), validó las cinco con violaciones sembradas en copias aisladas, rediseñó la línea de tiempo y agregó la bienvenida, el aviso de almacenamiento local y el borrado de datos, y llevó la bitácora y el registro de revisión humana. La separación no fue rígida: las decisiones de arquitectura se discutieron en equipo y cada integrante revisó filas de la bitácora y del registro de errores de la IA. La revisión cruzada se ve en la columna `Revisor` de `docs/entregable-2/bitacora-generacion.md` y en la última columna de `skills/revision-humana.md`: ninguna revisión quedó sin nombre.
 
-**Regla del curso.** El 100 % del código y de la configuración fue generado por IA bajo supervisión humana. Las herramientas fueron **Claude Code** (Claude Opus 5.5) y **OpenCode** (DeepSeek V4.1 Flash Free). La bitácora registra 15 entradas con el prompt, los archivos generados, la verificación ejecutada y el commit; el registro de revisión humana acumula 18 errores reales con su corrección y prevención.
+**Regla del curso.** El 100 % del código y de la configuración fue generado por IA bajo supervisión humana. Las herramientas fueron **Claude Code** (Claude Opus 5.5) y **OpenCode** (DeepSeek V4.1 Flash Free). La bitácora registra 19 entradas con el prompt, los archivos generados, la verificación ejecutada y el commit; el registro de revisión humana acumula 20 errores reales con su corrección y prevención, más 4 corridas de validación de skills.
 
-**Artefactos de control del equipo.** Además del código, el repositorio conserva la bitácora de generación ([`docs/entregable-2/bitacora-generacion.md`](bitacora-generacion.md)), el registro de errores de la IA ([`skills/revision-humana.md`](../../skills/revision-humana.md)), la matriz de trazabilidad ([`docs/specs/rtm.csv`](../../docs/specs/rtm.csv)), las dos skills del E2 ([`skills/`](../../skills/)) y la guía de uso ([`docs/entregable-2/guia-de-uso.md`](guia-de-uso.md)). Este informe se apoya en esos artefactos, no en la memoria del equipo.
+**Artefactos de control del equipo.** Además del código, el repositorio conserva la bitácora de generación ([`docs/entregable-2/bitacora-generacion.md`](bitacora-generacion.md)), el registro de errores de la IA ([`skills/revision-humana.md`](../../skills/revision-humana.md)), la matriz de trazabilidad ([`docs/specs/rtm.csv`](../../docs/specs/rtm.csv)), las cinco skills del E2 ([`skills/`](../../skills/)) y la guía de uso ([`docs/entregable-2/guia-de-uso.md`](guia-de-uso.md)). Este informe se apoya en esos artefactos, no en la memoria del equipo.
 
 ---
 
@@ -50,7 +50,7 @@ El sistema pide solo tres datos del hijo —fecha de nacimiento, sexo registrado
 | RF-04 · Programas SNIES | Operativa | 2 901 programas semilla; filtros por sector, nivel y modalidad; oferta destacada en San José del Guaviare; 3 escenarios BDD |
 | RF-05 · Gratuidad v8 | Operativa | 5 escenarios BDD; 9 grupos del Art. 11; 1 000 casos fast-check; caso Sisbén D + estrato 2 → `ELEGIBLE` |
 | RF-06 · Explicación con cita | Operativa | 22/22 casos E2E en modo Gemini y 22/22 en extractivo (2026-12-05); 26/26 en extractivo sobre la interfaz rediseñada (2026-12-07); 18/18 citas literales verificadas; degradación por 429/503/timeout |
-| Interfaz web y móvil · línea de tiempo | Operativa | Sistema visual único (tokens `--sf-…`, Plus Jakarta Sans + Fraunces); marcador "Usted está aquí", vencidos resaltados y "Ya lo hicimos" solo en `localStorage`; `npm run ui:audit` PASS; 32 pruebas de la UI; 0 px de desborde a 390 px; contraste ≥ 4,5:1 |
+| Interfaz web y móvil · línea de tiempo | Operativa | Sistema visual único (tokens `--sf-…`, Plus Jakarta Sans + Fraunces); marcador "Usted está aquí", vencidos resaltados y "Ya lo hicimos" solo en `localStorage`; bienvenida, aviso de almacenamiento local y "Borrar todos mis datos"; `npm run ui:audit` PASS; 39 pruebas de la UI; 0 px de desborde a 375 px; contraste ≥ 4,5:1 |
 | Privacidad (Ley 1581) | Verificada | 0 columnas de PII en `information_schema`; 37 peticiones E2E y 0 con alias ni con marcas de "hecho"; logs sin fechas de nacimiento |
 | Operación con Docker | Verificada | `docker compose up --build --wait` desde volumen vacío; `/health` y `/ready` en 200; app y BD `healthy` |
 
@@ -90,7 +90,7 @@ El Entregable 1 definió tres Bounded Contexts: `PerfilFamiliar`, `NormativaYTra
 | `fuentes-publicas` | ACL | Normalización de datasets, snapshots y datos semilla | No |
 | `asistente-normativo` | Conformista de solo lectura | Explicación con RAG (Gemini o extractivo) y cita literal | **Sí** |
 
-Las capas son `domain/` (reglas puras, sin I/O ni frameworks), `application/` (casos de uso y puertos) e `infrastructure/` (Drizzle, Gemini, HTTP). Un módulo solo se importa a través de su `index.ts`; `src/app/**` solo valida, orquesta y traduce errores HTTP. Las reglas se verifican con `dependency-cruiser` (`npm run lint:arch`: **93 módulos, 234 dependencias, 0 violaciones**) y con la skill `layer-boundary-guard`.
+Las capas son `domain/` (reglas puras, sin I/O ni frameworks), `application/` (casos de uso y puertos) e `infrastructure/` (Drizzle, Gemini, HTTP). Un módulo solo se importa a través de su `index.ts`; `src/app/**` solo valida, orquesta y traduce errores HTTP. Las reglas se verifican con `dependency-cruiser` (`npm run lint:arch`: **101 módulos, 257 dependencias, 0 violaciones**) y con la skill `layer-boundary-guard`.
 
 ### 3.2 La frontera determinista ↔ IA
 
@@ -141,7 +141,7 @@ La tabla comparativa completa está en [`docs/adr/tabla-comparativa-nfr.md`](../
 | NFR-02 | Catálogos P95 ≤ 250 ms, P99 ≤ 500 ms | **Sin corrida k6.** Los catálogos se prueban funcionalmente, no bajo carga |
 | NFR-03 | 100 RPS sostenidos, 250 RPS pico, error ≤ 0,5 % | **Sin corrida k6.** No se midió throughput ni tasa de error 5xx |
 | NFR-04 | Disponibilidad ≥ 99,5 %, RTO ≤ 300 s, RPO ≤ 24 h, breaker 2000 ms | Arranque verificado desde volumen vacío: `/ready` = 200 en ~15 s (bitácora) y ~24 s (2026-12-06). **No** se ejecutó CAL-08 ni se midieron disponibilidad mensual, RTO o RPO |
-| NFR-05 | 0 campos PII y 100 % de determinismo | **0 columnas PII** en `information_schema`; fast-check con `numRuns: 1000` en 3 propiedades; E2E 22/22 con 0 alias y 0 fechas en logs |
+| NFR-05 | 0 campos PII y 100 % de determinismo | **0 columnas PII** en `information_schema`; fast-check con `numRuns: 1000` en 3 propiedades; E2E 26/26 con 0 alias y 0 fechas en logs |
 | NFR-06 | Timeout 3000 ms; P95 ≤ 2500 ms (Gemini) / ≤ 300 ms (extractivo); 100 % citas verificadas | Muestras E2E (no P95): Gemini 1 351 y 1 861 ms, caché 23 ms; extractivo 105 y 50 ms, caché 14 ms; **18/18 citas verificadas** |
 
 **Lo que no se midió se declara como no medido.** No se inventan percentiles ni disponibilidad. La ausencia de k6 es una limitación de alcance (CAL-07 pendiente), no un resultado.
@@ -234,7 +234,7 @@ Los tres flujos con más riesgo del sistema están documentados como diagramas d
 
 ### 5.1 Evidencia del 100 % generado por IA
 
-Todo el código y la configuración del E2 fue generado con IA. La bitácora [`docs/entregable-2/bitacora-generacion.md`](bitacora-generacion.md) tiene **17 entradas**; 15 referencian el hash del commit y las 16 y 17 (interfaz, skills nuevas y su validación, 2026-12-07) se consolidan con esta versión del informe. Cada entrada registra el prompt resumido, los archivos generados, la verificación ejecutada, el revisor y el veredicto.
+Todo el código y la configuración del E2 fue generado con IA. La bitácora [`docs/entregable-2/bitacora-generacion.md`](bitacora-generacion.md) tiene **19 entradas**: las 18 primeras referencian el hash de su commit y la 19 (esta revisión del informe) se consolida con esta versión. Cada entrada registra el prompt resumido, los archivos generados, la verificación ejecutada, el revisor y el veredicto.
 
 | Momento | Requerimientos | Verificación representativa |
 |---|---|---|
@@ -245,8 +245,9 @@ Todo el código y la configuración del E2 fue generado con IA. La bitácora [`d
 | Gemini y caché | IMP-06 | 18/18 citas literales; 18/18 desde caché en 22 ms; 0 estados alterados |
 | Skills y cierre | IA-01/02, DIS-03/04, DOC-01, OPS-03 | `layer-boundary-guard` PASS; `api-contract-sync` FAIL → PASS; 174 unitarias y 35 de integración |
 | Interfaz y skill de diseño | IA-08, IMP-07 | `ui:audit` PASS; 32 pruebas de la UI con 4 mutaciones detectadas; E2E 26/26; 206 unitarias |
+| Bienvenida y privacidad local | IA-08, IMP-07 | 39 pruebas de la UI; revisión a 375 px; `localStorage` vacío tras "Borrar todos mis datos"; 0 cookies |
 
-La verificación de cierre del 2026-12-07 quedó en verde: `typecheck`, `lint`, `lint:arch` (97 módulos, 244 dependencias), `openapi:check`, `skills:check` y `ui:audit`; `npm test` con **25 archivos y 206 pruebas**; `test:integration` 35/35; `test:bdd` con **21 escenarios y 96 pasos**; E2E 26/26 sobre el build de producción; y arranque desde volumen vacío con `/health` y `/ready` en 200.
+La verificación de cierre del 2026-12-07 quedó en verde: `typecheck`, `lint`, `lint:arch` (101 módulos, 257 dependencias), `openapi:check`, `skills:check` y `ui:audit`; `npm test` con **26 archivos y 213 pruebas**; `test:integration` 35/35; `test:bdd` con **21 escenarios y 96 pasos**; E2E 26/26 sobre el build de producción; y arranque desde volumen vacío con `/health` y `/ready` en 200.
 
 ### 5.2 Las skills nuevas y el ciclo FAIL → PASS
 
@@ -264,7 +265,7 @@ La primera corrida real de `layer-boundary-guard` dio **PASS** con 0 hallazgos b
 
 ### 5.3 Errores reales más críticos
 
-El registro completo tiene 23 filas: 19 errores de la IA y 4 corridas de validación de skills (filas 19–21 y 23). Esta tabla resume los errores que más riesgo generaron. Ninguno quedó sin corrección.
+El registro completo tiene 24 filas: 20 errores de la IA y 4 corridas de validación de skills (filas 19–21 y 23). Esta tabla resume los errores que más riesgo generaron. Ninguno quedó sin corrección.
 
 | # | Categoría | Error de la IA | Evidencia | Corrección y prevención |
 |---|---|---|---|---|
@@ -287,7 +288,7 @@ El registro completo tiene 23 filas: 19 errores de la IA y 4 corridas de validac
 
 ### 6.1 Balance crítico
 
-El registro [`limitaciones-ia.md`](limitaciones-ia.md) documenta 19 casos reales. La distribución importa (una fila puede tener dos categorías): **10 errores de integración**, 4 pruebas engañosas, 3 alucinaciones normativas, 2 pérdidas de contexto, 2 problemas de alcance y 1 ruptura de capas. **No hubo fugas de PII**, lo que confirma que la privacidad por diseño funcionó incluso cuando la IA se equivocó en otras cosas.
+El registro [`limitaciones-ia.md`](limitaciones-ia.md) documenta 20 casos reales. La distribución importa (una fila puede tener dos categorías): **11 errores de integración**, 4 pruebas engañosas, 3 alucinaciones normativas, 2 pérdidas de contexto, 2 problemas de alcance y 1 ruptura de capas. **No hubo fugas de PII**, lo que confirma que la privacidad por diseño funcionó incluso cuando la IA se equivocó en otras cosas.
 
 Los tres casos más peligrosos no fueron los más visibles:
 
@@ -326,6 +327,16 @@ Lo que sí está completo y probado: los 8 endpoints, los 8 trámites, los catá
 4. **Declarar lo que no se midió.** NFR-01..03 no tienen k6 y NFR-04 no tiene CAL-08; decirlo es más honesto y más útil que inventar percentiles.
 5. **La IA acelera, pero no sustituye la evidencia.** Fue muy productiva para generar volumen y proponer estructuras; no fue confiable como fuente de verdad.
 
-### 6.5 Cierre
+### 6.5 Conclusiones del trabajo con IA
 
-Siembra Futuro entrega un prototipo funcional, determinista y verificable: 8 endpoints, 6 eventos contratados, 8 trámites, catálogos de 3 municipios, Gratuidad v8, explicación con cita literal y degradación elegante, sin PII en el servidor. La arquitectura y las pruebas sostienen las decisiones; la documentación y las skills hacen que el equipo pueda auditar lo construido. Las brechas pendientes —k6, MCP e ingesta en vivo— están identificadas, priorizadas y declaradas, no ocultas.
+Construir el sistema sin escribir una línea a mano nos dejó conclusiones que no esperábamos al empezar:
+
+1. **La IA cambia el oficio, no lo elimina.** En unos tres días pasamos de 47 requerimientos a 5 módulos, 8 endpoints y 213 pruebas unitarias. Pero nuestro trabajo dejó de ser escribir código y pasó a ser fijar restricciones (capas, guardia `RF-06`, reglas de `lint:arch`, skills) y decidir qué evidencia aceptar.
+2. **La IA es buena redactando y mala como fuente de verdad.** Los tres errores más graves fueron normativos: una URL inventada, una regla de Gratuidad mal leída y un resumen que daba un trámite por cumplido. Ninguno lo habría atrapado una prueba escrita desde el mismo recuerdo; solo la lectura de la fuente oficial.
+3. **Una prueba en verde no demuestra nada si no se ha visto fallar.** `assert.ok(true)` dejó Cucumber 21/21 en verde y un umbral de contraste mutado dejó 31/31. Desde entonces, toda prueba nueva se valida con una mutación o una violación sembrada.
+4. **Lo que más falla es el entorno, no la lógica.** 11 de los 20 errores fueron de integración: versiones, puertos, barras invertidas del shell, cuotas de Gemini, ruido de PDF y capas fijas que tapaban el formulario a 375 px. La IA no conoce la máquina; hay que mostrarle lo que pasó al ejecutar.
+5. **Las skills convierten la revisión en un hábito, pero no reemplazan el criterio.** El ciclo FAIL → PASS de `api-contract-sync` encontró lo que nadie pidió; aun así, la asignación de un `estado` en un Route Handler solo apareció con el checklist humano, no con `lint:arch`.
+6. **Diseñar la privacidad desde el principio funcionó.** Con 20 errores en otros frentes, no hubo ninguna fuga de PII: si el dato nunca llega al servidor, la IA no puede filtrarlo por error.
+7. **Qué haríamos distinto.** Sembrar violaciones desde el primer día, ejecutar las skills al cerrar cada hito y no al final, y revisar por muestreo los resúmenes del modelo cada vez que cambie el prompt.
+
+Siembra Futuro entrega un prototipo funcional, determinista y verificable, sin PII en el servidor. Las brechas —k6, MCP e ingesta en vivo— están declaradas, no ocultas.

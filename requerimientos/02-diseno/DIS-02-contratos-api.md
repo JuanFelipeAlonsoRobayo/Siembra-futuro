@@ -34,7 +34,7 @@ API `/api/v1`, JSON, sin estado y sin autenticación. El `alias` nunca se envía
 ## Evidencia parcial (2026-12-05)
 - Contratos en `src/contratos/api-v1.ts` (solo dependen de zod; regla `contratos-puros` de dependency-cruiser).
 - `docs/api/openapi.yaml` generado con `npm run openapi:gen`; `npm run openapi:check` verifica que esté sincronizado.
-- Hechos: `POST /linea-de-tiempo`, `GET /municipios`, `/health`, `/ready`. Pendientes: colegios, programas, gratuidad y explicaciones (se agregan con IMP-04 e IMP-06).
+- Hechos: `POST /linea-de-tiempo`, `GET /municipios`, `/health`, `/ready`. Pendientes en esa fecha: colegios, programas, gratuidad y explicaciones; **cerrados** con IMP-04 e IMP-06 (ver la evidencia siguiente).
 - Códigos de error hasta ahora: `PERFIL_INVALIDO` (con `errores[]`: `FECHA_NACIMIENTO_INVALIDA|FUTURA|FUERA_DE_RANGO`, `FECHA_REFERENCIA_INVALIDA`, `SEXO_REGISTRADO_INVALIDO`, `CODIGO_DANE_FORMATO_INVALIDO`, `MUNICIPIO_INEXISTENTE`), `PII_PROHIBIDA`, `JSON_INVALIDO`, `CUERPO_DEMASIADO_GRANDE`, `ENTRADA_INVALIDA`, `SERVICIO_NO_DISPONIBLE`, `ERROR_INTERNO`.
 
 ## Evidencia (2026-12-05, IMP-04 e IMP-06)

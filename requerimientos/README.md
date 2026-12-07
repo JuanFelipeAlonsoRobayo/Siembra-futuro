@@ -36,7 +36,7 @@ No negociable: núcleo determinista, cero PII, capas verificadas, ≥ 2 skills +
 
 Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 
-**Resumen**: 47 requerimientos — MUST 40 · SHOULD 7 · COULD 0.
+**Resumen**: 49 requerimientos — MUST 40 · SHOULD 8 · COULD 1.
 
 ## Tablero de progreso
 
@@ -119,7 +119,7 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | [IA-05](06-control-ia/IA-05-registro-revision-humana.md) | Registro de revisión humana de errores de la IA | MUST | ✅ | Edgar Vega | B-03 |
 | [IA-06](06-control-ia/IA-06-agentes-md-y-claude-code.md) | `AGENTS.md`, `CLAUDE.md` y sincronización de skills | MUST | ✅ | — | B-03 |
 | [IA-07](06-control-ia/IA-07-skill-normativa-source-verifier.md) | Skill `normativa-source-verifier` (dominio normativo) | SHOULD | ✅ | Edgar Vega | B-03 |
-| [IA-08](06-control-ia/IA-08-skill-frontend-design-system.md) | Skill `frontend-design-system` (interfaz web y móvil) | COULD | 🟡 | Edgar Vega | B-03, IA-01 |
+| [IA-08](06-control-ia/IA-08-skill-frontend-design-system.md) | Skill `frontend-design-system` (interfaz web y móvil) | COULD | ✅ | Edgar Vega | B-03, IA-01 |
 
 ### 07-documentacion — Documentación
 
