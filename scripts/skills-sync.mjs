@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-console -- script CLI: imprime el resultado de la sincronización */
 /**
  * Sincroniza las skills del proyecto sin duplicarlas en git (IA-01, IA-02, IA-06).
  *

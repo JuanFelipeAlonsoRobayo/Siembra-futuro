@@ -1,0 +1,49 @@
+sequenceDiagram
+    autonumber
+    actor P as Padre (UI)
+    participant H as Route Handler<br/>/api/v1/municipios/{codigoDane}/...<br/>/api/v1/gratuidad/evaluaciones
+    participant C as contratos zod
+    participant OE as oferta-educativa<br/>serviciosOfertaEducativa
+    participant DB as CatalogoEducativoDrizzle
+    participant D as dominio<br/>colegios / programas / gratuidad
+    participant EB as EventBus
+
+    Note over P,EB: Catálogos educativos (RF-03, RF-04)
+
+    P->>H: GET /municipios/{codigoDane}/colegios?pagina=1
+    H->>C: validar codigoDane y paginación
+    C-->>H: consulta válida
+    H->>OE: consultarColegios(codigoDane, paginacion)
+    OE->>DB: colegiosDelMunicipio(codigoDane)
+    DB-->>OE: ColegioSaber11[] + fuente del snapshot
+    OE->>D: periodoMasReciente, ordenarColegios, paginar
+    D-->>OE: página ordenada por Saber 11
+    OE-->>H: ResultadoColegios
+    H-->>P: 200 JSON + x-request-id
+
+    P->>H: GET /municipios/{codigoDane}/programas?sector=OFICIAL
+    H->>C: validar codigoDane, filtros y paginación
+    C-->>H: consulta válida
+    H->>OE: consultarProgramas(codigoDane, filtros, paginacion)
+    OE->>DB: programasDelMunicipio(codigoDane)
+    DB-->>OE: ProgramaSuperior[] + fuente del snapshot
+    OE->>D: filtrarProgramas, ordenarProgramas, evaluarOfertaLocal, paginar
+    D-->>OE: página + oferta local destacada
+    OE-->>H: ResultadoProgramas
+    H-->>P: 200 JSON + x-request-id
+
+    Note over P,EB: Elegibilidad a Gratuidad v8 (RF-05)
+
+    P->>H: POST /gratuidad/evaluaciones
+    H->>C: leerCuerpo(SolicitudEvaluacionGratuidad)
+    C-->>H: criterios validados (enums)
+    H->>OE: evaluarGratuidad(solicitud, requestId)
+    OE->>D: evaluarGratuidad(criterios)
+    D->>D: evaluar IES_PUBLICA / SIN_TITULO_PROFESIONAL / GRUPO_POBLACIONAL
+    D-->>OE: estado + criterios + artículos aplicables + aviso
+    OE->>EB: publicar EvaluacionGratuidadEmitida v1
+    EB-->>OE: log de observabilidad
+    OE-->>H: EvaluacionGratuidad
+    H-->>P: 200 RespuestaEvaluacionGratuidad + x-request-id
+
+    Note over H,EB: Las respuestas del padre no se guardan ni se publican.<br/>El evento solo lleva el estado y el número de criterios faltantes.

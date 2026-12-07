@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    actor P as Padre (UI)
+    participant H as Route Handler<br/>POST /api/v1/linea-de-tiempo
+    participant C as contratos zod<br/>SolicitudLineaDeTiempo
+    participant PF as perfil-familiar<br/>validarPerfil
+    participant DB as CatalogoMunicipiosDrizzle
+    participant NT as normativa-tramites<br/>calcularLineaDeTiempo
+    participant M as motor-tramites<br/>dominio puro
+    participant OE as oferta-educativa<br/>bloquesPorEdad
+    participant EB as EventBus
+
+    P->>H: POST {fechaNacimiento, sexoRegistrado, codigoDane}
+    H->>C: leerCuerpo(req, SolicitudLineaDeTiempo)
+    alt Cuerpo inválido o con PII
+        C-->>H: Problema 400 (PII_PROHIBIDA o ENTRADA_INVALIDA)
+        H-->>P: application/problem+json + x-request-id
+    else Cuerpo válido
+        C-->>H: solicitud validada
+        H->>PF: validarPerfil(solicitud)
+        PF->>DB: buscarPorCodigo(codigoDane)
+        DB-->>PF: Municipio o null
+        alt Municipio inexistente o FechaNacimiento inválida
+            PF-->>H: ErrorDominio PERFIL_INVALIDO
+            H-->>P: 400 problem+json con detalles.errores
+        else Perfil válido
+            PF-->>H: PerfilValidado (edadAnios, edadDias, municipio)
+            H->>NT: calcularLineaDeTiempo(perfil, requestId)
+            NT->>M: generarLineaDeTiempo(edad, CATALOGO_TRAMITES, versión)
+            M->>M: filtrar por sexo y clasificar VENCIDO/ACTUAL/FUTURO
+            M-->>NT: items congelados + resumen
+            NT->>EB: publicar LineaDeTiempoCalculada v1
+            EB-->>NT: log de observabilidad
+            NT-->>H: LineaDeTiempoTramites
+            H->>OE: bloquesPorEdad(edadAnios)
+            OE-->>H: bloques activos (colegios 3-17, superior 15+)
+            H-->>P: 200 RespuestaLineaDeTiempo + x-request-id
+        end
+    end
+    Note over H,EB: Si PostgreSQL no responde, el handler devuelve 503 problem+json.<br/>El handler no calcula estados: solo orquesta y serializa.

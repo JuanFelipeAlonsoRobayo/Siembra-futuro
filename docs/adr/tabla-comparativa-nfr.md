@@ -1,6 +1,6 @@
 # Tabla comparativa: decisiones de arquitectura frente a las metas de rendimiento del Entregable 1
 
-Fuente de las metas: `docs/specs/sdd.md` §2. La columna **Medido** se llena con los resultados reales de CAL-05..CAL-08 (k6, pruebas de degradación y privacidad); mientras no exista medición dice `pendiente`. Si una meta no se alcanza se reporta tal cual en el informe.
+Fuente de las metas: `docs/specs/sdd.md` §2. La columna **Medido** solo contiene evidencia verificable del repositorio (bitácora, JSON E2E del 2026-12-05, pruebas de esquema sin PII y fast-check). Si una métrica no se midió, se indica explícitamente; no se inventan percentiles.
 
 ## 1. Metas
 
@@ -31,11 +31,11 @@ Leyenda: **++** contribuye directamente · **+** ayuda · **0** neutro · **−*
 
 | NFR | Cómo lo cumple la arquitectura | Cómo se mide | Medido |
 |---|---|---|---|
-| NFR-01 | Motor puro en memoria (8 reglas), sin llamadas de red ni IA en el camino; comunicación in-process | `tests/load/linea-de-tiempo.js` (k6, 50 RPS, thresholds `p(95)<150`, `p(99)<300`) | pendiente |
-| NFR-02 | Índices `(municipio, puntaje DESC)` y `(municipio, sector, nivel, modalidad)`; páginas ≤ 50 filas | `tests/load/catalogos.js` | pendiente |
-| NFR-03 | App *stateless*, pool de conexiones, sin dependencias externas en lectura | k6 10 min a 100 RPS + rampa a 250 RPS, `http_req_failed < 0.005` | pendiente |
-| NFR-04 | Breakers, snapshot local, degradación RAG, healthchecks y reinicio automático | CAL-08 (fallos simulados) + tiempo de `docker compose up` hasta `/ready` = 200 | pendiente |
-| NFR-05 | Sin tablas de personas, `alias` solo en el cliente, redacción de logs, motor puro con `Clock` inyectado | CAL-05 (`information_schema` + logs) y CAL-06 (fast-check, 1 000 ejecuciones) | pendiente |
-| NFR-06 | Endpoint aparte, timeout 3000 ms, verificación textual de la cita | CAL-08 + k6 sobre `/explicaciones` | pendiente |
+| NFR-01 | Motor puro en memoria (8 reglas), sin llamadas de red ni IA en el camino; comunicación in-process | `tests/load/linea-de-tiempo.js` (k6, 50 RPS, thresholds `p(95)<150`, `p(99)<300`) | **sin corrida k6 en entorno local** ([ver limitaciones](../../README.md#8-limitaciones-y-alcance)). No hay P95/P99 medidos; las 35 pruebas de integración y los 21 escenarios BDD verifican el cálculo, no la latencia bajo carga. |
+| NFR-02 | Índices `(municipio, puntaje DESC)` y `(municipio, sector, nivel, modalidad)`; páginas ≤ 50 filas | `tests/load/catalogos.js` | **sin corrida k6 en entorno local** ([ver limitaciones](../../README.md#8-limitaciones-y-alcance)). Los catálogos se prueban funcionalmente (RF-03/RF-04), pero no se midió P95/P99 ni RPS. |
+| NFR-03 | App *stateless*, pool de conexiones, sin dependencias externas en lectura | k6 10 min a 100 RPS + rampa a 250 RPS, `http_req_failed < 0.005` | **sin corrida k6 en entorno local** ([ver limitaciones](../../README.md#8-limitaciones-y-alcance)). No se midió throughput sostenido/pico ni tasa de error 5xx bajo carga. |
+| NFR-04 | Breakers, snapshot local, degradación RAG, healthchecks y reinicio automático | CAL-08 (fallos simulados) + tiempo de `docker compose up` hasta `/ready` = 200 | La bitácora registra `/ready` = `200` en ~15 s (filas 3–5, 2026-12-05). Reverificado el **2026-12-06** desde volumen vacío: `docker compose up --build --wait` → app `healthy` y `GET /api/v1/ready` = `200` (`baseDatos: ok`, `pgvector: ok`), ~24 s desde la creación de contenedores (sin contar el build). **No** se ejecutó CAL-08 de fallos simulados ni se midieron disponibilidad mensual, RTO o RPO. |
+| NFR-05 | Sin tablas de personas, `alias` solo en el cliente, redacción de logs, motor puro con `Clock` inyectado | CAL-05 (`information_schema` + logs) y CAL-06 (fast-check, 1 000 ejecuciones) | **0 columnas de PII**: `tests/integration/esquema-sin-pii.test.ts` sobre `information_schema` (35 pruebas de integración en verde). **100 % determinismo**: fast-check con `numRuns: 1000` en dos propiedades de `tests/unit/normativa-tramites/determinismo.test.ts` y una de `tests/unit/oferta-educativa/gratuidad.test.ts` (mínimo 1 000 casos por propiedad). E2E 2026-12-05: 22/22 casos en ambos modos, 37 peticiones y **0 con alias**, 0 fechas de nacimiento en logs. |
+| NFR-06 | Endpoint aparte, timeout 3000 ms, verificación textual de la cita | CAL-08 + k6 sobre `/explicaciones` | **Muestras E2E 2026-12-05 (no P95)**: Gemini 1 351 ms y 1 861 ms en explicaciones nuevas, 23 ms desde caché; extractivo 105 ms y 50 ms, 14 ms desde caché; 22/22 casos y estado determinista intacto en ambos modos. **18/18 citas verificadas** en corrida real con Gemini (bitácora, 2026-12-05). Sin k6 sobre `/explicaciones`: no hay P95 ni se valida el umbral de 2 500/300 ms. |
 
-> **Entorno de medición**: portátil con Docker Desktop (Windows 11). Los valores no representan un entorno de producción; se documenta CPU, RAM y versión de Docker junto a cada medición.
+> **Entorno de medición**: E2E del 2026-12-05 en Windows 11 + Docker Desktop + Microsoft Edge automatizado con Playwright ([guía de uso](../entregable-2/guia-de-uso.md)). Arranque NFR-04 y suites automáticas verificados el 2026-12-06 en Linux con Docker 29.10.1. Los valores no representan un entorno de producción.

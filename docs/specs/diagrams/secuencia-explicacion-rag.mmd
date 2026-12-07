@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    actor P as Padre (UI)
+    participant H as Route Handler<br/>POST /api/v1/explicaciones
+    participant C as contratos zod<br/>SolicitudExplicacion
+    participant R as resultadoAExplicar
+    participant A as asistente-normativo<br/>explicarResultado
+    participant I as IndiceNormativoDrizzle
+    participant G as GeneradorConCache /<br/>GeneradorGemini
+    participant EB as EventBus
+
+    P->>H: POST {tema, estado}
+    H->>C: leerCuerpo(SolicitudExplicacion)
+    C-->>H: tema + estado validados
+    H->>R: resultadoAExplicar(tema, estado)
+    R->>R: validar tema en catálogo y estado en enum
+    R-->>H: ResultadoDeterminista (estado intacto)
+    H->>A: explicar(resultado, requestId)
+    A->>I: recuperar(FUENTES_POR_TEMA[tema])
+    I-->>A: fragmentos tsvector (artículo primero)
+
+    alt Sin fragmentos indexados
+        A->>EB: publicar ExplicacionDegradada v1 (SIN_TEXTO_INDEXADO)
+        EB-->>A: log de observabilidad
+        A-->>H: ExplicacionNormativa extractiva, degradado=true
+        H-->>P: 200 con estado determinista intacto
+    else Hay fragmentos y no hay generador
+        A->>EB: publicar ExplicacionGenerada v1 (modo extractivo)
+        EB-->>A: log de observabilidad
+        A-->>H: ExplicacionNormativa extractiva, degradado=false
+        H-->>P: 200 con cita literal
+    else Hay generador configurado
+        A->>G: generar(entrada sin PII) con timeout
+        G-->>A: resumenClaro + citaLiteral
+        alt citaEsLiteral(cita, fragmentos)
+            A->>EB: publicar ExplicacionGenerada v1 (modo del generador)
+            EB-->>A: log de observabilidad
+            A-->>H: ExplicacionNormativa con resumen IA
+        else Cita no verificada, falla o timeout
+            A->>EB: publicar ExplicacionDegradada v1 (motivo + causa)
+            EB-->>A: log de observabilidad
+            A-->>H: ExplicacionNormativa extractiva, degradado=true
+        end
+        H-->>P: 200 con estado determinista intacto
+    end
+    Note over A,EB: El estado se copia del motor y el resultado se congela.<br/>Ni Gemini ni el índice pueden modificarlo.

@@ -46,8 +46,8 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
 | [B-01](00-brechas/B-01-rama-entregable-2.md) | Rama `entregable-2` en repositorio público | MUST | 🟡 | — | — |
-| [B-02](00-brechas/B-02-cuatro-integrantes.md) | Equipo de 4 integrantes con correos institucionales y roles | MUST | 🟡 | — | — |
-| [B-03](00-brechas/B-03-carpeta-skills.md) | Carpeta `/skills` en la raíz | MUST | 🟡 | — | — |
+| [B-02](00-brechas/B-02-cuatro-integrantes.md) | Equipo de 4 integrantes con correos institucionales y roles | MUST | ✅ | Equipo | — |
+| [B-03](00-brechas/B-03-carpeta-skills.md) | Carpeta `/skills` en la raíz | MUST | ✅ | — | — |
 | [B-04](00-brechas/B-04-evidencia-100-ia.md) | Evidencia de que el 100 % del código lo generó la IA | MUST | ⬜ | — | — |
 | [B-05](00-brechas/B-05-presupuesto-latencia-rag.md) | Presupuesto de latencia de la capa RAG no definido | SHOULD | ⬜ | — | — |
 | [B-06](00-brechas/B-06-secciones-informe.md) | Estructura del informe: 7 secciones y máximo 20 páginas | MUST | ✅ | — | — |
@@ -70,8 +70,8 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 |---|---|---|---|---|---|
 | [DIS-01](02-diseno/DIS-01-modelo-datos.md) | Modelo de datos PostgreSQL sin PII (Drizzle) | MUST | ✅ | — | ARQ-02 |
 | [DIS-02](02-diseno/DIS-02-contratos-api.md) | Contratos de API (OpenAPI 3.1 generado desde zod) | MUST | ✅ | — | DIS-01 |
-| [DIS-03](02-diseno/DIS-03-eventos-dominio.md) | Contratos de eventos de dominio | MUST | ⬜ | — | ARQ-04 |
-| [DIS-04](02-diseno/DIS-04-diagramas-secuencia.md) | Diagramas de secuencia de 3 flujos principales | MUST | ⬜ | — | DIS-02 |
+| [DIS-03](02-diseno/DIS-03-eventos-dominio.md) | Contratos de eventos de dominio | MUST | ✅ | — | ARQ-04 |
+| [DIS-04](02-diseno/DIS-04-diagramas-secuencia.md) | Diagramas de secuencia de 3 flujos principales | MUST | ✅ | — | DIS-02 |
 
 ### 03-construccion — Construcción
 
@@ -106,26 +106,26 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 |---|---|---|---|---|---|
 | [OPS-01](05-operacion/OPS-01-docker-compose.md) | `docker-compose.yml` para levantar todo | MUST | 🟡 | — | IMP-01, DIS-01 |
 | [OPS-02](05-operacion/OPS-02-env-example.md) | `.env.example` completo y sin secretos | MUST | 🟡 | — | IMP-06 |
-| [OPS-03](05-operacion/OPS-03-readme.md) | README para instalar, ejecutar y probar desde cero | MUST | ⬜ | — | OPS-01, OPS-02 |
+| [OPS-03](05-operacion/OPS-03-readme.md) | README para instalar, ejecutar y probar desde cero | MUST | ✅ | — | OPS-01, OPS-02 |
 
 ### 06-control-ia — Control sobre la IA
 
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
-| [IA-01](06-control-ia/IA-01-skill-layer-boundary-guard.md) | Skill `layer-boundary-guard` (arquitectura) | MUST | ⬜ | — | B-03, ARQ-02 |
-| [IA-02](06-control-ia/IA-02-skill-api-contract-sync.md) | Skill `api-contract-sync` (programación) | MUST | ⬜ | — | B-03, DIS-02 |
+| [IA-01](06-control-ia/IA-01-skill-layer-boundary-guard.md) | Skill `layer-boundary-guard` (arquitectura) | MUST | ✅ | — | B-03, ARQ-02 |
+| [IA-02](06-control-ia/IA-02-skill-api-contract-sync.md) | Skill `api-contract-sync` (programación) | MUST | ✅ | — | B-03, DIS-02 |
 | [IA-03](06-control-ia/IA-03-skill-gherkin-step-implementer.md) | Skill `gherkin-step-implementer` (pruebas) | SHOULD | ⬜ | — | B-03 |
-| [IA-04](06-control-ia/IA-04-bitacora-generacion.md) | Bitácora de generación 100 % IA con Claude Code | MUST | 🟡 | — | — |
-| [IA-05](06-control-ia/IA-05-registro-revision-humana.md) | Registro de revisión humana de errores de la IA | MUST | 🟡 | — | B-03 |
-| [IA-06](06-control-ia/IA-06-agentes-md-y-claude-code.md) | `AGENTS.md`, `CLAUDE.md` y sincronización de skills | MUST | ⬜ | — | B-03 |
+| [IA-04](06-control-ia/IA-04-bitacora-generacion.md) | Bitácora de generación 100 % IA con Claude Code | MUST | ✅ | Edgar Vega | — |
+| [IA-05](06-control-ia/IA-05-registro-revision-humana.md) | Registro de revisión humana de errores de la IA | MUST | ✅ | Edgar Vega | B-03 |
+| [IA-06](06-control-ia/IA-06-agentes-md-y-claude-code.md) | `AGENTS.md`, `CLAUDE.md` y sincronización de skills | MUST | ✅ | — | B-03 |
 
 ### 07-documentacion — Documentación
 
 | ID | Título | Prioridad | Estado | Responsable | Depende de |
 |---|---|---|---|---|---|
-| [DOC-01](07-documentacion/DOC-01-trazabilidad-rtm.md) | Trazabilidad requisito → código → prueba en la RTM | SHOULD | ⬜ | — | CAL-02, CAL-04 |
-| [DOC-02](07-documentacion/DOC-02-informe-grupo-4-e2.md) | Informe `grupo-4-e2.pdf` (≤ 20 páginas) | MUST | ⬜ | — | B-02, B-06, ARQ-06, DIS-04, IA-05 |
-| [DOC-03](07-documentacion/DOC-03-bitacora-limitaciones.md) | Bitácora de limitaciones de la IA | MUST | ⬜ | — | — |
+| [DOC-01](07-documentacion/DOC-01-trazabilidad-rtm.md) | Trazabilidad requisito → código → prueba en la RTM | SHOULD | ✅ | — | CAL-02, CAL-04 |
+| [DOC-02](07-documentacion/DOC-02-informe-grupo-4-e2.md) | Informe `grupo-4-e2.pdf` (≤ 20 páginas) | MUST | ✅ | Edgar Vega | B-02, B-06, ARQ-06, DIS-04, IA-05 |
+| [DOC-03](07-documentacion/DOC-03-bitacora-limitaciones.md) | Bitácora de limitaciones de la IA | MUST | ✅ | Edgar Vega | — |
 
 ### 08-nfr-propuestos — NFR propuestos
 
