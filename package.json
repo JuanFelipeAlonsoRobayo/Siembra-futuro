@@ -27,7 +27,9 @@
     "seed:oferta": "tsx scripts/seed/descargar-oferta.ts",
     "rag:descargar": "node --use-system-ca --import tsx scripts/rag/descargar-normativa.ts",
     "rag:index": "tsx scripts/rag/indexar.ts",
-    "test:bdd": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js"
+    "test:bdd": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js",
+    "skills:sync": "node scripts/skills-sync.mjs",
+    "skills:check": "node scripts/skills-sync.mjs --check"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

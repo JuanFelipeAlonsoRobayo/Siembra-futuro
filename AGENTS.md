@@ -12,6 +12,25 @@ Proyecto: **Siembra Futuro** — plataforma determinista para padres en Colombia
    - Matriz de trazabilidad (RTM): `docs/specs/rtm.csv`
    - Diagramas Mermaid: `docs/specs/diagrams/*.mmd`
    - Bitácora de prompts y validaciones: `docs/specs/prompt-logbook.md`
-4. **Skills disponibles** (en `.opencode/skills/`):
-   - `ddd-to-bdd-impact`: Propaga cambios de reglas de dominio/DDD hacia `sdd.md` y `docs/specs/features/*.feature`.
-   - `spec-rtm-auditor`: Audita consistencia entre DDD, SDD y BDD, detecta alucinaciones/ambigüedades y actualiza `docs/specs/rtm.csv`.
+4. **Arquitectura obligatoria del Entregable 2** — detalle en `requerimientos/arquitectura.md` y reglas ejecutables en `.dependency-cruiser.cjs`:
+   - Monolito modular hexagonal por Bounded Context: `domain/` (reglas puras) → `application/` (casos de uso + puertos) → `infrastructure/` (adaptadores).
+   - `domain/` solo importa su propio `domain/` y `src/shared/kernel/`; prohibido `next`, `drizzle-orm`, `pg`, `@google/genai`, `pino`, `opossum`, `fetch` y `process.env`.
+   - `application/` no importa `infrastructure/` ni `src/app/`; recibe sus dependencias por puertos. Solo `zod` está permitido para contratos.
+   - Un módulo solo se usa a través de su `index.ts`. `src/app/**` (UI y Route Handlers) no contiene reglas de negocio: solo valida, invoca casos de uso y traduce errores HTTP.
+   - `@google/genai` solo se importa en `src/modules/asistente-normativo/infrastructure/` (ADR-005).
+   - **Guardia determinista `RF-06`**: el `estado` (`VENCIDO|ACTUAL|FUTURO`, `ELEGIBLE|NO_ELEGIBLE|REQUIERE_VERIFICACION`) lo asigna únicamente el motor determinista. La IA solo agrega `explicacion`, verifica la cita literal contra el fragmento recuperado y degrada a modo extractivo si no coincide. Nunca se envían datos del perfil (`alias`, `fechaNacimiento`, `codigoDane`) a Gemini.
+   - Toda API usa contratos `zod` → OpenAPI generado (`npm run openapi:check`), errores `application/problem+json` (RFC 9457) con `requestId` y `codigo` de dominio.
+   - Antes de cada commit que toque `src/`, ejecutar `npm run lint:arch` y `npm run typecheck`. Toda regla nueva de arquitectura se valida sembrando violaciones reales.
+   - Privacidad (Ley 1581 de 2012): sin `NUIP`, `TI`, `CC`, nombres completos reales ni datos de salud en tablas, columnas, logs o payloads; `fechaNacimiento` se redacta en logs.
+5. **Skills disponibles**:
+   - **Entregable 1** (`.opencode/skills/`):
+     - `ddd-to-bdd-impact`: Propaga cambios de reglas de dominio/DDD hacia `sdd.md` y `docs/specs/features/*.feature`.
+     - `spec-rtm-auditor`: Audita consistencia entre DDD, SDD y BDD, detecta alucinaciones/ambigüedades y actualiza `docs/specs/rtm.csv`.
+   - **Entregable 2** (fuente única en `/skills/`):
+     - `layer-boundary-guard` (`/skills/layer-boundary-guard/SKILL.md`, enfoque arquitectura): audita capas, fronteras entre módulos, guardia determinista `RF-06` y PII; reporta `PASS|FAIL` sin corregir sin confirmación.
+     - `api-contract-sync` (`/skills/api-contract-sync/SKILL.md`, enfoque programación): sincroniza esquemas `zod`, OpenAPI generado, Route Handlers, pruebas de integración, eventos y `rtm.csv`; detecta endpoints o campos inventados.
+   - **Sincronización**: `npm run skills:sync` copia `/skills/*/SKILL.md` a `.opencode/skills/` y `.claude/skills/`, y las skills del E1 a `.claude/skills/` (copias ignoradas en git). OpenCode descubre `.opencode/skills/` y `.claude/skills/` automáticamente; tras clonar el repositorio, ejecutar `npm run skills:sync`. `npm run skills:check` verifica que estén sincronizadas.
+6. **Prohibiciones de proceso**:
+   - No editar `docs/specs/features/*.feature` ni reglas normativas sin pasar por `ddd-to-bdd-impact` y `spec-rtm-auditor`.
+   - No inventar endpoints, campos, códigos de error, requisitos ni fuentes normativas; si falta una fuente oficial, marcar `[PENDIENTE_VERIFICACION_OFICIAL]`.
+   - Los errores e inventos reales de la IA se registran en `skills/revision-humana.md` con su categoría, evidencia y prevención.

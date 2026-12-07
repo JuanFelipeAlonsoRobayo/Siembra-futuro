@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Copia local de las skills para Claude Code (fuente: /skills, ver IA-06)
 .claude/skills/
+
+# Copias generadas por `npm run skills:sync`; la fuente única es /skills (E2)
+.opencode/skills/layer-boundary-guard/
+.opencode/skills/api-contract-sync/
