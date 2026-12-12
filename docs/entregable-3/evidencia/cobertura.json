@@ -1,0 +1,116 @@
+{
+  "fecha": "2026-12-12",
+  "comando": "npm run test:coverage",
+  "alcance": [
+    "src/modules/*/domain/**/*.ts",
+    "src/modules/*/application/**/*.ts",
+    "src/shared/kernel/**/*.ts"
+  ],
+  "minimoPorArchivo": {
+    "lineas": 80,
+    "funciones": 80,
+    "ramas": 80,
+    "sentencias": 80
+  },
+  "total": {
+    "archivos": 35,
+    "lineas": { "porcentaje": 99.66, "cubiertas": 295, "total": 296 },
+    "funciones": { "porcentaje": 97.97, "cubiertas": 97, "total": 99 },
+    "ramas": { "porcentaje": 97.85, "cubiertas": 228, "total": 233 },
+    "sentencias": { "porcentaje": 99.37, "cubiertas": 316, "total": 318 }
+  },
+  "modulos": [
+    {
+      "modulo": "asistente-normativo",
+      "archivos": 5,
+      "lineas": { "porcentaje": 98.7, "cubiertas": 76, "total": 77 },
+      "funciones": { "porcentaje": 95, "cubiertas": 19, "total": 20 },
+      "ramas": { "porcentaje": 96.15, "cubiertas": 50, "total": 52 },
+      "sentencias": { "porcentaje": 98.84, "cubiertas": 85, "total": 86 },
+      "archivosBajo80": [],
+      "archivosNoCompletos": [
+        {
+          "archivo": "src/modules/asistente-normativo/application/explicar-resultado.ts",
+          "lineas": 97.5,
+          "funciones": 91.67,
+          "ramas": 97.06,
+          "sentencias": 97.73
+        },
+        {
+          "archivo": "src/modules/asistente-normativo/domain/fragmentar.ts",
+          "lineas": 100,
+          "funciones": 100,
+          "ramas": 94.44,
+          "sentencias": 100
+        }
+      ]
+    },
+    {
+      "modulo": "fuentes-publicas",
+      "archivos": 1,
+      "lineas": { "porcentaje": 100, "cubiertas": 23, "total": 23 },
+      "funciones": { "porcentaje": 100, "cubiertas": 8, "total": 8 },
+      "ramas": { "porcentaje": 100, "cubiertas": 27, "total": 27 },
+      "sentencias": { "porcentaje": 100, "cubiertas": 27, "total": 27 },
+      "archivosBajo80": [],
+      "archivosNoCompletos": []
+    },
+    {
+      "modulo": "normativa-tramites",
+      "archivos": 4,
+      "lineas": { "porcentaje": 100, "cubiertas": 18, "total": 18 },
+      "funciones": { "porcentaje": 100, "cubiertas": 7, "total": 7 },
+      "ramas": { "porcentaje": 100, "cubiertas": 8, "total": 8 },
+      "sentencias": { "porcentaje": 100, "cubiertas": 21, "total": 21 },
+      "archivosBajo80": [],
+      "archivosNoCompletos": []
+    },
+    {
+      "modulo": "oferta-educativa",
+      "archivos": 9,
+      "lineas": { "porcentaje": 100, "cubiertas": 68, "total": 68 },
+      "funciones": { "porcentaje": 100, "cubiertas": 27, "total": 27 },
+      "ramas": { "porcentaje": 97.18, "cubiertas": 69, "total": 71 },
+      "sentencias": { "porcentaje": 100, "cubiertas": 68, "total": 68 },
+      "archivosBajo80": [],
+      "archivosNoCompletos": [
+        {
+          "archivo": "src/modules/oferta-educativa/domain/programas.ts",
+          "lineas": 100,
+          "funciones": 100,
+          "ramas": 89.47,
+          "sentencias": 100
+        }
+      ]
+    },
+    {
+      "modulo": "perfil-familiar",
+      "archivos": 11,
+      "lineas": { "porcentaje": 100, "cubiertas": 67, "total": 67 },
+      "funciones": { "porcentaje": 100, "cubiertas": 14, "total": 14 },
+      "ramas": { "porcentaje": 100, "cubiertas": 59, "total": 59 },
+      "sentencias": { "porcentaje": 100, "cubiertas": 70, "total": 70 },
+      "archivosBajo80": [],
+      "archivosNoCompletos": []
+    },
+    {
+      "modulo": "shared/kernel",
+      "archivos": 5,
+      "lineas": { "porcentaje": 100, "cubiertas": 43, "total": 43 },
+      "funciones": { "porcentaje": 95.65, "cubiertas": 22, "total": 23 },
+      "ramas": { "porcentaje": 93.75, "cubiertas": 15, "total": 16 },
+      "sentencias": { "porcentaje": 97.83, "cubiertas": 45, "total": 46 },
+      "archivosBajo80": [],
+      "archivosNoCompletos": [
+        {
+          "archivo": "src/shared/kernel/event-bus.ts",
+          "lineas": 100,
+          "funciones": 83.33,
+          "ramas": 80,
+          "sentencias": 93.33
+        }
+      ]
+    }
+  ],
+  "nota": "Los archivos solo de tipos/interfaces no generan sentencias ejecutables y Vitest los reporta como 100% con denominador cero. El umbral por archivo se aplica en vitest.config.mts."
+}

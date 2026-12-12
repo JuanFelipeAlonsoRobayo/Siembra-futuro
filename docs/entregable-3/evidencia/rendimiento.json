@@ -1,0 +1,241 @@
+{
+  "startedAt": "2026-12-12T21:58:42.651Z",
+  "completedAt": "2026-12-12T22:00:58.270Z",
+  "baseUrl": "http://localhost:3000",
+  "assumptions": {
+    "nfr02Rps": "50 RPS por endpoint; el SDD fija latencias para NFR-02, pero no especifica una tasa.",
+    "nfr03Mix": "Un tercio de las peticiones a cada endpoint: línea de tiempo, colegios y programas.",
+    "responseLatency": "Desde el inicio de fetch hasta consumir el cuerpo HTTP completo; el calentamiento se excluye.",
+    "completedRps": "Respuestas completadas dividido por el tiempo total de fase, incluido el drenaje de peticiones en vuelo.",
+    "concurrencyLimit": "Las llegadas se omiten cuando se alcanza maxInFlight; se informan para no ocultar carga no generada."
+  },
+  "environment": {
+    "platform": "linux",
+    "release": "7.3.7-arch1-1",
+    "architecture": "x64",
+    "cpuModel": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+    "logicalCpuCount": 8,
+    "totalMemoryBytes": 18781396992,
+    "freeMemoryBytesAtEnd": 6521745408,
+    "node": "v26.15.0",
+    "undici": "8.14.1"
+  },
+  "configuration": {
+    "maxInFlight": 100,
+    "requestTimeoutMs": 5000,
+    "nfr01Rps": 50,
+    "nfr01Seconds": 20,
+    "nfr02Rps": 50,
+    "nfr02Seconds": 20,
+    "nfr03Rps": 100,
+    "nfr03Seconds": 60,
+    "nfr03PeakRps": 250,
+    "nfr03PeakSeconds": 15
+  },
+  "warmupRequests": 4,
+  "results": {
+    "nfr01": {
+      "name": "NFR-01 línea de tiempo",
+      "targetRps": 50,
+      "targetSeconds": 20,
+      "targetRequests": 1000,
+      "requestsLaunched": 1000,
+      "requestsCompleted": 1000,
+      "schedulerSlotsSkipped": 0,
+      "maxInFlightSlotsSkipped": 0,
+      "maxInFlight": 100,
+      "maxInFlightObserved": 2,
+      "launchRps": 50.05,
+      "completedRps": 50.03,
+      "successfulRps": 50.03,
+      "schedulingMs": 19980.27,
+      "elapsedMs": 19986.7,
+      "latencyMs": {
+        "p50": 7.64,
+        "p95": 12.31,
+        "p99": 16.93,
+        "min": 4.46,
+        "max": 35.74
+      },
+      "errors": {
+        "http5xx": 0,
+        "http5xxPercent": 0,
+        "http4xxOr5xx": 0,
+        "transport": 0,
+        "allErrorPercent": 0
+      },
+      "statusCodes": {
+        "200": 1000
+      },
+      "evaluation": {
+        "rpsTargetMet": true,
+        "p95TargetMs": 150,
+        "p95Met": true,
+        "p99TargetMs": 300,
+        "p99Met": true
+      }
+    },
+    "nfr02": {
+      "colegios": {
+        "name": "NFR-02 colegios",
+        "targetRps": 50,
+        "targetSeconds": 20,
+        "targetRequests": 1000,
+        "requestsLaunched": 1000,
+        "requestsCompleted": 1000,
+        "schedulerSlotsSkipped": 0,
+        "maxInFlightSlotsSkipped": 0,
+        "maxInFlight": 100,
+        "maxInFlightObserved": 5,
+        "launchRps": 50.05,
+        "completedRps": 50.03,
+        "successfulRps": 50.03,
+        "schedulingMs": 19979.9,
+        "elapsedMs": 19989.79,
+        "latencyMs": {
+          "p50": 13.56,
+          "p95": 18.26,
+          "p99": 53.14,
+          "min": 7,
+          "max": 90.45
+        },
+        "errors": {
+          "http5xx": 0,
+          "http5xxPercent": 0,
+          "http4xxOr5xx": 0,
+          "transport": 0,
+          "allErrorPercent": 0
+        },
+        "statusCodes": {
+          "200": 1000
+        },
+        "evaluation": {
+          "p95TargetMs": 250,
+          "p95Met": true,
+          "p99TargetMs": 500,
+          "p99Met": true
+        }
+      },
+      "programas": {
+        "name": "NFR-02 programas",
+        "targetRps": 50,
+        "targetSeconds": 20,
+        "targetRequests": 1000,
+        "requestsLaunched": 1000,
+        "requestsCompleted": 1000,
+        "schedulerSlotsSkipped": 0,
+        "maxInFlightSlotsSkipped": 0,
+        "maxInFlight": 100,
+        "maxInFlightObserved": 3,
+        "launchRps": 50.05,
+        "completedRps": 50.02,
+        "successfulRps": 50.02,
+        "schedulingMs": 19979.98,
+        "elapsedMs": 19992.27,
+        "latencyMs": {
+          "p50": 12.59,
+          "p95": 20.43,
+          "p99": 26.4,
+          "min": 8.8,
+          "max": 39.98
+        },
+        "errors": {
+          "http5xx": 0,
+          "http5xxPercent": 0,
+          "http4xxOr5xx": 0,
+          "transport": 0,
+          "allErrorPercent": 0
+        },
+        "statusCodes": {
+          "200": 1000
+        },
+        "evaluation": {
+          "p95TargetMs": 250,
+          "p95Met": true,
+          "p99TargetMs": 500,
+          "p99Met": true
+        }
+      }
+    },
+    "nfr03": {
+      "sustained": {
+        "name": "NFR-03 sostenido combinado",
+        "targetRps": 100,
+        "targetSeconds": 60,
+        "targetRequests": 6000,
+        "requestsLaunched": 6000,
+        "requestsCompleted": 6000,
+        "schedulerSlotsSkipped": 0,
+        "maxInFlightSlotsSkipped": 0,
+        "maxInFlight": 100,
+        "maxInFlightObserved": 10,
+        "launchRps": 100.02,
+        "completedRps": 100,
+        "successfulRps": 100,
+        "schedulingMs": 59989.38,
+        "elapsedMs": 59999.81,
+        "latencyMs": {
+          "p50": 9.65,
+          "p95": 18.9,
+          "p99": 43.1,
+          "min": 3.35,
+          "max": 150.38
+        },
+        "errors": {
+          "http5xx": 0,
+          "http5xxPercent": 0,
+          "http4xxOr5xx": 0,
+          "transport": 0,
+          "allErrorPercent": 0
+        },
+        "statusCodes": {
+          "200": 6000
+        },
+        "evaluation": {
+          "rpsTargetMet": true,
+          "http5xxMaxPercent": 0.5,
+          "http5xxTargetMet": true
+        }
+      },
+      "peak": {
+        "name": "NFR-03 pico combinado",
+        "targetRps": 250,
+        "targetSeconds": 15,
+        "targetRequests": 3750,
+        "requestsLaunched": 2887,
+        "requestsCompleted": 2887,
+        "schedulerSlotsSkipped": 10,
+        "maxInFlightSlotsSkipped": 853,
+        "maxInFlight": 100,
+        "maxInFlightObserved": 100,
+        "launchRps": 192.53,
+        "completedRps": 188.01,
+        "successfulRps": 188.01,
+        "schedulingMs": 14995.09,
+        "elapsedMs": 15355.75,
+        "latencyMs": {
+          "p50": 547.15,
+          "p95": 810.02,
+          "p99": 961.72,
+          "min": 5.96,
+          "max": 1154.39
+        },
+        "errors": {
+          "http5xx": 0,
+          "http5xxPercent": 0,
+          "http4xxOr5xx": 0,
+          "transport": 0,
+          "allErrorPercent": 0
+        },
+        "statusCodes": {
+          "200": 2887
+        },
+        "evaluation": {
+          "rpsTargetMet": false,
+          "http5xxMaxPercent": 0.5,
+          "http5xxTargetMet": true
+        }
+      }
+    }
+  }
+}
