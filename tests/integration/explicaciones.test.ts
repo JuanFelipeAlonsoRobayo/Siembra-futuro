@@ -28,6 +28,15 @@ const resultadoMilitar = {
   estado: 'ACTUAL' as const,
   referenciaNormativa: militar.referenciaNormativa,
 };
+const contextoMilitar = {
+  tipo: 'TRAMITE' as const,
+  perfil: {
+    fechaNacimiento: '2008-06-01',
+    sexoRegistrado: 'MASCULINO' as const,
+    codigoDane: '11001',
+    fechaReferencia: '2026-11-28',
+  },
+};
 
 describe('POST /api/v1/explicaciones contra el índice normativo real (RF-06)', () => {
   afterAll(async () => {
@@ -35,7 +44,7 @@ describe('POST /api/v1/explicaciones contra el índice normativo real (RF-06)', 
   });
 
   it('@RF-06 escenario 1 (modo extractivo, sin API key): cita literal de la Ley 1861 de 2017 y estado intacto', async () => {
-    const { status, cuerpo } = await explicar({ tema: 'SITUACION_MILITAR', estado: 'ACTUAL' });
+    const { status, cuerpo } = await explicar({ tema: 'SITUACION_MILITAR', contexto: contextoMilitar });
     expect(status).toBe(200);
     const e = RespuestaExplicacion.parse(cuerpo);
     expect(e.estado).toBe('ACTUAL');
@@ -50,7 +59,12 @@ describe('POST /api/v1/explicaciones contra el índice normativo real (RF-06)', 
 
   it('Gratuidad: cita literal del Art. 11 del Reglamento v8 con los grupos del numeral 3', async () => {
     const e = RespuestaExplicacion.parse(
-      (await explicar({ tema: 'GRATUIDAD', estado: 'REQUIERE_VERIFICACION' })).cuerpo,
+      (
+        await explicar({
+          tema: 'GRATUIDAD',
+          contexto: { tipo: 'GRATUIDAD', criterios: { sectorInstitucion: 'OFICIAL' } },
+        })
+      ).cuerpo,
     );
     expect(e.estado).toBe('REQUIERE_VERIFICACION');
     expect(e.citaLiteral).toContain('No tener título profesional universitario.');
@@ -66,7 +80,20 @@ describe('POST /api/v1/explicaciones contra el índice normativo real (RF-06)', 
 
   it('@RF-06 escenario 2: trámite sin texto indexado → degradado con la ReferenciaNormativa oficial y estado intacto', async () => {
     const e = RespuestaExplicacion.parse(
-      (await explicar({ tema: 'INSCRIPCION_SABER_11', estado: 'FUTURO' })).cuerpo,
+      (
+        await explicar({
+          tema: 'INSCRIPCION_SABER_11',
+          contexto: {
+            tipo: 'TRAMITE',
+            perfil: {
+              fechaNacimiento: '2012-05-10',
+              sexoRegistrado: 'MASCULINO',
+              codigoDane: '05001',
+              fechaReferencia: '2026-11-28',
+            },
+          },
+        })
+      ).cuerpo,
     );
     expect(e).toMatchObject({
       estado: 'FUTURO',
@@ -131,17 +158,27 @@ describe('POST /api/v1/explicaciones contra el índice normativo real (RF-06)', 
     ]);
   });
 
-  it('entrada inválida: tema desconocido, estado de otro motor y campos de perfil', async () => {
-    expect((await explicar({ tema: 'TRAMITE_INVENTADO', estado: 'ACTUAL' })).cuerpo.codigo).toBe(
-      'TEMA_DESCONOCIDO',
-    );
-    expect((await explicar({ tema: 'GRATUIDAD', estado: 'ACTUAL' })).cuerpo.codigo).toBe(
-      'ESTADO_NO_CORRESPONDE',
-    );
+  it('entrada inválida: tema desconocido, contexto de otro motor y campos adicionales', async () => {
+    expect(
+      (
+        await explicar({
+          tema: 'TRAMITE_INVENTADO',
+          contexto: contextoMilitar,
+        })
+      ).cuerpo.codigo,
+    ).toBe('TEMA_DESCONOCIDO');
+    expect(
+      (
+        await explicar({
+          tema: 'GRATUIDAD',
+          contexto: contextoMilitar,
+        })
+      ).cuerpo.codigo,
+    ).toBe('ESTADO_NO_CORRESPONDE');
     const pii = await explicar({
       tema: 'SITUACION_MILITAR',
-      estado: 'ACTUAL',
-      fechaNacimiento: '2008-06-01',
+      contexto: contextoMilitar,
+      nombreCompleto: 'Nombre no real',
     });
     expect(pii.cuerpo.codigo).toBe('PII_PROHIBIDA');
   });

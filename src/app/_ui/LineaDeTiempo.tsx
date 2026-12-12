@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import type { RespuestaLineaDeTiempo } from '@/contratos/api-v1';
+import type { RespuestaLineaDeTiempo, SolicitudLineaDeTiempo } from '@/contratos/api-v1';
 import {
   estadoVisual,
   ETIQUETAS,
@@ -79,12 +79,14 @@ function NodoTramite({
   despues,
   id,
   hecho,
+  perfil,
   onMarcar,
 }: {
   paso: Paso;
   despues: boolean;
   id?: string;
   hecho: boolean;
+  perfil: SolicitudLineaDeTiempo;
   onMarcar: (hecho: boolean) => void;
 }) {
   const { item, visual } = paso;
@@ -121,7 +123,12 @@ function NodoTramite({
               Ya lo hicimos
             </label>
           )}
-          <Explicar tema={item.codigo} estado={item.estado} nombre={item.nombre} />
+          <Explicar
+            tema={item.codigo}
+            estado={item.estado}
+            contexto={{ tipo: 'TRAMITE', perfil }}
+            nombre={item.nombre}
+          />
         </div>
       </article>
     </li>
@@ -134,11 +141,13 @@ function NodoTramite({
  */
 export function LineaDeTiempo({
   tramites,
+  perfil,
   perfilId,
   alias,
   edad,
 }: {
   tramites: Tramites;
+  perfil: SolicitudLineaDeTiempo;
   perfilId: string;
   alias: string;
   edad: string;
@@ -173,6 +182,7 @@ export function LineaDeTiempo({
       despues={esDespues}
       id={idDe(paso.visual)}
       hecho={hechos.includes(paso.item.codigo)}
+      perfil={perfil}
       onMarcar={(hecho) => marcar(paso.item, hecho)}
     />
   );

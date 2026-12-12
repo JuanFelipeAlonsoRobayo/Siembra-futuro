@@ -17,6 +17,6 @@ export default defineConfig({
     },
     fileParallelism: false,
     testTimeout: 15_000,
-    reporters: ['default', ['json', { outputFile: 'docs/entregable-3/evidencia/seguridad-antes.json' }]],
+    reporters: ['default', ['json', { outputFile: 'docs/entregable-3/evidencia/seguridad-despues.json' }]],
   },
 });

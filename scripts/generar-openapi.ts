@@ -66,6 +66,7 @@ const documento = {
           '400': problema(
             'Perfil inválido (PERFIL_INVALIDO), campos no permitidos (PII_PROHIBIDA) o entrada inválida',
           ),
+          '415': problema('Content-Type distinto de application/json (ENTRADA_INVALIDA)'),
           '503': problema('Base de datos no disponible'),
         },
       },
@@ -127,6 +128,7 @@ const documento = {
             content: json(ref('RespuestaEvaluacionGratuidad')),
           },
           '400': problema('Entrada inválida o campos no permitidos (PII_PROHIBIDA)'),
+          '415': problema('Content-Type distinto de application/json (ENTRADA_INVALIDA)'),
         },
       },
     },
@@ -144,6 +146,7 @@ const documento = {
           '400': problema(
             'TEMA_DESCONOCIDO, ESTADO_NO_CORRESPONDE, PII_PROHIBIDA o entrada inválida',
           ),
+          '415': problema('Content-Type distinto de application/json (ENTRADA_INVALIDA)'),
         },
       },
     },

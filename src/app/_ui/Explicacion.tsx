@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import type { RespuestaExplicacion } from '@/contratos/api-v1';
+import type { RespuestaExplicacion, SolicitudExplicacion } from '@/contratos/api-v1';
 import { api, mensajeDeError } from './cliente-api';
 
 const MOTIVOS: Record<NonNullable<RespuestaExplicacion['motivoDegradacion']>, string> = {
@@ -17,10 +17,12 @@ const MOTIVOS: Record<NonNullable<RespuestaExplicacion['motivoDegradacion']>, st
 export function Explicar({
   tema,
   estado,
+  contexto,
   nombre,
 }: {
   tema: string;
-  estado: string;
+  estado: RespuestaExplicacion['estado'];
+  contexto: SolicitudExplicacion['contexto'];
   nombre: string;
 }) {
   const [abierto, setAbierto] = useState(false);
@@ -38,7 +40,7 @@ export function Explicar({
     setCargando(true);
     setError(null);
     try {
-      setResultado(await api.explicar({ tema, estado: estado as RespuestaExplicacion['estado'] }));
+      setResultado(await api.explicar({ tema, contexto }));
     } catch (e) {
       setError(mensajeDeError(e));
     } finally {

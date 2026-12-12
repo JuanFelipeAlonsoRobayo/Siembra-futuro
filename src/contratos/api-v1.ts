@@ -243,6 +243,13 @@ export const RespuestaEvaluacionGratuidad = z
 
 export const EstadoDeterminista = z.enum([...EstadoTramite.options, ...EstadoGratuidad.options]);
 
+export const ContextoExplicacion = z
+  .discriminatedUnion('tipo', [
+    z.object({ tipo: z.literal('TRAMITE'), perfil: SolicitudLineaDeTiempo }),
+    z.object({ tipo: z.literal('GRATUIDAD'), criterios: SolicitudEvaluacionGratuidad }),
+  ])
+  .meta({ id: 'ContextoExplicacion' });
+
 export const SolicitudExplicacion = z
   .object({
     tema: z
@@ -252,9 +259,7 @@ export const SolicitudExplicacion = z
         description: 'Código del trámite (p. ej. SITUACION_MILITAR) o GRATUIDAD',
         example: 'SITUACION_MILITAR',
       }),
-    estado: EstadoDeterminista.meta({
-      description: 'Estado que calculó el motor determinista; la explicación no lo modifica',
-    }),
+    contexto: ContextoExplicacion,
   })
   .strict()
   .meta({ id: 'SolicitudExplicacion' });

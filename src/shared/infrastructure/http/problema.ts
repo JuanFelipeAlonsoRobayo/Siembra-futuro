@@ -28,6 +28,15 @@ export function respuestaProblema(problema: Problema): Response {
   });
 }
 
+export class ErrorContenidoNoSoportado extends Error {
+  readonly codigo = 'ENTRADA_INVALIDA';
+
+  constructor() {
+    super('El Content-Type debe ser application/json.');
+    this.name = 'ErrorContenidoNoSoportado';
+  }
+}
+
 /** Extrae `detalles.errores` si tiene la forma { campo, codigo?, mensaje }[]. */
 function erroresDeCampo(detalles?: Readonly<Record<string, unknown>>): ErrorDeCampo[] | undefined {
   const errores = detalles?.errores;
@@ -50,6 +59,19 @@ export function errorARespuesta(
   contexto: { requestId: string; instancia: string; logger: Logger },
 ): Response {
   const { requestId, instancia, logger } = contexto;
+
+  if (error instanceof ErrorContenidoNoSoportado) {
+    logger.warn({ codigo: error.codigo, status: 415 }, 'tipo de contenido no soportado');
+    return respuestaProblema({
+      type: TIPO_PROBLEMA_BASE + 'entrada_invalida',
+      title: 'Tipo de contenido no soportado',
+      status: 415,
+      detail: error.message,
+      instance: instancia,
+      codigo: error.codigo,
+      requestId,
+    });
+  }
 
   if (error instanceof ErrorDominio) {
     const status = ESTADO_POR_TIPO[error.tipo];

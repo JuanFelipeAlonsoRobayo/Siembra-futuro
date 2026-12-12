@@ -29,6 +29,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problema"
+        "415":
+          description: Content-Type distinto de application/json (ENTRADA_INVALIDA)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
         "503":
           description: Base de datos no disponible
           content:
@@ -199,6 +205,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problema"
+        "415":
+          description: Content-Type distinto de application/json (ENTRADA_INVALIDA)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
   /explicaciones:
     post:
       summary: Explicación normativa con cita literal; nunca modifica el estado del motor (RF-06)
@@ -217,6 +229,12 @@ paths:
                 $ref: "#/components/schemas/RespuestaExplicacion"
         "400":
           description: TEMA_DESCONOCIDO, ESTADO_NO_CORRESPONDE, PII_PROHIBIDA o entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problema"
+        "415":
+          description: Content-Type distinto de application/json (ENTRADA_INVALIDA)
           content:
             application/problem+json:
               schema:
@@ -956,6 +974,31 @@ components:
         - aviso
         - lineasInformativas
       additionalProperties: false
+    ContextoExplicacion:
+      $id: "#/components/schemas/ContextoExplicacion"
+      oneOf:
+        - type: object
+          properties:
+            tipo:
+              type: string
+              const: TRAMITE
+            perfil:
+              $ref: "#/components/schemas/SolicitudLineaDeTiempo"
+          required:
+            - tipo
+            - perfil
+          additionalProperties: false
+        - type: object
+          properties:
+            tipo:
+              type: string
+              const: GRATUIDAD
+            criterios:
+              $ref: "#/components/schemas/SolicitudEvaluacionGratuidad"
+          required:
+            - tipo
+            - criterios
+          additionalProperties: false
     SolicitudExplicacion:
       $id: "#/components/schemas/SolicitudExplicacion"
       type: object
@@ -965,19 +1008,11 @@ components:
           pattern: ^[A-Z0-9_]{3,60}$
           description: Código del trámite (p. ej. SITUACION_MILITAR) o GRATUIDAD
           example: SITUACION_MILITAR
-        estado:
-          type: string
-          enum:
-            - VENCIDO
-            - ACTUAL
-            - FUTURO
-            - ELEGIBLE
-            - NO_ELEGIBLE
-            - REQUIERE_VERIFICACION
-          description: Estado que calculó el motor determinista; la explicación no lo modifica
+        contexto:
+          $ref: "#/components/schemas/ContextoExplicacion"
       required:
         - tema
-        - estado
+        - contexto
       additionalProperties: false
     RespuestaExplicacion:
       $id: "#/components/schemas/RespuestaExplicacion"

@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { ErrorDominio } from '@/shared/kernel';
+import { ErrorContenidoNoSoportado } from './problema';
 
 /** Tamaño máximo del cuerpo JSON (las solicitudes legítimas pesan unos cientos de bytes). */
 export const MAX_BYTES_CUERPO = 4096;
 
 /**
  * Lee y valida un cuerpo JSON (IMP-02, NFR-05):
- *  - JSON mal formado o demasiado grande ⇒ 400;
+ *  - tipo de contenido distinto de JSON ⇒ 415; JSON mal formado o demasiado grande ⇒ 400;
  *  - cualquier campo no definido en el contrato ⇒ `PII_PROHIBIDA` (se informan los nombres de los
  *    campos rechazados, nunca sus valores), porque el servidor no acepta datos que no necesita;
  *  - después, validación del esquema zod.
@@ -15,6 +16,9 @@ export async function leerCuerpo<T extends z.ZodObject>(
   req: Request,
   esquema: T,
 ): Promise<z.infer<T>> {
+  const contentType = req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+  if (contentType !== 'application/json') throw new ErrorContenidoNoSoportado();
+
   const texto = await req.text();
   if (texto.length > MAX_BYTES_CUERPO) {
     throw new ErrorDominio('CUERPO_DEMASIADO_GRANDE', 'La solicitud es demasiado grande.');

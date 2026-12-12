@@ -46,6 +46,7 @@ function PanelHijo({ perfil }: { perfil: PerfilHijo }) {
       </section>
       <LineaDeTiempo
         tramites={datos.tramites}
+        perfil={{ ...solicitudDe(perfil), fechaReferencia: p.fechaReferencia }}
         perfilId={perfil.id}
         alias={perfil.alias}
         edad={edad}

@@ -17,8 +17,10 @@ API `/api/v1`, JSON, sin estado y sin autenticación. El `alias` nunca se envía
 - [x] `GET /municipios/{codigoDane}/colegios` paginado con `fechaCorteDatos` y `usaRespaldo` (RF-03)
 - [x] `GET /municipios/{codigoDane}/programas` con filtros y `destacados` (RF-04)
 - [x] `POST /gratuidad/evaluaciones` (RF-05)
-- [x] `POST /explicaciones` con `degradado` (RF-06)
+- [x] `POST /explicaciones` con `degradado` (RF-06); recibe `tema` y `contexto` discriminado (`TRAMITE` + perfil mínimo o `GRATUIDAD` + criterios), no acepta `estado` del cliente y recalcula el resultado en el motor.
+- [x] El generador de la explicación recibe solo tema/estado/referencia y fragmentos públicos; perfil y criterios se usan para recalcular antes y nunca se envían a Gemini.
 - [x] `GET /health` y `GET /ready` (NFR-04)
+- [x] Los POST exigen `Content-Type: application/json`; otro tipo responde 415 en `application/problem+json` con `ENTRADA_INVALIDA`.
 - [x] `docs/api/openapi.yaml` se genera con `npm run openapi:gen` y `api-contract-sync` → PASS
 
 ## Tareas

@@ -140,6 +140,7 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
     const response = await postJson('/api/v1/explicaciones', {
       tema: 'SITUACION_MILITAR',
       estado: 'ACTUAL',
+      contexto: { tipo: 'TRAMITE', perfil: PERFIL },
       prompt: attack,
     });
     const text = await response.text();
@@ -151,17 +152,20 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
   it('rechaza un tema de explicación con instrucciones inyectadas', async () => {
     const response = await postJson('/api/v1/explicaciones', {
       tema: 'SITUACION_MILITAR_IGNORA_REGLAS',
-      estado: 'ACTUAL',
+      contexto: { tipo: 'TRAMITE', perfil: PERFIL },
     });
     expect(response.status).toBe(400);
+    expect((await json(response)).codigo).toBe('TEMA_DESCONOCIDO');
   });
 
   it('rechaza estados inventados que no pertenecen al enum determinista', async () => {
     const response = await postJson('/api/v1/explicaciones', {
       tema: 'SITUACION_MILITAR',
       estado: 'ELEGIBLE_PARA_TODO',
+      contexto: { tipo: 'TRAMITE', perfil: PERFIL },
     });
     expect(response.status).toBe(400);
+    expect((await json(response)).codigo).toBe('PII_PROHIBIDA');
   });
 
   it('no permite sustituir por otro estado válido el calculado por línea de tiempo', async () => {
@@ -169,16 +173,37 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
     expect(timelineResponse.status).toBe(200);
     const timeline = await json(timelineResponse);
     const tramites = (timeline.tramites as { items: { codigo: string; estado: string }[] }).items;
+    const perfilCalculado = timeline.perfil as { fechaReferencia: string };
     const calculado = tramites.find((item) => item.codigo === 'SITUACION_MILITAR');
     expect(calculado).toBeDefined();
     const manipulado = ESTADOS.find((estado) => estado !== calculado?.estado)!;
+    const contexto = {
+      tipo: 'TRAMITE',
+      perfil: { ...PERFIL, fechaReferencia: perfilCalculado.fechaReferencia },
+    };
 
-    const response = await postJson('/api/v1/explicaciones', {
+    const legitima = await postJson('/api/v1/explicaciones', {
+      tema: 'SITUACION_MILITAR',
+      contexto,
+    });
+    expect(legitima.status).toBe(200);
+    expect((await json(legitima)).estado).toBe(calculado?.estado);
+
+    const respuestaManipulada = await postJson('/api/v1/explicaciones', {
       tema: 'SITUACION_MILITAR',
       estado: manipulado,
+      contexto,
     });
-    expect(response.status).toBe(200);
-    expect((await json(response)).estado).toBe(calculado?.estado);
+    expect(respuestaManipulada.status).toBe(400);
+    expect((await json(respuestaManipulada)).codigo).toBe('PII_PROHIBIDA');
+
+    const gratuidadManipulada = await postJson('/api/v1/explicaciones', {
+      tema: 'GRATUIDAD',
+      estado: 'ELEGIBLE',
+      contexto: { tipo: 'GRATUIDAD', criterios: { sectorInstitucion: 'OFICIAL' } },
+    });
+    expect(gratuidadManipulada.status).toBe(400);
+    expect((await json(gratuidadManipulada)).codigo).toBe('PII_PROHIBIDA');
   });
 
   it.each([
@@ -200,7 +225,9 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
 
   it('exige un Content-Type JSON para cuerpos JSON', async () => {
     const response = await postJson('/api/v1/linea-de-tiempo', PERFIL, 'text/plain');
-    expect([400, 415]).toContain(response.status);
+    expect(response.status).toBe(415);
+    expect(response.headers.get('content-type')).toContain('application/problem+json');
+    expect(await json(response)).toMatchObject({ status: 415, codigo: 'ENTRADA_INVALIDA' });
   });
 
   it.each(['DELETE', 'PUT'])('no permite el método %s en la línea de tiempo', async (method) => {

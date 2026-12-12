@@ -30,6 +30,7 @@ export function Gratuidad() {
   const [estrato, setEstrato] = useState('');
   const [priorizado, setPriorizado] = useState('');
   const [resultado, setResultado] = useState<RespuestaEvaluacionGratuidad | null>(null);
+  const [solicitudEvaluada, setSolicitudEvaluada] = useState<SolicitudEvaluacionGratuidad | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -42,15 +43,15 @@ export function Gratuidad() {
     setEnviando(true);
     setError(null);
     try {
-      setResultado(
-        await api.gratuidad({
-          sectorInstitucion: sector,
-          tieneTituloProfesional: aBooleano(titulo),
-          grupoSisben: (sisben || undefined) as SolicitudEvaluacionGratuidad['grupoSisben'],
-          estrato: (estrato || undefined) as SolicitudEvaluacionGratuidad['estrato'],
-          perteneceGrupoPriorizado: aBooleano(priorizado),
-        }),
-      );
+      const solicitud: SolicitudEvaluacionGratuidad = {
+        sectorInstitucion: sector,
+        tieneTituloProfesional: aBooleano(titulo),
+        grupoSisben: (sisben || undefined) as SolicitudEvaluacionGratuidad['grupoSisben'],
+        estrato: (estrato || undefined) as SolicitudEvaluacionGratuidad['estrato'],
+        perteneceGrupoPriorizado: aBooleano(priorizado),
+      };
+      setResultado(await api.gratuidad(solicitud));
+      setSolicitudEvaluada(solicitud);
     } catch (err) {
       setError(mensajeDeError(err));
     } finally {
@@ -142,12 +143,20 @@ export function Gratuidad() {
           {error}
         </p>
       )}
-      {resultado && <ResultadoGratuidad r={resultado} />}
+      {resultado && solicitudEvaluada && (
+        <ResultadoGratuidad r={resultado} criterios={solicitudEvaluada} />
+      )}
     </section>
   );
 }
 
-function ResultadoGratuidad({ r }: { r: RespuestaEvaluacionGratuidad }) {
+function ResultadoGratuidad({
+  r,
+  criterios,
+}: {
+  r: RespuestaEvaluacionGratuidad;
+  criterios: SolicitudEvaluacionGratuidad;
+}) {
   const titulos = {
     ELEGIBLE: 'Elegible',
     NO_ELEGIBLE: 'No elegible',
@@ -186,7 +195,12 @@ function ResultadoGratuidad({ r }: { r: RespuestaEvaluacionGratuidad }) {
         .
       </p>
       <p className="aviso">{r.aviso}</p>
-      <Explicar tema="GRATUIDAD" estado={r.estado} nombre="la evaluación de Gratuidad" />
+      <Explicar
+        tema="GRATUIDAD"
+        estado={r.estado}
+        contexto={{ tipo: 'GRATUIDAD', criterios }}
+        nombre="la evaluación de Gratuidad"
+      />
       <h4>Otras opciones de financiación y mérito</h4>
       <ul>
         {r.lineasInformativas.map((l) => (

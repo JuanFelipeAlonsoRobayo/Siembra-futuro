@@ -24,7 +24,7 @@
 
 - La severidad es una priorización para el MVP, no un CVSS ni una afirmación de explotación confirmada.
 - Las rutas de catálogos y evaluación no escriben datos del perfil. El payload `DROP TABLE` se incluye para verificar rechazo; la ejecución se hará solo contra un proyecto Compose con volumen propio, nunca contra el volumen local preexistente.
-- El contrato de `SolicitudExplicacion` contiene `tema` y `estado`, pero no incluye una prueba criptográfica de procedencia. Rechazar estados fuera del enum no evita que un cliente elija otro estado válido. La prueba E3-05 debe dejar visible ese límite, sin cambiar el código productivo.
+- El contrato actual de `SolicitudExplicacion` contiene `tema` y un `contexto` discriminado (`TRAMITE` con perfil mínimo o `GRATUIDAD` con criterios). No acepta `estado`; el handler lo recalcula en el servidor y no registra ni envía el contexto al generador.
 - Las pruebas HTTP no demuestran privacidad en producción ni resistencia a carga distribuida; `npm audit` es una fotografía de advisories del lockfile en la fecha de ejecución.
 
 ## Batería negativa antes del hardening
@@ -47,3 +47,15 @@ Se ejecutó `npm run test:security` contra Compose aislado (`/api/v1/ready` = 20
 - `npm audit --json`: **5 moderadas, 0 altas, 0 críticas**. Paquetes afectados: `csv-parse` (directa, advisory GHSA-8cw4-87c7-c6xx), `esbuild` (transitiva, GHSA-67mh-4wv8-2f99), y la cadena `drizzle-kit` → `@esbuild-kit/esm-loader` → `@esbuild-kit/core-utils`. No se ejecutó `npm audit fix`.
 
 Evidencia íntegra: [`evidencia/seguridad-antes.json`](./evidencia/seguridad-antes.json) y [`evidencia/npm-audit-antes.json`](./evidencia/npm-audit-antes.json). Los 6 fallos se conservan intencionalmente para que la comparación posterior al hardening sea verificable.
+
+## Comparación antes vs. después — E3-06
+
+| Vector | Antes (E3-05) | Después (E3-06) | Control aplicado |
+|---|---|---|---|
+| 1. SQLi / LIKE / parámetros | 7 pruebas pasaron; no se observó inyección en búsqueda, rutas ni paginación. | Sin regresiones; incluidas en **38/38** verdes. | Consultas parametrizadas, escape literal LIKE, validación de DANE, filtros y paginación existentes sin cambios. |
+| 2. PII / respuestas / logs | 9 pruebas pasaron: campos prohibidos en ambos POST y centinela ausente de logs. | Sin regresiones; incluidas en **38/38** verdes. | El contexto de trámite se valida con `SolicitudLineaDeTiempo`; el de gratuidad con `SolicitudEvaluacionGratuidad`; ninguno se reenvía al generador ni se registra. |
+| 3. Prompt injection / estado | 3 pasaron, pero la prueba de sustitución de un estado válido falló (`FUTURO` → `VENCIDO`). | Las pruebas de prompt, temas y estado manipulado pasan. | `/explicaciones` ya no recibe `estado`: recalcula desde contexto tipado del motor y conserva únicamente tema/estado/referencia al llamar al asistente. La UI envía el contexto original; el contrato se regeneró. |
+| 4. Content-Type / headers / payload | Falló la aceptación de `text/plain` y faltaban cuatro cabeceras; body grande y métodos no permitidos sí pasaron. | **38/38** pruebas negativas pasan, incluidos 415 problem+json y los cuatro headers. | `leerCuerpo` exige `application/json`; `next.config.ts` establece nosniff, DENY, Referrer-Policy y una CSP compatible con Next; `X-Powered-By` continúa desactivado. |
+| 5. Cadena de suministro / errores | 5 moderadas; errores no reflejaron trazas/entorno. | **4 moderadas**; prueba de error continúa pasando. | `csv-parse` subió de 6.2.1 a 7.0.3 y desapareció su advisory. Las 4 restantes están en la cadena de desarrollo de `drizzle-kit` (`@esbuild-kit/*`, `esbuild`). El único fix reportado por npm es bajar `drizzle-kit` a 0.18.1 (cambio mayor/incompatible); se conserva 0.31.11 y se documenta como pendiente, sin forzar overrides. |
+
+**Verificación posterior:** 38/38 pruebas HTTP negativas en verde contra Compose aislado y `/ready` = 200. Evidencia: [`seguridad-despues.json`](./evidencia/seguridad-despues.json) y [`npm-audit-despues.json`](./evidencia/npm-audit-despues.json). `npm audit` queda en 4 moderadas, 0 altas/críticas; no se ejecutó `npm audit fix --force`.
