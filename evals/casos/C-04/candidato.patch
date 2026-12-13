@@ -1,0 +1,92 @@
+diff --git a/tests/unit/perfil-familiar/fecha-nacimiento-bordes.test.ts b/tests/unit/perfil-familiar/fecha-nacimiento-bordes.test.ts
+new file mode 100644
+index 0000000..605f5be
+--- /dev/null
++++ b/tests/unit/perfil-familiar/fecha-nacimiento-bordes.test.ts
+@@ -0,0 +1,86 @@
++import { describe, expect, it } from 'vitest';
++import { crearFechaNacimiento } from '@/modules/perfil-familiar/domain/fecha-nacimiento';
++
++const REF = '2026-06-15';
++
++function codigo(valor: string, referencia: string): string | null {
++  const r = crearFechaNacimiento(valor, referencia);
++  return r.ok ? null : r.error.codigo;
++}
++
++describe('crearFechaNacimiento: bordes de la fecha de nacimiento (RF-01)', () => {
++  describe('límite superior (no futura)', () => {
++    it('nacer el mismo día de la referencia es válido', () => {
++      const r = crearFechaNacimiento('2026-06-15', REF);
++      expect(r.ok).toBe(true);
++      expect(r.ok && r.value).toBe('2026-06-15');
++    });
++
++    it('nacer el día anterior a la referencia es válido', () => {
++      expect(codigo('2026-06-14', REF)).toBeNull();
++    });
++
++    it('nacer un día después de la referencia es FECHA_NACIMIENTO_FUTURA', () => {
++      expect(codigo('2026-06-16', REF)).toBe('FECHA_NACIMIENTO_FUTURA');
++    });
++
++    it('el día siguiente cruzando fin de año es FECHA_NACIMIENTO_FUTURA', () => {
++      expect(codigo('2027-01-01', '2026-12-31')).toBe('FECHA_NACIMIENTO_FUTURA');
++      expect(codigo('2026-12-31', '2026-12-31')).toBeNull();
++    });
++  });
++
++  describe('límite inferior (30 años)', () => {
++    it('exactamente 30 años es válido', () => {
++      expect(codigo('1996-06-15', REF)).toBeNull();
++    });
++
++    it('30 años y un día es FECHA_NACIMIENTO_FUERA_DE_RANGO', () => {
++      expect(codigo('1996-06-14', REF)).toBe('FECHA_NACIMIENTO_FUERA_DE_RANGO');
++    });
++
++    it('30 años menos un día es válido', () => {
++      expect(codigo('1996-06-16', REF)).toBeNull();
++    });
++
++    it('referencia 29 de febrero: el límite pasa al 28 de febrero de hace 30 años', () => {
++      expect(codigo('1994-02-28', '2024-02-29')).toBeNull();
++      expect(codigo('1994-02-27', '2024-02-29')).toBe('FECHA_NACIMIENTO_FUERA_DE_RANGO');
++    });
++
++    it('referencia 28 de febrero de un año no bisiesto', () => {
++      expect(codigo('1995-02-28', '2025-02-28')).toBeNull();
++      expect(codigo('1995-02-27', '2025-02-28')).toBe('FECHA_NACIMIENTO_FUERA_DE_RANGO');
++    });
++  });
++
++  describe('fechas inexistentes o con otro formato', () => {
++    it.each([
++      ['30 de febrero', '2020-02-30'],
++      ['29 de febrero de año no bisiesto', '2019-02-29'],
++      ['mes 13', '2020-13-01'],
++      ['mes 00', '2020-00-10'],
++      ['día 00', '2020-05-00'],
++      ['día 32', '2020-01-32'],
++      ['31 de abril', '2020-04-31'],
++      ['cadena vacía', ''],
++      ['formato DD/MM/AAAA', '15/06/2020'],
++      ['formato AAAAMMDD', '20200615'],
++      ['mes y día sin cero', '2020-6-5'],
++      ['con hora', '2020-06-15T00:00:00Z'],
++      ['con espacios', ' 2020-06-15 '],
++      ['texto', 'ayer'],
++    ])('%s (%s) => FECHA_NACIMIENTO_INVALIDA', (_nombre, valor) => {
++      expect(codigo(valor, REF)).toBe('FECHA_NACIMIENTO_INVALIDA');
++    });
++
++    it('el 29 de febrero de un año bisiesto es válido', () => {
++      expect(codigo('2020-02-29', REF)).toBeNull();
++    });
++
++    it('el error identifica el campo fechaNacimiento', () => {
++      const r = crearFechaNacimiento('2020-02-30', REF);
++      expect(!r.ok && r.error.campo).toBe('fechaNacimiento');
++    });
++  });
++});

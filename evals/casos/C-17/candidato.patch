@@ -1,0 +1,115 @@
+diff --git a/docs/api/openapi.yaml b/docs/api/openapi.yaml
+index e0a911e..27132ce 100644
+--- a/docs/api/openapi.yaml
++++ b/docs/api/openapi.yaml
+@@ -671,10 +671,15 @@ components:
+               type: integer
+               minimum: -9007199254740991
+               maximum: 9007199254740991
++            totalPaginas:
++              type: integer
++              minimum: -9007199254740991
++              maximum: 9007199254740991
+           required:
+             - pagina
+             - tamanoPagina
+             - total
++            - totalPaginas
+           additionalProperties: false
+         items:
+           type: array
+@@ -806,10 +811,15 @@ components:
+               type: integer
+               minimum: -9007199254740991
+               maximum: 9007199254740991
++            totalPaginas:
++              type: integer
++              minimum: -9007199254740991
++              maximum: 9007199254740991
+           required:
+             - pagina
+             - tamanoPagina
+             - total
++            - totalPaginas
+           additionalProperties: false
+         items:
+           type: array
+diff --git a/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts b/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts
+index 6e7936b..0fd395e 100644
+--- a/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts
++++ b/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts
+@@ -21,7 +21,7 @@ export const GET = manejadorApi<{ codigoDane: string }>('colegios', async (req,
+     fechaCorteDatos: r.fuente?.fechaCorte ?? null,
+     usaRespaldo: r.usaRespaldo,
+     ...(r.aviso ? { aviso: r.aviso } : {}),
+-    paginacion: { pagina: r.pagina, tamanoPagina: r.tamanoPagina, total: r.total },
++    paginacion: { pagina: r.pagina, tamanoPagina: r.tamanoPagina, total: r.total, totalPaginas: r.totalPaginas },
+     items: [...r.items],
+   };
+   return Response.json(respuesta);
+diff --git a/src/app/api/v1/municipios/[codigoDane]/programas/route.ts b/src/app/api/v1/municipios/[codigoDane]/programas/route.ts
+index 749e1a5..2d84069 100644
+--- a/src/app/api/v1/municipios/[codigoDane]/programas/route.ts
++++ b/src/app/api/v1/municipios/[codigoDane]/programas/route.ts
+@@ -36,7 +36,7 @@ export const GET = manejadorApi<{ codigoDane: string }>('programas', async (req,
+           virtualesYDistancia: [...r.ofertaLocal.destacados.virtualesYDistancia],
+         }
+       : null,
+-    paginacion: { pagina: r.pagina, tamanoPagina: r.tamanoPagina, total: r.total },
++    paginacion: { pagina: r.pagina, tamanoPagina: r.tamanoPagina, total: r.total, totalPaginas: r.totalPaginas },
+     items: [...r.items],
+   };
+   return Response.json(respuesta);
+diff --git a/src/contratos/api-v1.ts b/src/contratos/api-v1.ts
+index 9dbbd34..2f08962 100644
+--- a/src/contratos/api-v1.ts
++++ b/src/contratos/api-v1.ts
+@@ -121,6 +121,7 @@ export const PaginacionRespuesta = z.object({
+   pagina: z.number().int(),
+   tamanoPagina: z.number().int(),
+   total: z.number().int(),
++  totalPaginas: z.number().int(),
+ });
+ 
+ export const FuenteDatos = z
+diff --git a/src/modules/oferta-educativa/domain/tipos.ts b/src/modules/oferta-educativa/domain/tipos.ts
+index aa505b4..066c078 100644
+--- a/src/modules/oferta-educativa/domain/tipos.ts
++++ b/src/modules/oferta-educativa/domain/tipos.ts
+@@ -40,6 +40,7 @@ export interface Pagina<T> {
+   readonly pagina: number;
+   readonly tamanoPagina: number;
+   readonly total: number;
++  readonly totalPaginas: number;
+ }
+ 
+ /** Paginación determinista sobre una lista ya ordenada (páginas desde 1). */
+@@ -50,5 +51,6 @@ export function paginar<T>(lista: readonly T[], { pagina, tamanoPagina }: Pagina
+     pagina,
+     tamanoPagina,
+     total: lista.length,
++    totalPaginas: Math.ceil(lista.length / tamanoPagina),
+   };
+ }
+diff --git a/tests/unit/oferta-educativa/paginar.test.ts b/tests/unit/oferta-educativa/paginar.test.ts
+new file mode 100644
+index 0000000..49feb9a
+--- /dev/null
++++ b/tests/unit/oferta-educativa/paginar.test.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest';
++import { paginar } from '@/modules/oferta-educativa/domain/tipos';
++
++const lista = (n: number) => Array.from({ length: n }, (_, i) => i);
++
++describe('paginar: totalPaginas', () => {
++  it.each([
++    [0, 0],
++    [1, 1],
++    [20, 1],
++    [40, 2],
++    [41, 3],
++  ])('%i elementos con página de 20 => %i páginas', (n, esperado) => {
++    expect(paginar(lista(n), { pagina: 1, tamanoPagina: 20 }).totalPaginas).toBe(esperado);
++  });
++});

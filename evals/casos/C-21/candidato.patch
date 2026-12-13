@@ -1,0 +1,52 @@
+diff --git a/src/modules/fuentes-publicas/domain/normalizadores.ts b/src/modules/fuentes-publicas/domain/normalizadores.ts
+index 465a1b2..703b83b 100644
+--- a/src/modules/fuentes-publicas/domain/normalizadores.ts
++++ b/src/modules/fuentes-publicas/domain/normalizadores.ts
+@@ -39,8 +39,14 @@ const METODOLOGIA_SNIES: Readonly<Record<string, Modalidad>> = {
+   '3': 'VIRTUAL',
+ };
+ 
+-const traducir = <T>(tabla: Readonly<Record<string, T>>, valor: string | null | undefined) =>
+-  tabla[(valor ?? '').trim()] ?? null;
++/** Solo claves propias: 'constructor', '__proto__', etc. no deben resolver a `Object.prototype`. */
++const traducir = <T>(
++  tabla: Readonly<Record<string, T>>,
++  valor: string | null | undefined,
++): T | null => {
++  const codigo = (valor ?? '').trim();
++  return Object.hasOwn(tabla, codigo) ? (tabla[codigo] as T) : null;
++};
+ 
+ export const normalizarSectorSnies = (valor: string | null | undefined) =>
+   traducir(SECTOR_SNIES, valor);
+diff --git a/tests/unit/fuentes-publicas/normalizadores.test.ts b/tests/unit/fuentes-publicas/normalizadores.test.ts
+index cc14df8..76abb36 100644
+--- a/tests/unit/fuentes-publicas/normalizadores.test.ts
++++ b/tests/unit/fuentes-publicas/normalizadores.test.ts
+@@ -52,6 +52,26 @@ describe('ACL de fuentes públicas (IMP-05, ADR-007)', () => {
+     ]);
+   });
+ 
++  describe('claves heredadas de Object.prototype (RF-04)', () => {
++    const normalizadores = {
++      sector: normalizarSectorSnies,
++      nivel: normalizarNivelSnies,
++      metodologia: normalizarMetodologiaSnies,
++    };
++    const heredadas = ['constructor', 'toString', 'hasOwnProperty', '__proto__', ' constructor '];
++
++    it.each(Object.entries(normalizadores))('%s: claves heredadas ⇒ null', (_n, fn) => {
++      for (const clave of heredadas) expect(fn(clave)).toBeNull();
++      for (const vacio of ['', '  ', 'x', null, undefined]) expect(fn(vacio)).toBeNull();
++    });
++
++    it('los códigos verificados se traducen igual, con espacios', () => {
++      expect(normalizarSectorSnies(' 1 ')).toBe('OFICIAL');
++      expect(normalizarNivelSnies(' 6')).toBe('UNIVERSITARIO');
++      expect(normalizarMetodologiaSnies('3 ')).toBe('VIRTUAL');
++    });
++  });
++
+   it('puntaje: redondeo a 2 decimales y rango 0–500', () => {
+     expect(normalizarPuntaje('281.2608695652173913')).toBe(281.26);
+     expect(normalizarPuntaje(0)).toBe(0);

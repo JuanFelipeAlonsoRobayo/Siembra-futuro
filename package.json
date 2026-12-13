@@ -32,7 +32,14 @@
     "test:bdd": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js",
     "skills:sync": "node scripts/skills-sync.mjs",
     "skills:check": "node scripts/skills-sync.mjs --check",
-    "ui:audit": "tsx scripts/auditar-ui.ts"
+    "ui:audit": "tsx scripts/auditar-ui.ts",
+    "evals": "npm run evals:determinista && npm run evals:juez && npm run evals:calibrar",
+    "evals:determinista": "node evals/graders/grader-determinista.mjs",
+    "evals:repo": "node evals/graders/grader-determinista.mjs --repo",
+    "evals:control": "node evals/graders/grader-determinista.mjs --control",
+    "evals:juez": "node --use-system-ca evals/graders/llm-judge.mjs --repeticiones 2",
+    "evals:formulario": "node evals/calibracion/generar-formulario.mjs",
+    "evals:calibrar": "node evals/calibrar.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

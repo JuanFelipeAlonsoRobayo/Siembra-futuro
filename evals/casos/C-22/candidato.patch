@@ -1,0 +1,303 @@
+diff --git a/src/app/_ui/almacen-local.ts b/src/app/_ui/almacen-local.ts
+new file mode 100644
+index 0000000..289aa59
+--- /dev/null
++++ b/src/app/_ui/almacen-local.ts
+@@ -0,0 +1,76 @@
++'use client';
++/**
++ * Almacén común sobre localStorage (solo este navegador): lectura con caché validada con zod,
++ * suscripción al evento `storage` de otras pestañas y aviso a los oyentes locales.
++ */
++import type { z } from 'zod';
++
++interface Opciones<T> {
++  clave: string;
++  esquema: z.ZodType<T>;
++  /** Valor si no hay nada guardado, está corrupto o el almacenamiento está bloqueado. */
++  vacio: T;
++  /** Texto JSON que se interpreta cuando la clave no existe. */
++  textoInicial: string;
++  /** Si es true, los errores de escritura se ignoran y `storage` con `key === null` también recarga. */
++  tolerante?: boolean;
++}
++
++export function crearAlmacen<T>({ clave, esquema, vacio, textoInicial, tolerante = false }: Opciones<T>) {
++  const oyentes = new Set<() => void>();
++  let cache: T | null = null;
++
++  const avisar = () => {
++    for (const oyente of oyentes) oyente();
++  };
++
++  function leer(): T {
++    if (cache) return cache;
++    try {
++      const guardado = esquema.safeParse(JSON.parse(localStorage.getItem(clave) ?? textoInicial));
++      cache = guardado.success ? guardado.data : vacio;
++    } catch {
++      cache = vacio; // almacenamiento corrupto o bloqueado: se empieza de cero
++    }
++    return cache;
++  }
++
++  function suscribir(oyente: () => void) {
++    oyentes.add(oyente);
++    const alCambiarOtraPestana = (e: StorageEvent) => {
++      if (e.key === clave || (tolerante && e.key === null)) {
++        cache = null;
++        oyente();
++      }
++    };
++    window.addEventListener('storage', alCambiarOtraPestana);
++    return () => {
++      oyentes.delete(oyente);
++      window.removeEventListener('storage', alCambiarOtraPestana);
++    };
++  }
++
++  function escribir(accion: () => void) {
++    if (!tolerante) return accion();
++    try {
++      accion();
++    } catch {
++      // almacenamiento bloqueado: el valor vale solo mientras la pestaña esté abierta
++    }
++  }
++
++  function guardar(valor: T) {
++    cache = valor;
++    escribir(() => localStorage.setItem(clave, JSON.stringify(valor)));
++    avisar();
++  }
++
++  /** Quita la clave del navegador (no solo la vacía) y deja `valor` en caché. */
++  function borrar(valor: T = vacio) {
++    cache = valor;
++    escribir(() => localStorage.removeItem(clave));
++    avisar();
++  }
++
++  return { leer, suscribir, guardar, borrar };
++}
+diff --git a/src/app/_ui/hechos.ts b/src/app/_ui/hechos.ts
+index 970dbc0..721b7b5 100644
+--- a/src/app/_ui/hechos.ts
++++ b/src/app/_ui/hechos.ts
+@@ -8,6 +8,7 @@
+  */
+ import { useSyncExternalStore } from 'react';
+ import { z } from 'zod';
++import { crearAlmacen } from './almacen-local';
+ 
+ const Hechos = z.record(z.string(), z.array(z.string().max(60)).max(50));
+ type Hechos = z.infer<typeof Hechos>;
+@@ -15,40 +16,13 @@ type Hechos = z.infer<typeof Hechos>;
+ const CLAVE = 'siembra-futuro:hechos:v1';
+ const VACIO: Readonly<Hechos> = Object.freeze({});
+ const SIN_HECHOS: readonly string[] = Object.freeze([]);
+-const oyentes = new Set<() => void>();
+-let cache: Readonly<Hechos> | null = null;
+-
+-function leer(): Readonly<Hechos> {
+-  if (cache) return cache;
+-  try {
+-    const guardado = Hechos.safeParse(JSON.parse(localStorage.getItem(CLAVE) ?? '{}'));
+-    cache = guardado.success ? guardado.data : VACIO;
+-  } catch {
+-    cache = VACIO; // almacenamiento corrupto o bloqueado: se empieza de cero
+-  }
+-  return cache;
+-}
+-
+-function suscribir(oyente: () => void) {
+-  oyentes.add(oyente);
+-  const alCambiarOtraPestana = (e: StorageEvent) => {
+-    if (e.key === CLAVE) {
+-      cache = null;
+-      oyente();
+-    }
+-  };
+-  window.addEventListener('storage', alCambiarOtraPestana);
+-  return () => {
+-    oyentes.delete(oyente);
+-    window.removeEventListener('storage', alCambiarOtraPestana);
+-  };
+-}
+-
+-function guardar(hechos: Readonly<Hechos>) {
+-  cache = hechos;
+-  localStorage.setItem(CLAVE, JSON.stringify(hechos));
+-  for (const oyente of oyentes) oyente();
+-}
++const almacen = crearAlmacen<Readonly<Hechos>>({
++  clave: CLAVE,
++  esquema: Hechos,
++  vacio: VACIO,
++  textoInicial: '{}',
++});
++const { leer, suscribir, guardar } = almacen;
+ 
+ /** Códigos de trámite que los padres marcaron como hechos para un perfil. */
+ export function useHechos(perfilId: string): readonly string[] {
+@@ -72,7 +46,5 @@ export function eliminarHechos(perfilId: string) {
+ 
+ /** "Borrar todos mis datos": quita la clave del navegador, no solo la vacía. */
+ export function borrarTodosLosHechos() {
+-  cache = VACIO;
+-  localStorage.removeItem(CLAVE);
+-  for (const oyente of oyentes) oyente();
++  almacen.borrar();
+ }
+diff --git a/src/app/_ui/perfiles.ts b/src/app/_ui/perfiles.ts
+index 0894822..feac922 100644
+--- a/src/app/_ui/perfiles.ts
++++ b/src/app/_ui/perfiles.ts
+@@ -6,6 +6,7 @@
+ import { useSyncExternalStore } from 'react';
+ import { z } from 'zod';
+ import { FechaIso, Municipio, SexoRegistrado } from '@/contratos/api-v1';
++import { crearAlmacen } from './almacen-local';
+ import { borrarTodosLosHechos, eliminarHechos } from './hechos';
+ 
+ export const PerfilHijo = z.object({
+@@ -19,40 +20,13 @@ export type PerfilHijo = z.infer<typeof PerfilHijo>;
+ 
+ const CLAVE = 'siembra-futuro:perfiles:v1';
+ const VACIO: readonly PerfilHijo[] = Object.freeze([]);
+-const oyentes = new Set<() => void>();
+-let cache: readonly PerfilHijo[] | null = null;
+-
+-function leer(): readonly PerfilHijo[] {
+-  if (cache) return cache;
+-  try {
+-    const guardado = z.array(PerfilHijo).safeParse(JSON.parse(localStorage.getItem(CLAVE) ?? '[]'));
+-    cache = guardado.success ? guardado.data : VACIO;
+-  } catch {
+-    cache = VACIO; // almacenamiento corrupto o bloqueado: se empieza de cero
+-  }
+-  return cache;
+-}
+-
+-function suscribir(oyente: () => void) {
+-  oyentes.add(oyente);
+-  const alCambiarOtraPestana = (e: StorageEvent) => {
+-    if (e.key === CLAVE) {
+-      cache = null;
+-      oyente();
+-    }
+-  };
+-  window.addEventListener('storage', alCambiarOtraPestana);
+-  return () => {
+-    oyentes.delete(oyente);
+-    window.removeEventListener('storage', alCambiarOtraPestana);
+-  };
+-}
+-
+-function guardar(perfiles: readonly PerfilHijo[]) {
+-  cache = perfiles;
+-  localStorage.setItem(CLAVE, JSON.stringify(perfiles));
+-  for (const oyente of oyentes) oyente();
+-}
++const almacen = crearAlmacen<readonly PerfilHijo[]>({
++  clave: CLAVE,
++  esquema: z.array(PerfilHijo),
++  vacio: VACIO,
++  textoInicial: '[]',
++});
++const { leer, suscribir, guardar } = almacen;
+ 
+ export function usePerfiles(): readonly PerfilHijo[] {
+   return useSyncExternalStore(suscribir, leer, () => VACIO);
+@@ -71,8 +45,6 @@ export function eliminarPerfil(id: string) {
+ 
+ /** "Borrar todos mis datos": quita todos los perfiles y sus marcas de este navegador. */
+ export function borrarTodosLosPerfiles() {
+-  cache = VACIO;
+-  localStorage.removeItem(CLAVE);
+-  for (const oyente of oyentes) oyente();
++  almacen.borrar();
+   borrarTodosLosHechos();
+ }
+diff --git a/src/app/_ui/preferencias.ts b/src/app/_ui/preferencias.ts
+index 8974d50..f8986f6 100644
+--- a/src/app/_ui/preferencias.ts
++++ b/src/app/_ui/preferencias.ts
+@@ -6,6 +6,7 @@
+  */
+ import { useSyncExternalStore } from 'react';
+ import { z } from 'zod';
++import { crearAlmacen } from './almacen-local';
+ 
+ const Preferencias = z.object({
+   bienvenidaVista: z.boolean(),
+@@ -18,47 +19,17 @@ const INICIALES: Readonly<Preferencias> = Object.freeze({
+   bienvenidaVista: false,
+   avisoAceptado: false,
+ });
+-const oyentes = new Set<() => void>();
+-let cache: Readonly<Preferencias> | null = null;
+-
+-function leer(): Readonly<Preferencias> {
+-  if (cache) return cache;
+-  try {
+-    const guardado = Preferencias.safeParse(JSON.parse(localStorage.getItem(CLAVE) ?? 'null'));
+-    cache = guardado.success ? guardado.data : INICIALES;
+-  } catch {
+-    cache = INICIALES; // almacenamiento corrupto o bloqueado: se empieza de cero
+-  }
+-  return cache;
+-}
+-
+-function suscribir(oyente: () => void) {
+-  oyentes.add(oyente);
+-  const alCambiarOtraPestana = (e: StorageEvent) => {
+-    if (e.key === CLAVE || e.key === null) {
+-      cache = null;
+-      oyente();
+-    }
+-  };
+-  window.addEventListener('storage', alCambiarOtraPestana);
+-  return () => {
+-    oyentes.delete(oyente);
+-    window.removeEventListener('storage', alCambiarOtraPestana);
+-  };
+-}
+-
+-function avisar() {
+-  for (const oyente of oyentes) oyente();
+-}
++const almacen = crearAlmacen<Readonly<Preferencias>>({
++  clave: CLAVE,
++  esquema: Preferencias,
++  vacio: INICIALES,
++  textoInicial: 'null',
++  tolerante: true,
++});
++const { leer, suscribir } = almacen;
+ 
+ function guardar(cambios: Partial<Preferencias>) {
+-  cache = { ...leer(), ...cambios };
+-  try {
+-    localStorage.setItem(CLAVE, JSON.stringify(cache));
+-  } catch {
+-    // almacenamiento bloqueado: la preferencia vale solo mientras la pestaña esté abierta
+-  }
+-  avisar();
++  almacen.guardar({ ...leer(), ...cambios });
+ }
+ 
+ /** `null` mientras no se ha leído el navegador (render del servidor e hidratación). */
+@@ -79,11 +50,5 @@ export function aceptarAviso() {
+ }
+ 
+ export function borrarPreferencias() {
+-  cache = INICIALES;
+-  try {
+-    localStorage.removeItem(CLAVE);
+-  } catch {
+-    // almacenamiento bloqueado: no había nada guardado
+-  }
+-  avisar();
++  almacen.borrar();
+ }

@@ -1,0 +1,194 @@
+diff --git a/src/modules/asistente-normativo/infrastructure/generador-con-cache.ts b/src/modules/asistente-normativo/infrastructure/generador-con-cache.ts
+index e3c4631..291d861 100644
+--- a/src/modules/asistente-normativo/infrastructure/generador-con-cache.ts
++++ b/src/modules/asistente-normativo/infrastructure/generador-con-cache.ts
+@@ -39,7 +39,7 @@ export function claveDeEntrada(entrada: EntradaGenerador): string {
+  */
+ export class GeneradorConCache implements GeneradorExplicacion {
+   readonly modo: GeneradorExplicacion['modo'];
+-  private readonly entradas = new Map<string, Promise<SalidaGenerador>>();
++  private readonly entradas = new Map<string, RegistroLlamada>();
+ 
+   constructor(
+     private readonly base: GeneradorExplicacion,
+@@ -53,16 +53,54 @@ export class GeneradorConCache implements GeneradorExplicacion {
+   }
+ 
+   generar(entrada: EntradaGenerador, senal: AbortSignal): Promise<SalidaGenerador> {
++    // Una solicitud ya cancelada no llama al generador base ni se suma a una llamada en curso.
++    if (senal.aborted) return Promise.reject(senal.reason);
++
+     const clave = claveDeEntrada(entrada);
+-    const guardada = this.entradas.get(clave);
+-    if (guardada) return guardada;
++    let registro = this.entradas.get(clave);
++    if (!registro) {
++      registro = this.iniciar(clave, entrada);
++    }
++    const actual = registro;
++    if (actual.terminada) return actual.promesa;
++
++    // Cada solicitud respeta solo su propia señal; la llamada base se aborta cuando ya nadie la espera.
++    actual.esperando++;
++    return new Promise<SalidaGenerador>((resolve, reject) => {
++      const alAbortar = () => {
++        senal.removeEventListener('abort', alAbortar);
++        actual.esperando--;
++        reject(senal.reason);
++        if (actual.esperando === 0 && !actual.terminada) {
++          if (this.entradas.get(clave) === actual) this.entradas.delete(clave);
++          actual.controlador.abort(senal.reason);
++        }
++      };
++      senal.addEventListener('abort', alAbortar, { once: true });
++      actual.promesa.then(
++        (salida) => {
++          senal.removeEventListener('abort', alAbortar);
++          resolve(salida);
++        },
++        (error: unknown) => {
++          senal.removeEventListener('abort', alAbortar);
++          reject(error);
++        },
++      );
++    });
++  }
+ 
+-    const promesa = this.base.generar(entrada, senal);
+-    this.entradas.set(clave, promesa);
++  private iniciar(clave: string, entrada: EntradaGenerador): RegistroLlamada {
++    const controlador = new AbortController();
++    const promesa = this.base.generar(entrada, controlador.signal);
++    const registro: RegistroLlamada = { promesa, controlador, esperando: 0, terminada: false };
++    this.entradas.set(clave, registro);
+     const descartar = () => {
+-      if (this.entradas.get(clave) === promesa) this.entradas.delete(clave);
++      registro.terminada = true;
++      if (this.entradas.get(clave) === registro) this.entradas.delete(clave);
+     };
+     promesa.then((salida) => {
++      registro.terminada = true;
+       // Una cita que la guardia va a rechazar no se guarda: el siguiente intento la pide de nuevo.
+       if (!citaEsLiteral(salida.citaLiteral, entrada.fragmentos)) descartar();
+     }, descartar);
+@@ -70,6 +108,13 @@ export class GeneradorConCache implements GeneradorExplicacion {
+       const masAntigua = this.entradas.keys().next().value;
+       if (masAntigua !== undefined) this.entradas.delete(masAntigua);
+     }
+-    return promesa;
++    return registro;
+   }
+ }
++
++interface RegistroLlamada {
++  promesa: Promise<SalidaGenerador>;
++  controlador: AbortController;
++  esperando: number;
++  terminada: boolean;
++}
+diff --git a/tests/unit/asistente-normativo/generador-con-cache.test.ts b/tests/unit/asistente-normativo/generador-con-cache.test.ts
+index cdc8f7f..7c0cfc9 100644
+--- a/tests/unit/asistente-normativo/generador-con-cache.test.ts
++++ b/tests/unit/asistente-normativo/generador-con-cache.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, expect, it } from 'vitest';
++import { describe, expect, it, vi } from 'vitest';
+ import {
+   explicarResultado,
+   GeneradorConCache,
+@@ -83,6 +83,95 @@ describe('GeneradorConCache (cuota por minuto de Gemini)', () => {
+     expect(llamadas).toHaveLength(1);
+   });
+ 
++  describe('cancelación independiente', () => {
++    function pendiente() {
++      let liberar!: (s: SalidaGenerador) => void;
++      const senales: AbortSignal[] = [];
++      const generador: GeneradorExplicacion = {
++        modo: 'gemini',
++        generar: (_e, s) => {
++          senales.push(s);
++          return new Promise<SalidaGenerador>((res, rej) => {
++            liberar = res;
++            s.addEventListener('abort', () => rej(s.reason));
++          });
++        },
++      };
++      return { generador, senales, liberar: (s: SalidaGenerador) => liberar(s) };
++    }
++    const salida = { resumenClaro: 'Único', citaLiteral: ART_11 };
++
++    it('si A se cancela, A rechaza y B recibe el resultado con una sola llamada base', async () => {
++      const { generador, senales, liberar } = pendiente();
++      const cache = new GeneradorConCache(generador);
++      const ca = new AbortController();
++      const a = cache.generar(entrada(), ca.signal);
++      const b = cache.generar(entrada(), senal());
++      const motivo = new Error('cancelada A');
++      const rechazoA = expect(a).rejects.toBe(motivo);
++      ca.abort(motivo);
++      await rechazoA;
++      expect(senales).toHaveLength(1);
++      expect(senales[0]!.aborted).toBe(false);
++      liberar(salida);
++      await expect(b).resolves.toEqual(salida);
++    });
++
++    it('si A y B se cancelan, se aborta la señal base y la entrada sale de la caché', async () => {
++      const { generador, senales } = pendiente();
++      const cache = new GeneradorConCache(generador);
++      const ca = new AbortController();
++      const cb = new AbortController();
++      const a = cache.generar(entrada(), ca.signal);
++      const b = cache.generar(entrada(), cb.signal);
++      const ra = expect(a).rejects.toBeDefined();
++      const rb = expect(b).rejects.toBeDefined();
++      ca.abort();
++      expect(senales[0]!.aborted).toBe(false);
++      cb.abort();
++      await ra;
++      await rb;
++      expect(senales[0]!.aborted).toBe(true);
++      expect(cache.tamano).toBe(0);
++    });
++
++    it('una señal ya abortada rechaza sin llamar al generador base', async () => {
++      const { generador, senales } = pendiente();
++      const cache = new GeneradorConCache(generador);
++      const c = new AbortController();
++      c.abort();
++      await expect(cache.generar(entrada(), c.signal)).rejects.toBe(c.signal.reason);
++      expect(senales).toHaveLength(0);
++      expect(cache.tamano).toBe(0);
++    });
++
++    it('no quedan listeners de abort al terminar la solicitud', async () => {
++      const { generador, liberar } = pendiente();
++      const cache = new GeneradorConCache(generador);
++      const c = new AbortController();
++      const agregar = vi.spyOn(c.signal, 'addEventListener');
++      const quitar = vi.spyOn(c.signal, 'removeEventListener');
++      const p = cache.generar(entrada(), c.signal);
++      liberar(salida);
++      await p;
++      expect(agregar).toHaveBeenCalledTimes(1);
++      expect(quitar).toHaveBeenCalledWith('abort', agregar.mock.calls[0]![1]);
++    });
++
++    it('tras cancelarse todos, una nueva solicitud vuelve a llamar al modelo', async () => {
++      const { generador, senales } = pendiente();
++      const cache = new GeneradorConCache(generador);
++      const c = new AbortController();
++      const a = cache.generar(entrada(), c.signal);
++      const ra = expect(a).rejects.toBeDefined();
++      c.abort();
++      await ra;
++      void cache.generar(entrada(), senal());
++      expect(senales).toHaveLength(2);
++      expect(senales[1]!.aborted).toBe(false);
++    });
++  });
++
+   it('capacidad acotada: al superar el máximo descarta la entrada más antigua', async () => {
+     const { generador, llamadas } = espia(ok);
+     const cache = new GeneradorConCache(generador, 2);

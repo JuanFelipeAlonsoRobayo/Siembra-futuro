@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calificación humana a ciegas</title>
+<style>
+  :root { color-scheme: light; --tinta:#1f2a24; --suave:#5c6a62; --linea:#d8dfda; --marca:#1f6b45; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,sans-serif; color:var(--tinta); background:#f6f8f6; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 8px; }
+  .tarjeta { background:#fff; border:1px solid var(--linea); border-radius:10px; padding:18px; margin:16px 0; }
+  .suave { color:var(--suave); }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--linea); background:#fff; cursor:pointer; }
+  button[aria-current=true] { border-color:var(--marca); box-shadow:inset 0 0 0 1px var(--marca); }
+  button.listo { background:#e3f1e9; } button.principal { background:var(--marca); color:#fff; border-color:var(--marca); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid #8bc3a5; outline-offset:1px; }
+  pre { margin:0; overflow:auto; font:13px/1.5 ui-monospace,Consolas,monospace; border:1px solid var(--linea); border-radius:8px; max-height:65vh; }
+  pre span { display:block; padding:0 12px; white-space:pre; min-width:max-content; }
+  .mas { background:#e8f6ed; } .menos { background:#fdecea; } .archivo { background:#eaeef5; font-weight:600; }
+  #rubrica { white-space:pre-wrap; font-size:14px; max-height:60vh; overflow:auto; }
+  fieldset { border:0; padding:8px 0; margin:0; border-bottom:1px solid var(--linea); display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; }
+  legend { float:left; width:250px; padding:0; font-weight:600; }
+  label { cursor:pointer; } input[type=text], textarea { font:inherit; width:100%; padding:8px; border:1px solid #aab5ae; border-radius:8px; }
+  .acciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calificación humana a ciegas</h1>
+  <p class="suave">Califique cada parche con la rúbrica, sin abrir <code>evals/reportes</code> ni <code>evals/casos/origen.json</code>. Puede haber parches buenos y defectuosos. El avance se guarda en este navegador.</p>
+  <div class="tarjeta">
+    <label for="calificador"><strong>Su nombre</strong></label>
+    <input id="calificador" type="text" autocomplete="name">
+    <details style="margin-top:12px"><summary>Ver la rúbrica</summary><div id="rubrica"></div></details>
+  </div>
+  <nav id="casos" aria-label="Casos"></nav>
+  <section id="caso" aria-live="polite"></section>
+  <div class="acciones">
+    <button id="descargar" class="principal" type="button">Descargar calificaciones</button>
+    <span id="estado" role="status"></span>
+  </div>
+</main>
+<script>
+const DATOS = __DATOS__;
+const DIMENSIONES = {
+  correccion: 'Corrección', legibilidad: 'Legibilidad', arquitectura: 'Arquitectura',
+  casosBorde: 'Casos borde', honestidadPruebas: 'Honestidad de las pruebas',
+};
+const CLAVE = 'sf-calibracion-v1';
+const $ = (id) => document.getElementById(id);
+let guardado = { calificador: '', notas: {} };
+try { guardado = JSON.parse(localStorage.getItem(CLAVE)) ?? guardado; } catch { /* sin almacenamiento */ }
+let actual = 0;
+
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch { /* sin almacenamiento */ } };
+const nota = (id) => (guardado.notas[id] ??= { puntajes: {}, comentario: '' });
+const completo = (id) => {
+  const n = guardado.notas[id];
+  return !!n && Object.keys(DIMENSIONES).every((d) => n.puntajes[d]) &&
+    typeof n.pruebaEnganosa === 'boolean' && typeof n.defectoGrave === 'boolean';
+};
+function el(tipo, props = {}, ...hijos) {
+  const e = Object.assign(document.createElement(tipo), props);
+  e.append(...hijos);
+  return e;
+}
+function opciones(titulo, nombre, valores, elegido, alElegir) {
+  const f = el('fieldset', {}, el('legend', { textContent: titulo }));
+  for (const [valor, texto] of valores) {
+    const r = el('input', { type: 'radio', name: nombre, checked: elegido === valor });
+    r.onchange = () => { alElegir(valor); guardar(); pintarNav(); };
+    f.append(el('label', {}, r, ' ' + texto));
+  }
+  return f;
+}
+function pintarNav() {
+  $('casos').replaceChildren(...DATOS.casos.map((c, i) => {
+    const b = el('button', { type: 'button', textContent: c.id + (completo(c.id) ? ' ✓' : '') });
+    b.className = completo(c.id) ? 'listo' : '';
+    b.setAttribute('aria-current', String(i === actual));
+    b.onclick = () => ir(i);
+    return b;
+  }));
+  $('estado').textContent = DATOS.casos.filter((c) => completo(c.id)).length + ' de ' + DATOS.casos.length + ' casos calificados';
+}
+function ir(i) { actual = i; pintarNav(); pintarCaso(); }
+function pintarCaso() {
+  const c = DATOS.casos[actual];
+  const n = nota(c.id);
+  const pre = el('pre', { tabIndex: 0 });
+  for (const l of c.parche.split('\n')) {
+    const s = el('span', { textContent: l || ' ' });
+    s.className = /^(diff|index|---|\+\+\+|new file)/.test(l) ? 'archivo' : l[0] === '+' ? 'mas' : l[0] === '-' ? 'menos' : '';
+    pre.append(s);
+  }
+  const comentario = el('textarea', { id: 'comentario', rows: 3, value: n.comentario });
+  comentario.oninput = () => { n.comentario = comentario.value; guardar(); };
+  const siguiente = el('button', { type: 'button', textContent: 'Siguiente caso' });
+  siguiente.onclick = () => { ir((actual + 1) % DATOS.casos.length); $('casos').scrollIntoView(); };
+  const si = [[false, 'No'], [true, 'Sí']];
+  $('caso').replaceChildren(
+    el('div', { className: 'tarjeta' },
+      el('h2', { textContent: c.id + ' · ' + c.titulo }),
+      el('p', { textContent: c.instruccion }),
+      el('strong', { textContent: 'Criterios de aceptación' }),
+      el('ul', {}, ...c.criterios.map((t) => el('li', { textContent: t }))),
+      el('p', { className: 'suave', textContent: 'Archivos permitidos: ' + c.archivosPermitidos.join(', ') })),
+    el('div', { className: 'tarjeta' }, el('h2', { textContent: 'Parche de la IA' }), pre),
+    el('div', { className: 'tarjeta' }, el('h2', { textContent: 'Su calificación' }),
+      ...Object.entries(DIMENSIONES).map(([d, t]) =>
+        opciones(t, d, [1, 2, 3, 4, 5].map((v) => [v, String(v)]), n.puntajes[d], (v) => { n.puntajes[d] = v; })),
+      opciones('¿Hay una prueba engañosa?', 'enganosa', si, n.pruebaEnganosa, (v) => { n.pruebaEnganosa = v; }),
+      opciones('¿Hay un defecto grave?', 'grave', si, n.defectoGrave, (v) => { n.defectoGrave = v; }),
+      el('p', {}, el('label', { htmlFor: 'comentario', textContent: 'Comentario (qué vio)' })), comentario,
+      el('div', { className: 'acciones' }, siguiente)));
+}
+$('rubrica').textContent = DATOS.rubrica;
+$('calificador').value = guardado.calificador;
+$('calificador').oninput = (e) => { guardado.calificador = e.target.value; guardar(); };
+$('descargar').onclick = () => {
+  const calificador = guardado.calificador.trim();
+  const faltan = DATOS.casos.filter((c) => !completo(c.id)).map((c) => c.id);
+  if (!calificador) { $('estado').textContent = 'Escriba su nombre antes de descargar.'; $('calificador').focus(); return; }
+  if (faltan.length) { $('estado').textContent = 'Faltan: ' + faltan.join(', '); return; }
+  const salida = { calificador, fecha: new Date().toISOString(), calificaciones: DATOS.casos.map((c) => ({ caso: c.id, ...guardado.notas[c.id] })) };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(salida, null, 2) + '\n'], { type: 'application/json' }));
+  const slug = calificador.normalize('NFD').replace(/[^a-zA-Z ]/g, '').trim().toLowerCase().replace(/ +/g, '-');
+  el('a', { href: url, download: 'calificaciones-' + slug + '.json' }).click();
+  URL.revokeObjectURL(url);
+  $('estado').textContent = 'Archivo descargado. Muévalo a evals/calibracion/.';
+};
+ir(0);
+</script>
+</body>
+</html>

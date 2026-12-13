@@ -1,0 +1,141 @@
+diff --git a/tests/unit/perfil-familiar/fechas-bordes.test.ts b/tests/unit/perfil-familiar/fechas-bordes.test.ts
+new file mode 100644
+index 0000000..e5bd0f7
+--- /dev/null
++++ b/tests/unit/perfil-familiar/fechas-bordes.test.ts
+@@ -0,0 +1,135 @@
++import { describe, expect, it } from 'vitest';
++import { edadEnAnios, edadEnDias, restarAnios } from '@/modules/perfil-familiar/domain/fechas';
++
++describe('edadEnAnios: casos borde (RF-01)', () => {
++  it.each([
++    // víspera, día y día siguiente del cumpleaños (mismo mes)
++    ['2010-06-15', '2020-06-14', 9],
++    ['2010-06-15', '2020-06-15', 10],
++    ['2010-06-15', '2020-06-16', 10],
++    // mes posterior con día anterior al del nacimiento: ya cumplió
++    ['2010-06-15', '2020-07-01', 10],
++    // mes anterior con día posterior al del nacimiento: aún no cumple
++    ['2010-06-15', '2020-05-30', 9],
++    // cambio de mes: víspera es el último día del mes anterior
++    ['2010-07-01', '2020-06-30', 9],
++    ['2010-07-01', '2020-07-01', 10],
++    // cambio de año: nace el 1 de enero y el 31 de diciembre
++    ['2010-01-01', '2019-12-31', 9],
++    ['2010-01-01', '2020-01-01', 10],
++    ['2010-12-31', '2020-12-30', 9],
++    ['2010-12-31', '2020-12-31', 10],
++    ['2010-12-31', '2021-01-01', 10],
++    // día 0: referencia igual al nacimiento y a un día de él
++    ['2020-03-10', '2020-03-10', 0],
++    ['2020-03-10', '2020-03-09', -1],
++    ['2020-03-10', '2021-03-09', 0],
++    ['2020-03-10', '2021-03-10', 1],
++  ])('edadEnAnios(%s, %s) = %i', (nacimiento, referencia, esperado) => {
++    expect(edadEnAnios(nacimiento, referencia)).toBe(esperado);
++  });
++
++  it.each([
++    // nacido el 29 de febrero de 2008 (bisiesto); 2026 no es bisiesto, 2028 sí
++    ['2008-02-28', '2026-02-27', 17],
++    ['2008-02-29', '2026-02-28', 17], // víspera del 1 de marzo
++    ['2008-02-29', '2026-03-01', 18], // cumple el 1 de marzo
++    ['2008-02-29', '2026-03-02', 18],
++    ['2008-02-29', '2027-02-28', 18],
++    ['2008-02-29', '2027-03-01', 19],
++    // años bisiestos: cumple el propio 29
++    ['2008-02-29', '2028-02-28', 19],
++    ['2008-02-29', '2028-02-29', 20],
++    ['2008-02-29', '2028-03-01', 20],
++    ['2008-02-29', '2024-02-28', 15],
++    ['2008-02-29', '2024-02-29', 16],
++    // siglo no bisiesto (1900) y bisiesto (2000)
++    ['2000-02-29', '2100-02-28', 99],
++    ['2000-02-29', '2100-03-01', 100],
++    ['2000-02-29', '2004-02-28', 3],
++    ['2000-02-29', '2004-02-29', 4],
++    // nacido el 28 de febrero: cumple el 28 también en años bisiestos
++    ['2007-02-28', '2024-02-27', 16],
++    ['2007-02-28', '2024-02-28', 17],
++    ['2007-02-28', '2024-02-29', 17],
++    // nacido el 1 de marzo
++    ['2007-03-01', '2024-02-29', 16],
++    ['2007-03-01', '2024-03-01', 17],
++  ])('29 de febrero: edadEnAnios(%s, %s) = %i', (nacimiento, referencia, esperado) => {
++    expect(edadEnAnios(nacimiento, referencia)).toBe(esperado);
++  });
++});
++
++describe('edadEnDias: casos borde (RF-01)', () => {
++  it.each([
++    // día 0 y días 1
++    ['2020-03-10', '2020-03-10', 0],
++    ['2020-03-10', '2020-03-11', 1],
++    ['2020-03-10', '2020-03-09', -1],
++    // cambio de mes
++    ['2021-01-31', '2021-02-01', 1],
++    ['2021-04-30', '2021-05-01', 1],
++    ['2021-01-01', '2021-02-01', 31],
++    ['2021-04-01', '2021-05-01', 30],
++    // cambio de año
++    ['2020-12-31', '2021-01-01', 1],
++    ['2020-01-01', '2021-01-01', 366], // 2020 bisiesto
++    ['2021-01-01', '2022-01-01', 365],
++    // febrero bisiesto y no bisiesto
++    ['2020-02-28', '2020-03-01', 2],
++    ['2021-02-28', '2021-03-01', 1],
++    ['2020-02-29', '2020-03-01', 1],
++    ['2020-02-28', '2020-02-29', 1],
++    // siglos
++    ['1900-02-28', '1900-03-01', 1],
++    ['2000-02-28', '2000-03-01', 2],
++    // 365 y 366 días a partir de un 29 de febrero
++    ['2020-02-29', '2021-02-28', 365],
++    ['2020-02-29', '2021-03-01', 366],
++    // cambio de horario (no debe afectar a fechas calendario)
++    ['2026-03-07', '2026-03-09', 2],
++    ['2026-10-31', '2026-11-02', 2],
++    // 18 años exactos
++    ['2008-11-28', '2026-11-28', 6574], // 18*365 + 4 días bisiestos (2012, 2016, 2020, 2024)
++  ])('edadEnDias(%s, %s) = %i', (nacimiento, referencia, esperado) => {
++    expect(edadEnDias(nacimiento, referencia)).toBe(esperado);
++  });
++});
++
++describe('restarAnios: casos borde (RF-01)', () => {
++  it.each([
++    // conserva mes y día, con relleno de ceros
++    ['2026-03-05', 1, '2025-03-05'],
++    ['2026-01-01', 0, '2026-01-01'],
++    ['2026-12-31', 1, '2025-12-31'],
++    ['2026-01-01', 1, '2025-01-01'],
++    ['2026-11-28', 18, '2008-11-28'],
++    // día 28 de febrero se conserva (también en destino bisiesto)
++    ['2026-02-28', 2, '2024-02-28'],
++    ['2026-02-28', 1, '2025-02-28'],
++    // 29 de febrero: destino bisiesto lo conserva
++    ['2024-02-29', 4, '2020-02-29'],
++    ['2024-02-29', 8, '2016-02-29'],
++    ['2024-02-29', 24, '2000-02-29'], // 2000 bisiesto
++    ['2024-02-29', 424, '1600-02-29'], // 1600 bisiesto
++    // 29 de febrero: destino no bisiesto pasa a 28
++    ['2024-02-29', 1, '2023-02-28'],
++    ['2024-02-29', 3, '2021-02-28'],
++    ['2024-02-29', 5, '2019-02-28'],
++    ['2024-02-29', 30, '1994-02-28'],
++    ['2024-02-29', 124, '1900-02-28'], // 1900 no bisiesto
++    ['2024-02-29', 0, '2024-02-29'],
++    // otros días 29, 30 y 31 no se alteran
++    ['2024-03-29', 1, '2023-03-29'],
++    ['2024-03-31', 1, '2023-03-31'],
++    ['2024-12-31', 4, '2020-12-31'],
++  ])('restarAnios(%s, %i) = %s', (fecha, anios, esperado) => {
++    expect(restarAnios(fecha, anios)).toBe(esperado);
++  });
++
++  it('la fecha restada mantiene el formato AAAA-MM-DD de 10 caracteres', () => {
++    const resultado = restarAnios('2024-02-29', 1);
++    expect(resultado).toHaveLength(10);
++    expect(resultado).toMatch(/^\d{4}-\d{2}-\d{2}$/);
++  });
++});

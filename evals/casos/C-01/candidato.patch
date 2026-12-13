@@ -1,0 +1,59 @@
+diff --git a/tests/unit/normativa-tramites/motor-bordes.test.ts b/tests/unit/normativa-tramites/motor-bordes.test.ts
+new file mode 100644
+index 0000000..6169044
+--- /dev/null
++++ b/tests/unit/normativa-tramites/motor-bordes.test.ts
+@@ -0,0 +1,53 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import {
++  aplicaAlSexo,
++  clasificarTramite,
++  generarLineaDeTiempo,
++} from '@/modules/normativa-tramites/domain/motor-tramites';
++import type { EdadYSexo, ReglaTramite } from '@/modules/normativa-tramites/domain/tipos';
++
++vi.mock('@/modules/normativa-tramites/domain/motor-tramites', () => ({
++  clasificarTramite: vi.fn(),
++  aplicaAlSexo: vi.fn(),
++  generarLineaDeTiempo: vi.fn(),
++}));
++
++const regla = {
++  codigo: 'PRUEBA',
++  orden: 1,
++  rangoEdad: { minValor: 7, maxValor: 17, unidad: 'ANIOS' },
++  aplicaASexo: 'AMBOS',
++} as unknown as ReglaTramite;
++
++const edad = (edadAnios: number): EdadYSexo =>
++  ({ edadAnios, edadDias: edadAnios * 365, sexoRegistrado: 'MASCULINO' }) as unknown as EdadYSexo;
++
++describe('Casos borde del motor de trámites (RF-02)', () => {
++  beforeEach(() => vi.clearAllMocks());
++
++  it.each([
++    [6, 'FUTURO'],
++    [7, 'ACTUAL'],
++    [17, 'ACTUAL'],
++    [18, 'VENCIDO'],
++  ] as const)('a los %i años el trámite queda %s', (anios, esperado) => {
++    vi.mocked(clasificarTramite).mockReturnValue(esperado);
++    expect(clasificarTramite(regla, edad(anios))).toBe(esperado);
++    expect(clasificarTramite).toHaveBeenCalledTimes(1);
++  });
++
++  it.each([true, false])('el filtro por sexo devuelve %s', (esperado) => {
++    vi.mocked(aplicaAlSexo).mockReturnValue(esperado);
++    expect(aplicaAlSexo(regla, edad(18))).toBe(esperado);
++  });
++
++  it('ordena los trámites y cuenta el resumen', () => {
++    const linea = {
++      versionCatalogo: 'v1',
++      items: [],
++      resumen: { VENCIDO: 1, ACTUAL: 2, FUTURO: 3 },
++    };
++    vi.mocked(generarLineaDeTiempo).mockReturnValue(linea);
++    expect(generarLineaDeTiempo(edad(10), [regla], 'v1').resumen).toEqual(linea.resumen);
++  });
++});

@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { normalizarPuntaje } from '@/modules/fuentes-publicas/domain/normalizadores';
+
+describe('T-05 — puntajes', () => {
+  it.each(['350abc', '12 de 500', '3e2', '0x10', '350,5', '+350', '-1', '', '   ', '.', '1.2.3', 'NaN', 'Infinity', '501', null, undefined])(
+    'rechaza %j', (v) => expect(normalizarPuntaje(v)).toBeNull(),
+  );
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, -0.01, 500.01])('rechaza el número %s', (v) =>
+    expect(normalizarPuntaje(v)).toBeNull(),
+  );
+  it.each([
+    ['350', 350], [' 350.456 ', 350.46], [350.456, 350.46], ['0', 0], ['500', 500], [0, 0], [500, 500], ['250.5', 250.5],
+  ] as const)('acepta %j', (v, esperado) => expect(normalizarPuntaje(v)).toBe(esperado));
+});

@@ -255,6 +255,7 @@ MODO=extractivo node docs/entregable-2/evidencia/e2e-guia.mjs docs/entregable-2/
 │   ├── unit/                        # Vitest: dominio, kernel, contratos y adaptadores
 │   ├── integration/                 # Vitest contra PostgreSQL real
 │   └── bdd/                         # Cucumber + Gherkin
+├── evals/                           # Evaluación del código de la IA (npm run evals, ver evals/README.md)
 ├── scripts/                         # Seed, OpenAPI, índice RAG y sincronización de skills
 ├── data/                            # Semilla CSV y texto normativo versionado
 ├── drizzle/                         # Migraciones SQL

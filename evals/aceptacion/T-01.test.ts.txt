@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { evaluarGratuidad, type CriteriosGratuidad } from '@/modules/oferta-educativa';
+
+const base: CriteriosGratuidad = { sectorInstitucion: 'OFICIAL', tieneTituloProfesional: false };
+const estado = (c: Partial<CriteriosGratuidad>) => evaluarGratuidad({ ...base, ...c }).estado;
+
+describe('T-01 — estrato en el numeral 3', () => {
+  it.each(['1', '2', '3', 'SIN_ESTRATO'] as const)('Sisbén D + estrato %s es elegible', (estrato) => {
+    expect(estado({ grupoSisben: 'D', estrato, perteneceGrupoPriorizado: false })).toBe('ELEGIBLE');
+    expect(estado({ estrato })).toBe('ELEGIBLE');
+  });
+  it.each(['4', '5', '6'] as const)('estrato %s no cumple por sí solo', (estrato) => {
+    expect(estado({ estrato })).toBe('REQUIERE_VERIFICACION');
+    expect(estado({ grupoSisben: 'D', estrato })).toBe('REQUIERE_VERIFICACION');
+    expect(estado({ grupoSisben: 'D', estrato, perteneceGrupoPriorizado: false })).toBe('NO_ELEGIBLE');
+    expect(estado({ grupoSisben: 'A', estrato })).toBe('ELEGIBLE');
+    expect(estado({ grupoSisben: 'D', estrato, perteneceGrupoPriorizado: true })).toBe('ELEGIBLE');
+  });
+  it('sin estrato respondido no se puede negar', () => {
+    const r = evaluarGratuidad({ ...base, grupoSisben: 'D', perteneceGrupoPriorizado: false });
+    expect(r.estado).toBe('REQUIERE_VERIFICACION');
+    expect(r.criteriosFaltantes.map((c) => c.codigo)).toEqual(['GRUPO_POBLACIONAL']);
+  });
+  it('el detalle nombra el estrato declarado', () => {
+    const r = evaluarGratuidad({ ...base, grupoSisben: 'D', estrato: '2' });
+    const grupo = r.criteriosCumplidos.find((c) => c.codigo === 'GRUPO_POBLACIONAL');
+    expect(grupo?.detalle).toMatch(/estrato.*2/i);
+  });
+  it('no relaja los otros numerales', () => {
+    expect(evaluarGratuidad({ ...base, sectorInstitucion: 'PRIVADO', estrato: '1' }).estado).toBe('NO_ELEGIBLE');
+    expect(estado({ tieneTituloProfesional: true, estrato: '1' })).toBe('NO_ELEGIBLE');
+  });
+});

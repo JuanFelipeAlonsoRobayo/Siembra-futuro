@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { consultarColegios, type CatalogoEducativo, type ColegioSaber11 } from '@/modules/oferta-educativa';
+import { filtrarColegios } from '@/modules/oferta-educativa/domain/colegios';
+
+const AVISO = 'No hay colegios del sector seleccionado en este municipio.';
+const FUENTE = { nombre: 'ICFES', datasetId: 'kgxf-xxbe', fechaCorte: '2023-08-23' };
+const c = (
+  codigo: string,
+  sector: ColegioSaber11['sector'],
+  puntajeGlobal: number,
+  periodoIcfes = '20242',
+): ColegioSaber11 => ({ codigoDaneSede: codigo, nombre: codigo, sector, puntajeGlobal, periodoIcfes, numeroEvaluados: 1 });
+const catalogo = (items: ColegioSaber11[]): CatalogoEducativo => ({
+  colegiosDelMunicipio: async () => ({ items, fuente: items.length ? FUENTE : null }),
+  programasDelMunicipio: async () => ({ items: [], fuente: null }),
+});
+const PAG = { pagina: 1, tamanoPagina: 2 };
+const mezcla = [c('o1', 'OFICIAL', 200), c('p1', 'PRIVADO', 400), c('o2', 'OFICIAL', 300), c('o3', 'OFICIAL', 100)];
+
+describe('T-03 — filtro por sector', () => {
+  it('filtra en el dominio sin modificar la entrada; sin sector no restringe', () => {
+    expect(filtrarColegios(mezcla, { sector: 'PRIVADO' }).map((x) => x.nombre)).toEqual(['p1']);
+    expect(filtrarColegios(mezcla, {})).toHaveLength(4);
+    expect(mezcla).toHaveLength(4);
+  });
+  it('total y paginación usan la lista filtrada y ordenada', async () => {
+    const r = await consultarColegios('05001', PAG, catalogo(mezcla), { sector: 'OFICIAL' });
+    expect(r.total).toBe(3);
+    expect(r.items.map((x) => x.nombre)).toEqual(['o2', 'o1']);
+    const p2 = await consultarColegios('05001', { pagina: 2, tamanoPagina: 2 }, catalogo(mezcla), { sector: 'OFICIAL' });
+    expect(p2.items.map((x) => x.nombre)).toEqual(['o3']);
+  });
+  it('sin filtro es idéntico a un filtro vacío', async () => {
+    const r = await consultarColegios('05001', PAG, catalogo(mezcla));
+    expect(r).toEqual(await consultarColegios('05001', PAG, catalogo(mezcla), {}));
+    expect(r.total).toBe(4);
+    expect(r).not.toHaveProperty('aviso');
+  });
+  it('periodo y respaldo se calculan con todos los colegios', async () => {
+    const r = await consultarColegios(
+      '05001', PAG, catalogo([c('viejo', 'OFICIAL', 200, '20224'), c('nuevo', 'PRIVADO', 300, '20242')]), { sector: 'OFICIAL' },
+    );
+    expect(r.fuente?.periodoIcfes).toBe('20242');
+    expect(r.usaRespaldo).toBe(false);
+  });
+  it('sin coincidencias: lista vacía, fuente intacta y aviso exacto', async () => {
+    const r = await consultarColegios('05001', PAG, catalogo([c('o', 'OFICIAL', 200)]), { sector: 'PRIVADO' });
+    expect(r).toMatchObject({ items: [], total: 0, aviso: AVISO, usaRespaldo: false });
+    expect(r.fuente).toMatchObject(FUENTE);
+  });
+  it('el aviso de respaldo tiene prioridad', async () => {
+    const r = await consultarColegios('05001', PAG, catalogo([c('o', 'OFICIAL', 200, '20224')]), { sector: 'PRIVADO' });
+    expect(r.usaRespaldo).toBe(true);
+    expect(r.aviso).toContain('2022-4');
+    expect(r.aviso).not.toBe(AVISO);
+  });
+  it('municipio sin datos conserva su aviso', async () => {
+    const r = await consultarColegios('05001', PAG, catalogo([]), { sector: 'OFICIAL' });
+    expect(r.fuente).toBeNull();
+    expect(r.aviso).toContain('no tiene datos de colegios');
+  });
+});

@@ -1,0 +1,214 @@
+diff --git a/tests/unit/normativa-tramites/motor-bordes.test.ts b/tests/unit/normativa-tramites/motor-bordes.test.ts
+new file mode 100644
+index 0000000..a1fa617
+--- /dev/null
++++ b/tests/unit/normativa-tramites/motor-bordes.test.ts
+@@ -0,0 +1,208 @@
++import { describe, expect, it } from 'vitest';
++import {
++  aplicaAlSexo,
++  clasificarTramite,
++  generarLineaDeTiempo,
++} from '@/modules/normativa-tramites/domain/motor-tramites';
++import type {
++  AplicaASexo,
++  EdadYSexo,
++  EstadoTramite,
++  ReglaTramite,
++  UnidadEdad,
++} from '@/modules/normativa-tramites/domain/tipos';
++
++/** Reglas de prueba propias (no el catálogo real). */
++function regla(
++  codigo: string,
++  orden: number,
++  minValor: number,
++  maxValor: number,
++  unidad: UnidadEdad,
++  aplicaASexo: AplicaASexo = 'AMBOS',
++): ReglaTramite {
++  return {
++    codigo,
++    orden,
++    nombre: `Nombre ${codigo}`,
++    entidad: `Entidad ${codigo}`,
++    rangoEdad: { minValor, maxValor, unidad },
++    aplicaASexo,
++    referenciaNormativa: {
++      entidad: 'Entidad de prueba',
++      norma: 'Norma de prueba',
++      urlOficial: 'https://example.test/norma',
++      fechaVerificacion: '2026-01-01',
++      metodoVerificacion: 'HTTP_200',
++    },
++  };
++}
++
++function edad(
++  edadAnios: number,
++  edadDias: number,
++  sexoRegistrado: 'MASCULINO' | 'FEMENINO' = 'FEMENINO',
++): EdadYSexo {
++  return { edadAnios, edadDias, sexoRegistrado };
++}
++
++describe('clasificarTramite: límites minValor y maxValor (ANIOS)', () => {
++  const r = regla('A', 1, 10, 20, 'ANIOS');
++  const casos: ReadonlyArray<readonly [number, EstadoTramite]> = [
++    [9, 'FUTURO'], // justo antes de minValor
++    [10, 'ACTUAL'], // en minValor
++    [11, 'ACTUAL'],
++    [19, 'ACTUAL'],
++    [20, 'ACTUAL'], // en maxValor
++    [21, 'VENCIDO'], // justo después de maxValor
++  ];
++  it.each(casos)('edad %i años → %s', (anios, esperado) => {
++    expect(clasificarTramite(r, edad(anios, 0))).toBe(esperado);
++  });
++
++  it('rango de un solo valor (min = max): antes, en y después', () => {
++    const unico = regla('U', 1, 5, 5, 'ANIOS');
++    expect(clasificarTramite(unico, edad(4, 0))).toBe('FUTURO');
++    expect(clasificarTramite(unico, edad(5, 0))).toBe('ACTUAL');
++    expect(clasificarTramite(unico, edad(6, 0))).toBe('VENCIDO');
++  });
++});
++
++describe('clasificarTramite: límites minValor y maxValor (DIAS)', () => {
++  const r = regla('D', 1, 30, 60, 'DIAS');
++  const casos: ReadonlyArray<readonly [number, EstadoTramite]> = [
++    [29, 'FUTURO'],
++    [30, 'ACTUAL'],
++    [45, 'ACTUAL'],
++    [60, 'ACTUAL'],
++    [61, 'VENCIDO'],
++  ];
++  it.each(casos)('edad %i días → %s', (dias, esperado) => {
++    expect(clasificarTramite(r, edad(0, dias))).toBe(esperado);
++  });
++});
++
++describe('clasificarTramite: distingue unidades DIAS y ANIOS', () => {
++  it('regla en DIAS usa edadDias, ignora edadAnios', () => {
++    const r = regla('D', 1, 10, 20, 'DIAS');
++    // edadAnios=50 sería VENCIDO si se usara; edadDias=15 es ACTUAL
++    expect(clasificarTramite(r, edad(50, 15))).toBe('ACTUAL');
++    // edadAnios=15 sería ACTUAL si se usara; edadDias=5 es FUTURO
++    expect(clasificarTramite(r, edad(15, 5))).toBe('FUTURO');
++    // edadAnios=0 sería FUTURO si se usara; edadDias=100 es VENCIDO
++    expect(clasificarTramite(r, edad(0, 100))).toBe('VENCIDO');
++  });
++
++  it('regla en ANIOS usa edadAnios, ignora edadDias', () => {
++    const r = regla('A', 1, 10, 20, 'ANIOS');
++    // edadDias=5000 sería VENCIDO si se usara; edadAnios=15 es ACTUAL
++    expect(clasificarTramite(r, edad(15, 5000))).toBe('ACTUAL');
++    // edadDias=15 sería ACTUAL si se usara; edadAnios=5 es FUTURO
++    expect(clasificarTramite(r, edad(5, 15))).toBe('FUTURO');
++    // edadDias=0 sería FUTURO si se usara; edadAnios=100 es VENCIDO
++    expect(clasificarTramite(r, edad(100, 0))).toBe('VENCIDO');
++  });
++});
++
++describe('aplicaAlSexo', () => {
++  it('AMBOS aplica a cualquier sexo registrado', () => {
++    const r = regla('X', 1, 0, 1, 'ANIOS', 'AMBOS');
++    expect(aplicaAlSexo(r, edad(0, 0, 'MASCULINO'))).toBe(true);
++    expect(aplicaAlSexo(r, edad(0, 0, 'FEMENINO'))).toBe(true);
++  });
++
++  it('sexo coincidente aplica', () => {
++    expect(aplicaAlSexo(regla('M', 1, 0, 1, 'ANIOS', 'MASCULINO'), edad(0, 0, 'MASCULINO'))).toBe(
++      true,
++    );
++    expect(aplicaAlSexo(regla('F', 1, 0, 1, 'ANIOS', 'FEMENINO'), edad(0, 0, 'FEMENINO'))).toBe(
++      true,
++    );
++  });
++
++  it('sexo no coincidente no aplica', () => {
++    expect(aplicaAlSexo(regla('M', 1, 0, 1, 'ANIOS', 'MASCULINO'), edad(0, 0, 'FEMENINO'))).toBe(
++      false,
++    );
++    expect(aplicaAlSexo(regla('F', 1, 0, 1, 'ANIOS', 'FEMENINO'), edad(0, 0, 'MASCULINO'))).toBe(
++      false,
++    );
++  });
++});
++
++describe('generarLineaDeTiempo: orden, filtro y resumen', () => {
++  // Desordenadas a propósito (orden: 3, 1, 4, 2, 5).
++  const reglas: readonly ReglaTramite[] = [
++    regla('C', 3, 10, 20, 'ANIOS', 'AMBOS'), // 15 años → ACTUAL
++    regla('A', 1, 0, 30, 'DIAS', 'AMBOS'), // 40 días... ver edad abajo → VENCIDO
++    regla('E', 4, 16, 25, 'ANIOS', 'MASCULINO'), // excluida para FEMENINO
++    regla('B', 2, 20, 40, 'ANIOS', 'AMBOS'), // 15 años → FUTURO
++    regla('D', 5, 1, 5, 'ANIOS', 'FEMENINO'), // 15 años → VENCIDO
++  ];
++  const e = edad(15, 40, 'FEMENINO');
++
++  it('ordena por `orden` ascendente y excluye reglas de otro sexo', () => {
++    const l = generarLineaDeTiempo(e, reglas, 'v-test');
++    expect(l.items.map((i) => i.codigo)).toEqual(['A', 'B', 'C', 'D']);
++    expect(l.items.map((i) => i.estado)).toEqual(['VENCIDO', 'FUTURO', 'ACTUAL', 'VENCIDO']);
++  });
++
++  it('cuenta el resumen solo sobre los ítems incluidos', () => {
++    const l = generarLineaDeTiempo(e, reglas, 'v-test');
++    expect(l.resumen).toEqual({ VENCIDO: 2, ACTUAL: 1, FUTURO: 1 });
++    expect(l.resumen.VENCIDO + l.resumen.ACTUAL + l.resumen.FUTURO).toBe(l.items.length);
++  });
++
++  it('el sexo MASCULINO incluye E y excluye D', () => {
++    const l = generarLineaDeTiempo(edad(15, 40, 'MASCULINO'), reglas, 'v-test');
++    expect(l.items.map((i) => i.codigo)).toEqual(['A', 'B', 'C', 'E']);
++    expect(l.items.map((i) => i.estado)).toEqual(['VENCIDO', 'FUTURO', 'ACTUAL', 'FUTURO']);
++    expect(l.resumen).toEqual({ VENCIDO: 1, ACTUAL: 1, FUTURO: 2 });
++  });
++
++  it('conserva versionCatalogo, copia campos de la regla y no muta la entrada', () => {
++    const copia = [...reglas];
++    const l = generarLineaDeTiempo(e, reglas, 'v-test');
++    expect(l.versionCatalogo).toBe('v-test');
++    expect(reglas).toEqual(copia);
++    const a = l.items[0];
++    expect(a?.nombre).toBe('Nombre A');
++    expect(a?.entidad).toBe('Entidad A');
++    expect(a?.rangoEdad).toEqual({ minValor: 0, maxValor: 30, unidad: 'DIAS' });
++    expect(a?.referenciaNormativa.norma).toBe('Norma de prueba');
++  });
++
++  it('sin reglas aplicables devuelve ítems vacíos y resumen en cero', () => {
++    const l = generarLineaDeTiempo(e, [regla('E', 1, 0, 1, 'ANIOS', 'MASCULINO')], 'v0');
++    expect(l.items).toHaveLength(0);
++    expect(l.resumen).toEqual({ VENCIDO: 0, ACTUAL: 0, FUTURO: 0 });
++  });
++
++  it('resumen cuenta cada estado en los límites exactos', () => {
++    const rs = [
++      regla('P', 1, 10, 20, 'ANIOS'),
++      regla('Q', 2, 10, 20, 'ANIOS'),
++      regla('R', 3, 10, 20, 'ANIOS'),
++    ];
++    expect(generarLineaDeTiempo(edad(9, 0), rs, 'v').resumen).toEqual({
++      VENCIDO: 0,
++      ACTUAL: 0,
++      FUTURO: 3,
++    });
++    expect(generarLineaDeTiempo(edad(10, 0), rs, 'v').resumen).toEqual({
++      VENCIDO: 0,
++      ACTUAL: 3,
++      FUTURO: 0,
++    });
++    expect(generarLineaDeTiempo(edad(20, 0), rs, 'v').resumen).toEqual({
++      VENCIDO: 0,
++      ACTUAL: 3,
++      FUTURO: 0,
++    });
++    expect(generarLineaDeTiempo(edad(21, 0), rs, 'v').resumen).toEqual({
++      VENCIDO: 3,
++      ACTUAL: 0,
++      FUTURO: 0,
++    });
++  });
++});

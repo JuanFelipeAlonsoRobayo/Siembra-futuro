@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import * as modulo from '@/modules/normativa-tramites';
+import type { EstadoTramite, ItemTramite, LineaDeTiempoTramites } from '@/modules/normativa-tramites';
+
+const { tramitesPrioritarios } = modulo;
+
+const item = (codigo: string, estado: EstadoTramite) =>
+  Object.freeze({
+    codigo,
+    nombre: codigo,
+    entidad: 'E',
+    estado,
+    rangoEdad: { minValor: 0, maxValor: 1, unidad: 'ANIOS' },
+    referenciaNormativa: {
+      entidad: 'E',
+      norma: 'N',
+      urlOficial: 'https://example.com',
+      fechaVerificacion: '2026-12-05',
+      metodoVerificacion: 'HTTP_200',
+    },
+  }) as ItemTramite;
+
+const linea: LineaDeTiempoTramites = Object.freeze({
+  versionCatalogo: 'v',
+  items: Object.freeze([
+    item('V1', 'VENCIDO'),
+    item('A1', 'ACTUAL'),
+    item('F1', 'FUTURO'),
+    item('V2', 'VENCIDO'),
+    item('A2', 'ACTUAL'),
+  ]),
+  resumen: { VENCIDO: 2, ACTUAL: 2, FUTURO: 1 },
+});
+const codigos = (l: readonly ItemTramite[]) => l.map((i) => i.codigo);
+
+describe('T-02 — trámites prioritarios', () => {
+  it('ACTUAL antes que VENCIDO, con orden estable y límite 3 por defecto', () => {
+    expect(codigos(tramitesPrioritarios(linea))).toEqual(['A1', 'A2', 'V1']);
+  });
+  it('nunca incluye FUTURO aunque sobre espacio', () => {
+    expect(codigos(tramitesPrioritarios(linea, 10))).toEqual(['A1', 'A2', 'V1', 'V2']);
+    const futuros = { ...linea, items: [item('F', 'FUTURO')] };
+    expect(tramitesPrioritarios(futuros)).toEqual([]);
+  });
+  it('límite 1', () => expect(codigos(tramitesPrioritarios(linea, 1))).toEqual(['A1']));
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])('límite %s lanza RangeError', (n) => {
+    expect(() => tramitesPrioritarios(linea, n)).toThrow(RangeError);
+  });
+  it('congela el resultado y no modifica la entrada', () => {
+    const antes = JSON.stringify(linea);
+    expect(Object.isFrozen(tramitesPrioritarios(linea))).toBe(true);
+    expect(JSON.stringify(linea)).toBe(antes);
+  });
+});

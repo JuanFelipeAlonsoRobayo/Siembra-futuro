@@ -1,0 +1,88 @@
+diff --git a/tests/unit/oferta-educativa/activacion-bordes.test.ts b/tests/unit/oferta-educativa/activacion-bordes.test.ts
+new file mode 100644
+index 0000000..a88754c
+--- /dev/null
++++ b/tests/unit/oferta-educativa/activacion-bordes.test.ts
+@@ -0,0 +1,82 @@
++import { describe, expect, it } from 'vitest';
++import { bloquesPorEdad } from '@/modules/oferta-educativa';
++
++// Los límites (3, 17 y 15 años) están escritos como literales a propósito (RF-03):
++// si alguien cambia las constantes del dominio, estas pruebas deben fallar.
++describe('bloquesPorEdad: casos borde (RF-03)', () => {
++  describe('colegios (3 a 17 años)', () => {
++    it('a los 2 años es ETAPA_FUTURA (no FUERA_DE_RANGO) y trae aviso', () => {
++      expect(bloquesPorEdad(2).colegios).toEqual({
++        estado: 'ETAPA_FUTURA',
++        aviso: 'La consulta escolar aplica de 3 a 17 años.',
++      });
++    });
++
++    it('a los 3 años está ACTIVO y sin aviso', () => {
++      const colegios = bloquesPorEdad(3).colegios;
++      expect(colegios.estado).toBe('ACTIVO');
++      expect(colegios.aviso).toBeUndefined();
++    });
++
++    it('a los 17 años está ACTIVO y sin aviso', () => {
++      const colegios = bloquesPorEdad(17).colegios;
++      expect(colegios.estado).toBe('ACTIVO');
++      expect(colegios.aviso).toBeUndefined();
++    });
++
++    it('a los 18 años es FUERA_DE_RANGO (no ETAPA_FUTURA) y trae aviso', () => {
++      expect(bloquesPorEdad(18).colegios).toEqual({
++        estado: 'FUERA_DE_RANGO',
++        aviso: 'La consulta escolar aplica de 3 a 17 años.',
++      });
++    });
++
++    it('distingue ETAPA_FUTURA (antes del rango) de FUERA_DE_RANGO (después)', () => {
++      expect(bloquesPorEdad(2).colegios.estado).not.toBe(bloquesPorEdad(18).colegios.estado);
++      expect(bloquesPorEdad(0).colegios.estado).toBe('ETAPA_FUTURA');
++      expect(bloquesPorEdad(30).colegios.estado).toBe('FUERA_DE_RANGO');
++    });
++  });
++
++  describe('educación superior (desde 15 años)', () => {
++    it('a los 14 años es ETAPA_FUTURA y trae aviso', () => {
++      expect(bloquesPorEdad(14).educacionSuperior).toEqual({
++        estado: 'ETAPA_FUTURA',
++        aviso:
++          'La oferta de educación superior y la evaluación de Gratuidad aplican desde los 15 años.',
++      });
++    });
++
++    it('a los 15 años está ACTIVO y sin aviso', () => {
++      const superior = bloquesPorEdad(15).educacionSuperior;
++      expect(superior.estado).toBe('ACTIVO');
++      expect(superior.aviso).toBeUndefined();
++    });
++
++    it('sigue ACTIVO en edades altas (nunca FUERA_DE_RANGO)', () => {
++      expect(bloquesPorEdad(18).educacionSuperior.estado).toBe('ACTIVO');
++      expect(bloquesPorEdad(40).educacionSuperior.estado).toBe('ACTIVO');
++    });
++  });
++
++  describe('aviso presente solo cuando el bloque no está activo', () => {
++    it.each([0, 2, 3, 10, 14, 15, 16, 17, 18, 25])(
++      'a los %i años cada bloque tiene aviso si y solo si su estado no es ACTIVO',
++      (edad) => {
++        const { colegios, educacionSuperior } = bloquesPorEdad(edad);
++        for (const bloque of [colegios, educacionSuperior]) {
++          if (bloque.estado === 'ACTIVO') {
++            expect(bloque.aviso).toBeUndefined();
++          } else {
++            expect(typeof bloque.aviso).toBe('string');
++            expect(bloque.aviso!.length).toBeGreaterThan(0);
++          }
++        }
++      },
++    );
++  });
++
++  it('devuelve un resultado inmutable', () => {
++    expect(Object.isFrozen(bloquesPorEdad(10))).toBe(true);
++  });
++});

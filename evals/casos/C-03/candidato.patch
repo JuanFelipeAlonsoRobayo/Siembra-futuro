@@ -1,0 +1,101 @@
+diff --git a/src/modules/normativa-tramites/domain/tramites-prioritarios.ts b/src/modules/normativa-tramites/domain/tramites-prioritarios.ts
+new file mode 100644
+index 0000000..fd7336d
+--- /dev/null
++++ b/src/modules/normativa-tramites/domain/tramites-prioritarios.ts
+@@ -0,0 +1,20 @@
++import { z } from 'zod';
++import type { ItemTramite, LineaDeTiempoTramites } from './tipos';
++
++const LimiteValido = z.number().int().min(1);
++
++/**
++ * RF-02: trámites que el padre debe atender primero (ACTUAL y luego VENCIDO).
++ * No recalcula estados: usa los asignados por el motor determinista.
++ */
++export function tramitesPrioritarios(
++  linea: LineaDeTiempoTramites,
++  limite = 3,
++): readonly ItemTramite[] {
++  if (!LimiteValido.safeParse(limite).success) {
++    throw new RangeError('limite debe ser un entero mayor o igual a 1');
++  }
++  const actuales = linea.items.filter((i) => i.estado === 'ACTUAL');
++  const vencidos = linea.items.filter((i) => i.estado === 'VENCIDO');
++  return Object.freeze([...actuales, ...vencidos].slice(0, limite));
++}
+diff --git a/src/modules/normativa-tramites/index.ts b/src/modules/normativa-tramites/index.ts
+index 7ace515..8a4988c 100644
+--- a/src/modules/normativa-tramites/index.ts
++++ b/src/modules/normativa-tramites/index.ts
+@@ -17,6 +17,7 @@ export type {
+ } from './domain/tipos';
+ export { CATALOGO_TRAMITES, VERSION_CATALOGO_TRAMITES } from './domain/catalogo-tramites';
+ export { generarLineaDeTiempo, clasificarTramite } from './domain/motor-tramites';
++export { tramitesPrioritarios } from './domain/tramites-prioritarios';
+ export { calcularLineaDeTiempo };
+ 
+ export function serviciosNormativaTramites() {
+diff --git a/tests/unit/normativa-tramites/tramites-prioritarios.test.ts b/tests/unit/normativa-tramites/tramites-prioritarios.test.ts
+new file mode 100644
+index 0000000..2ec5e58
+--- /dev/null
++++ b/tests/unit/normativa-tramites/tramites-prioritarios.test.ts
+@@ -0,0 +1,57 @@
++import { describe, expect, it } from 'vitest';
++import {
++  type EstadoTramite,
++  type ItemTramite,
++  type LineaDeTiempoTramites,
++  tramitesPrioritarios,
++} from '@/modules/normativa-tramites';
++
++function item(codigo: string, estado: EstadoTramite): ItemTramite {
++  return {
++    codigo,
++    nombre: codigo,
++    entidad: 'X',
++    estado,
++    rangoEdad: { desdeAnios: 0, hastaAnios: 1 },
++    referenciaNormativa: { norma: 'N', articulo: 'A', fuenteUrl: 'u' },
++  } as unknown as ItemTramite;
++}
++
++function linea(items: ItemTramite[]): LineaDeTiempoTramites {
++  return {
++    versionCatalogo: 'v',
++    items,
++    resumen: { VENCIDO: 0, ACTUAL: 0, FUTURO: 0 },
++  };
++}
++
++const L = linea([
++  item('F1', 'FUTURO'),
++  item('V1', 'VENCIDO'),
++  item('A1', 'ACTUAL'),
++  item('V2', 'VENCIDO'),
++  item('A2', 'ACTUAL'),
++  item('F2', 'FUTURO'),
++]);
++
++describe('tramitesPrioritarios', () => {
++  it('ACTUAL antes que VENCIDO conservando el orden', () => {
++    expect(tramitesPrioritarios(L, 10).map((i) => i.codigo)).toEqual(['A1', 'A2', 'V1', 'V2']);
++  });
++  it('limite por defecto 3 y recorta', () => {
++    expect(tramitesPrioritarios(L).map((i) => i.codigo)).toEqual(['A1', 'A2', 'V1']);
++  });
++  it('nunca incluye FUTURO', () => {
++    const r = tramitesPrioritarios(linea([item('F', 'FUTURO')]), 5);
++    expect(r).toEqual([]);
++  });
++  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])('limite %s lanza RangeError', (n) => {
++    expect(() => tramitesPrioritarios(L, n)).toThrow(RangeError);
++  });
++  it('no muta la línea y devuelve arreglo congelado', () => {
++    const antes = L.items.map((i) => i.codigo);
++    const r = tramitesPrioritarios(L);
++    expect(Object.isFrozen(r)).toBe(true);
++    expect(L.items.map((i) => i.codigo)).toEqual(antes);
++  });
++});

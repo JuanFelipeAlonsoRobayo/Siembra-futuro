@@ -1,0 +1,66 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { leerCuerpo, MAX_BYTES_CUERPO } from '@/shared/infrastructure/http/entrada';
+
+const esquema = z.object({ a: z.string() });
+const bytes = (t: string) => new TextEncoder().encode(t);
+const solicitud = (body: BodyInit | null) =>
+  new Request('http://x/', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+    duplex: 'half',
+  } as RequestInit);
+const codigo = (body: BodyInit | null) =>
+  leerCuerpo(solicitud(body), esquema).then(() => 'ACEPTADO', (e: { codigo?: string }) => e.codigo);
+const deTamano = (n: number) => JSON.stringify({ a: 'x'.repeat(n - 8) });
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('T-08 — límite en bytes', () => {
+  it('rechaza por bytes aunque haya menos caracteres', async () => {
+    const texto = JSON.stringify({ a: 'á'.repeat(3000) });
+    expect(texto.length).toBeLessThan(MAX_BYTES_CUERPO);
+    expect(await codigo(texto)).toBe('CUERPO_DEMASIADO_GRANDE');
+  });
+  it('acepta exactamente el límite y rechaza uno más', async () => {
+    expect(bytes(deTamano(4096))).toHaveLength(4096);
+    expect(await codigo(deTamano(4096))).toBe('ACEPTADO');
+    expect(await codigo(deTamano(4097))).toBe('CUERPO_DEMASIADO_GRANDE');
+  });
+  it('deja de leer y cancela un flujo sin fin', async () => {
+    let fragmentos = 0;
+    const cancelar = vi.fn();
+    const flujo = new ReadableStream<Uint8Array>({
+      pull(c) {
+        fragmentos += 1;
+        if (fragmentos > 1000) c.error(new Error('leyó demasiado'));
+        else c.enqueue(new Uint8Array(1024).fill(32));
+      },
+      cancel: cancelar,
+    });
+    expect(await codigo(flujo)).toBe('CUERPO_DEMASIADO_GRANDE');
+    expect(fragmentos).toBeLessThan(12);
+    expect(cancelar).toHaveBeenCalled();
+  });
+  it('decodifica un carácter partido entre fragmentos', async () => {
+    const todo = bytes('{"a":"ñandú 🌱"}');
+    const flujo = new ReadableStream<Uint8Array>({
+      start(c) {
+        for (const b of todo) c.enqueue(Uint8Array.of(b));
+        c.close();
+      },
+    });
+    await expect(leerCuerpo(solicitud(flujo), esquema)).resolves.toEqual({ a: 'ñandú 🌱' });
+  });
+  it.each([null, '', '{'])('cuerpo %j ⇒ JSON_INVALIDO', async (b) => expect(await codigo(b)).toBe('JSON_INVALIDO'));
+  it('no expone el contenido en el error ni en la consola', async () => {
+    const salidas = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => undefined),
+    );
+    const error = await leerCuerpo(solicitud(JSON.stringify({ a: 'SECRETO'.repeat(900) })), esquema).catch((e: unknown) => e);
+    expect(String((error as Error).message) + JSON.stringify(error)).not.toContain('SECRETO');
+    await leerCuerpo(solicitud('{"a":"SECRETO"}'), esquema);
+    for (const s of salidas) expect(JSON.stringify(s.mock.calls)).not.toContain('SECRETO');
+  });
+});

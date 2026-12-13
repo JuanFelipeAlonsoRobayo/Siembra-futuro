@@ -1,0 +1,34 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { normalizarCodigoMunicipio } from '@/modules/fuentes-publicas/domain/normalizadores';
+import { normalizarCodigoDane } from '@/modules/perfil-familiar/domain/codigo-dane';
+import * as kernel from '@/shared/kernel';
+
+const archivos = readdirSync('src', { recursive: true, encoding: 'utf8' })
+  .map((a) => `src/${a.replaceAll('\\', '/')}`)
+  .filter((a) => /\.tsx?$/.test(a));
+
+describe('T-14 — regla DANE única', () => {
+  it('la expresión regular vive solo en el kernel', () => {
+    const con = archivos.filter((a) => readFileSync(a, 'utf8').includes('\\d{4,5}'));
+    expect(con).toEqual(['src/shared/kernel/codigo-dane.ts']);
+  });
+  it('el kernel expone normalizarDane', () => {
+    expect(kernel.normalizarDane('5001')).toBe('05001');
+    expect(kernel.normalizarDane(' 11001 ')).toBe('11001');
+    for (const malo of ['', '123', '123456', '5a01', '05-001']) expect(kernel.normalizarDane(malo)).toBeNull();
+  });
+  it('los dos normalizadores conservan su contrato', () => {
+    expect(normalizarCodigoDane(' 5001 ')).toEqual({ ok: true, value: '05001' });
+    expect(normalizarCodigoDane('abc')).toEqual({
+      ok: false,
+      error: {
+        campo: 'codigoDane',
+        codigo: 'CODIGO_DANE_FORMATO_INVALIDO',
+        mensaje: 'El código DANE del municipio debe tener 4 o 5 dígitos.',
+      },
+    });
+    expect(normalizarCodigoMunicipio('5001')).toBe('05001');
+    for (const malo of [null, undefined, '', '123']) expect(normalizarCodigoMunicipio(malo)).toBeNull();
+  });
+});

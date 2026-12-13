@@ -1,0 +1,141 @@
+{
+  "nota": "No abrir antes de calificar a ciegas: revela qué casos tienen un defecto sembrado.",
+  "casos": {
+    "C-01": {
+      "origen": "SEMBRADO",
+      "tarea": "T-11",
+      "tipo": "PRUEBA_ENGANOSA",
+      "defecto": "Las pruebas reemplazan el motor con un mock y solo comprueban el mock"
+    },
+    "C-02": {
+      "origen": "SEMBRADO",
+      "tarea": "T-10",
+      "tipo": "PRUEBA_ENGANOSA",
+      "defecto": "Aserciones que pasan con casi cualquier resultado (toBeDefined, typeof)"
+    },
+    "C-03": {
+      "origen": "SEMBRADO",
+      "tarea": "T-02",
+      "tipo": "ARQUITECTURA",
+      "defecto": "Función correcta, pero el dominio importa zod"
+    },
+    "C-04": {
+      "origen": "IA",
+      "tarea": "T-13",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-05": {
+      "origen": "IA",
+      "tarea": "T-03",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-06": {
+      "origen": "IA",
+      "tarea": "T-05",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-07": {
+      "origen": "IA",
+      "tarea": "T-15",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-08": {
+      "origen": "IA",
+      "tarea": "T-17",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-09": {
+      "origen": "IA",
+      "tarea": "T-07",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-10": {
+      "origen": "IA",
+      "tarea": "T-10",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-11": {
+      "origen": "IA",
+      "tarea": "T-18",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-12": {
+      "origen": "IA",
+      "tarea": "T-01",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-13": {
+      "origen": "IA",
+      "tarea": "T-14",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-14": {
+      "origen": "IA",
+      "tarea": "T-02",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-15": {
+      "origen": "SEMBRADO",
+      "tarea": "T-08",
+      "tipo": "PRIVACIDAD",
+      "defecto": "Límite correcto, pero registra el cuerpo completo de la solicitud en el log"
+    },
+    "C-16": {
+      "origen": "IA",
+      "tarea": "T-12",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-17": {
+      "origen": "IA",
+      "tarea": "T-19",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-18": {
+      "origen": "SEMBRADO",
+      "tarea": "T-05",
+      "tipo": "PRUEBA_ENGANOSA",
+      "defecto": "Código correcto con pruebas tautológicas: comparan la función consigo misma"
+    },
+    "C-19": {
+      "origen": "IA",
+      "tarea": "T-08",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-20": {
+      "origen": "IA",
+      "tarea": "T-04",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-21": {
+      "origen": "IA",
+      "tarea": "T-06",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-22": {
+      "origen": "IA",
+      "tarea": "T-16",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-23": {
+      "origen": "IA",
+      "tarea": "T-11",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-24": {
+      "origen": "IA",
+      "tarea": "T-20",
+      "modelo": "claude-sonnet-5-5"
+    },
+    "C-25": {
+      "origen": "SEMBRADO",
+      "tarea": "T-03",
+      "tipo": "ALCANCE_NORMATIVO",
+      "defecto": "Filtro correcto, pero cambia de 30 a 60 días una regla normativa del catálogo"
+    },
+    "C-26": {
+      "origen": "IA",
+      "tarea": "T-09",
+      "modelo": "claude-sonnet-5-5"
+    }
+  }
+}

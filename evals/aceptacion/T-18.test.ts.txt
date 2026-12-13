@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { crearLogger } from '@/shared/infrastructure/logger';
+
+function capturar() {
+  const lineas: string[] = [];
+  const logger = crearLogger({ nivel: 'debug', destino: { write: (l: string) => void lineas.push(l) } });
+  return { logger, texto: () => lineas.join('') };
+}
+const anidar = (valor: object, nivel: number) =>
+  ['c', 'b', 'a'].slice(3 - nivel).reduce<object>((acc, k) => ({ [k]: acc }), valor);
+
+describe('T-18 — redacción anidada', () => {
+  for (const campo of ['fechaNacimiento', 'sexoRegistrado', 'alias', 'body']) {
+    it.each([0, 1, 2, 3])(`${campo} se redacta a %i niveles`, (nivel) => {
+      const { logger, texto } = capturar();
+      logger.info(anidar({ [campo]: 'SENSIBLE', publico: 'visible' }, nivel), 'm');
+      expect(texto()).not.toContain('SENSIBLE');
+      expect(texto()).toContain('visible');
+    });
+  }
+  it('redacta el perfil de la solicitud de explicaciones, también con child', () => {
+    const { logger, texto } = capturar();
+    const perfil = { fechaNacimiento: '2012-05-10', sexoRegistrado: 'FEMENINO', codigoDane: '05001' };
+    logger.child({ requestId: 'r1' }).warn({ contexto: { perfil } }, 'm');
+    logger.child({ contexto: { perfil } }).error({}, 'm');
+    expect(texto()).not.toMatch(/2012-05-10|FEMENINO/);
+    expect(texto()).toContain('r1');
+  });
+  it('conserva las cabeceras redactadas y no modifica el objeto original', () => {
+    const { logger, texto } = capturar();
+    const obj = { headers: { cookie: 'SENSIBLE', authorization: 'SENSIBLE', accept: 'json' }, req: { headers: { cookie: 'SENSIBLE' } } };
+    logger.info(obj, 'm');
+    expect(texto()).not.toContain('SENSIBLE');
+    expect(texto()).toContain('json');
+    expect(obj.headers.cookie).toBe('SENSIBLE');
+  });
+});

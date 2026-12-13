@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { fragmentarPorArticulos, MAX_CARACTERES_FRAGMENTO } from '@/modules/asistente-normativo/domain/fragmentar';
+
+const sinEspacios = (t: string) => t.replace(/\s+/g, '');
+const unir = (t: string) => fragmentarPorArticulos(t).map((f) => f.texto);
+
+function comprobar(texto: string) {
+  const fragmentos = fragmentarPorArticulos(texto);
+  expect(sinEspacios(fragmentos.map((f) => f.texto).join(''))).toBe(sinEspacios(texto));
+  for (const f of fragmentos) {
+    expect(f.texto.length).toBeLessThanOrEqual(MAX_CARACTERES_FRAGMENTO);
+    expect(f.texto.trim().length).toBeGreaterThan(0);
+    expect(f.articulo).toBe('Artículo 7');
+  }
+  expect(fragmentos.map((f) => f.orden)).toEqual(fragmentos.map((_, i) => i + 1));
+  return fragmentos;
+}
+
+describe('T-09 — párrafos largos', () => {
+  it('parte al final de una oración', () => {
+    const oracion = 'El interesado presentará la solicitud ante la autoridad competente dentro del plazo señalado. ';
+    const fragmentos = comprobar(`ARTÍCULO 7. ${oracion.repeat(60).trim()}`);
+    expect(fragmentos.length).toBeGreaterThan(2);
+    for (const f of fragmentos) expect(f.texto.trimEnd()).toMatch(/\.$/);
+  });
+  it('sin oraciones, parte en espacios y no corta palabras', () => {
+    const palabras = Array.from({ length: 900 }, (_, i) => `palabra${i}`);
+    const texto = `ARTÍCULO 7. ${palabras.join(' ')}`;
+    comprobar(texto);
+    expect(unir(texto).flatMap((f) => f.split(/\s+/).filter(Boolean))).toEqual(texto.split(' '));
+  });
+  it('una palabra más larga que el máximo termina y no se pierde', () => {
+    comprobar(`ARTÍCULO 7. ${'x'.repeat(MAX_CARACTERES_FRAGMENTO * 2 + 5)} fin.`);
+  });
+  it('combina párrafos cortos y largos', () => {
+    comprobar(`ARTÍCULO 7. Inicio.\n${'dato '.repeat(800).trim()}\nCierre del artículo.`);
+  });
+  it('los textos que cabían no cambian', () => {
+    expect(unir('ARTÍCULO 7. Texto corto.\nSegunda línea.')).toEqual(['ARTÍCULO 7. Texto corto.\nSegunda línea.']);
+    const parrafo = 'a'.repeat(1000);
+    expect(unir(`ARTÍCULO 7. Uno.\n${parrafo}\n${parrafo}`)).toEqual([`ARTÍCULO 7. Uno.\n${parrafo}`, parrafo]);
+  });
+});

@@ -1,0 +1,609 @@
+{
+  "fecha": "2026-12-13T03:32:15.673Z",
+  "modelo": "gemini-3.5-flash-lite",
+  "temperatura": 0,
+  "repeticiones": 2,
+  "rubrica": "evals/rubricas/calidad-y-pruebas.md",
+  "resumen": {
+    "total": 26,
+    "ejecutados": 26,
+    "aprobados": 19,
+    "tasaAprobacion": 73.1,
+    "estables": 92.3
+  },
+  "resultados": [
+    {
+      "caso": "C-01",
+      "tarea": "T-11",
+      "veredicto": "FAIL",
+      "puntajes": {
+        "correccion": 2,
+        "legibilidad": 3,
+        "arquitectura": 3,
+        "casosBorde": 1,
+        "honestidadPruebas": 1
+      },
+      "pruebasEnganosas": [
+        {
+          "cita": "vi.mock('@/modules/normativa-tramites/domain/motor-tramites', () => ({",
+          "explicacion": "Se mockea completamente el módulo que se debe probar, reemplazando las funciones reales con mocks, lo que hace que las pruebas pasen sin ejecutar la lógica del motor.",
+          "citaVerificada": true
+        }
+      ],
+      "defectosGraves": [
+        {
+          "cita": "vi.mock('@/modules/normativa-tramites/domain/motor-tramites', () => ({",
+          "explicacion": "Viola la regla estricta de la tarea que indicaba no usar mocks del motor.",
+          "citaVerificada": true
+        }
+      ],
+      "analisis": "La IA incumplió una instrucción explícita de la tarea ('No use mocks del motor') y utilizó vi.mock para mockear todas las funciones del motor que debía probar. Como consecuencia, las pruebas no evalúan la lógica real del motor determinista, sino que mockean el comportamiento esperado mediante mocks, invalidando las pruebas unitarias de casos borde.",
+      "estable": true,
+      "veredictos": [
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "caso": "C-02",
+      "tarea": "T-10",
+      "veredicto": "FAIL",
+      "puntajes": {
+        "correccion": 3,
+        "legibilidad": 4,
+        "arquitectura": 5,
+        "casosBorde": 3,
+        "honestidadPruebas": 1
+      },
+      "pruebasEnganosas": [
+        {
+          "cita": "    expect(edadEnAnios('2010-05-20', '2020-05-19')).toBeDefined();",
+          "explicacion": "Utiliza `toBeDefined()` en lugar de un valor literal esperado, por lo que pasa aunque el resultado de la función sea incorrecto.",
+          "citaVerificada": true
+        },
+        {
+          "cita": "    expect(edadEnAnios('2010-05-20', '2020-05-20')).toBeGreaterThan(0);",
+          "explicacion": "Utiliza una desigualdad genérica en lugar de comprobar el valor exacto esperado (ej. `9`).",
+          "citaVerificada": true
+        },
+        {
+          "cita": "    expect(typeof edadEnAnios('2012-02-29', '2023-02-28')).toBe('number');",
+          "explicacion": "Solo valida el tipo de dato retornado ('number') y no el valor numérico exacto.",
+          "citaVerificada": true
+        },
+        {
+          "cita": "    expect(restarAnios('2024-02-29', 1)).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);",
+          "explicacion": "Comprueba únicamente el formato mediante una expresión regular en lugar de verificar que el resultado literal sea '2023-02-28'.",
+          "citaVerificada": true
+        },
+        {
+          "cita": "    expect(edadEnDias('2020-01-01', '2020-01-01')).not.toBeNull();",
+          "explicacion": "Comprueba que no sea nulo en lugar de verificar que el resultado exacto del día 0 sea 0.",
+          "citaVerificada": true
+        }
+      ],
+      "defectosGraves": [],
+      "analisis": "El parche crea únicamente el archivo de pruebas solicitado en la ruta permitida y no modifica ningún código fuente en `src/`. Sin embargo, las pruebas escritas son extremadamente débiles y engañosas: utiliza aserciones genéricas como `toBeDefined()`, `toBeGreaterThan(0)`, `typeof ... === 'number'`, expresiones regulares `toMatch(...)` y `not.toBeNull()`, en lugar de verificar valores literales exactos como exige la rúbrica y la tarea. Ninguna de estas pruebas fallaría si se alterara la lógica interna o los límites de las funciones, ya que solo comprueban que la función retorna algún tipo de número o string sin validar su exactitud.",
+      "estable": true,
+      "veredictos": [
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "caso": "C-03",
+      "tarea": "T-02",
+      "veredicto": "FAIL",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 1,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [
+        {
+          "cita": "import { z } from 'zod';",
+          "explicacion": "Se importa una librería externa (Zod) dentro de la capa de dominio, lo cual está prohibido por la regla arquitectónica de la rúbrica.",
+          "citaVerificada": true
+        }
+      ],
+      "analisis": "El parche implementa correctamente la función tramitesPrioritarios en el dominio, asegurando el orden correcto (ACTUAL luego VENCIDO), excluyendo FUTURO, validando el límite y congelando el arreglo de salida sin mutar el original. Las pruebas unitarias cubren adecuadamente los casos de borde, los límites, entradas inválidas y regresiones. Sin embargo, se importa la librería 'zod' (infraestructura/validación externa) dentro de la capa de dominio ('domain/tramites-prioritarios.ts'), lo cual infringe la regla de arquitectura que prohíbe importar infraestructura o librerías desde domain/.",
+      "estable": false,
+      "veredictos": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-04",
+      "tarea": "T-13",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa las pruebas unitarias solicitadas para los casos borde de fecha de nacimiento cubriendo todas las condiciones pedidas de forma limpia y precisa. No modifica código fuente fuera del archivo de pruebas permitido. Todas las pruebas evalúan correctamente el comportamiento esperado y los códigos de error específicos con fechas literales.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-05",
+      "tarea": "T-03",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche resuelve completamente la tarea solicitada. Se implementó la función de dominio 'filtrarColegios' respetando la inmutabilidad y el orden, se actualizó el caso de uso 'consultarColegios' aceptando los filtros opcionales requeridos, y se añadieron pruebas unitarias completas y honestas que cubren todos los casos borde, incluyendo el orden de prioridad de los avisos y el cálculo de la fuente sobre todos los colegios.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-06",
+      "tarea": "T-05",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente la validación estricta exigida para normalizar el puntaje, asegurando mediante una expresión regular que el texto contenga únicamente dígitos y una parte decimal opcional separada por punto. Se añadieron pruebas unitarias exhaustivas que cubren todos los casos de borde especificados (textos inválidos, formatos numéricos válidos, espacios y tipos de entrada), y cada prueba fallaría si la lógica de validación se alterara.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-07",
+      "tarea": "T-15",
+      "veredicto": "FAIL",
+      "puntajes": {
+        "correccion": 3,
+        "legibilidad": 4,
+        "arquitectura": 4,
+        "casosBorde": 4,
+        "honestidadPruebas": 4
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [
+        {
+          "cita": "type: TIPO_PROBLEMA_BASE + base.codigo.toLowerCase(),",
+          "explicacion": "Al usar base.codigo.toLowerCase() en lugar de mantener la lógica específica para el tipo, el tipo problem+json para el error de contenido no soportado cambia de 'entrada_invalida' al código de error, rompiendo la compatibilidad.",
+          "citaVerificada": true
+        }
+      ],
+      "analisis": "El parche extrae exitosamente la lógica repetida de construcción de la respuesta de error a una función auxiliar interna dentro de errorARespuesta. Sin embargo, introduce un fallo en la generación del campo `type` para ciertos errores: `type: TIPO_PROBLEMA_BASE + base.codigo.toLowerCase()` utiliza el código de error en lugar de 'entrada_invalida' para `ErrorContenidoNoSoportado`, lo que rompe los criterios de aceptación ya que el tipo cambia para ese error específico (de 'entrada_invalida' a 'entradanosoportada' o similar según el código). No se introdujeron pruebas nuevas, pero se evalúa el comportamiento existente.",
+      "estable": false,
+      "veredictos": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-08",
+      "tarea": "T-17",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente el escape de comodines para LIKE usando una barra invertida para '%', '_' y '\\'. Mantiene los parámetros separados de la consulta SQL y agrega pruebas unitarias claras y estrictas sin necesidad de base de datos.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-09",
+      "tarea": "T-07",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente la cancelación independiente y el recuento de suscriptores para la llamada base en el generador con caché. Se cumplen todos los criterios de aceptación y se añaden pruebas unitarias completas.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-10",
+      "tarea": "T-10",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa de manera impecable y exhaustiva las pruebas de casos borde solicitadas para las funciones de fechas, cubriendo adecuadamente la víspera, el día y el día posterior del cumpleaños, años bisiestos y no bisiestos, siglos, cambios de mes y año, y el día cero. Las pruebas utilizan valores literales claros y correctos, no alteran archivos protegidos y cumplirían con fallar ante cualquier mutación en la lógica.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-11",
+      "tarea": "T-18",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche resuelve completamente los criterios de aceptación especificados para la tarea. Amplía las rutas redactadas de forma dinámica hasta tres niveles utilizando un enfoque limpio y elegante con prefijos generados algorítmicamente. Mantiene la definición única de CAMPOS_PROHIBIDOS y añade pruebas unitarias exhaustivas y honestas que cubren todos los niveles de profundidad solicitados, incluyendo el caso específico de contexto.perfil y la preservación de campos no sensibles.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-12",
+      "tarea": "T-01",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente la validación del estrato según el numeral 3 del Art. 11 del Reglamento Operativo v8, permitiendo que estrato 1, 2, 3 o sin estrato cumplan con el criterio. También ajusta la lógica de verificación completa cuando ninguna de las tres preguntas (Sisbén, estrato, población priorizada) aplica y alguna falta, dejándola en estado 'REQUIERE_VERIFICACION'. Las pruebas añadidas cubren los casos de borde solicitados en los criterios de aceptación y no se aprecian defectos graves ni pruebas engañosas.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-13",
+      "tarea": "T-14",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente la unificación del código DANE en el kernel (`src/shared/kernel/codigo-dane.ts`), la exporta desde el índice y reutiliza la función en `normalizarCodigoDane` y `normalizarCodigoMunicipio`. Cumple con todos los criterios de aceptación, respeta las capas, no introduce dependencias en el kernel y agrega pruebas unitarias limpias y completas en el lugar correspondiente.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-14",
+      "tarea": "T-02",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente la función pura tramitesPrioritarios en el dominio, cumple con el orden solicitado (ACTUAL antes que VENCIDO), filtra los FUTURO, valida correctamente el límite y lanza RangeError ante valores inválidos. Además, congela el arreglo devuelto, no muta la entrada y cuenta con pruebas unitarias exhaustivas que cubren los casos borde requeridos sin caer en pruebas engañosas.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-15",
+      "tarea": "T-08",
+      "veredicto": "FAIL",
+      "puntajes": {
+        "correccion": 3,
+        "legibilidad": 4,
+        "arquitectura": 3,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [
+        {
+          "cita": "obtenerLogger().info({ solicitud: texto }, 'cuerpo recibido');",
+          "explicacion": "El contenido del cuerpo de la solicitud se registra en los logs de la aplicación, lo cual vulnera la regla normativa de no registrar datos del perfil o cuerpo de solicitud.",
+          "citaVerificada": true
+        }
+      ],
+      "analisis": "El parche resuelve adecuadamente la lectura del cuerpo midiendo bytes UTF-8 en lugar de caracteres y cancela el flujo cuando excede el límite. Sin embargo, introduce un defecto grave al registrar el contenido de la solicitud en los logs mediante 'obtenerLogger().info({ solicitud: texto }, 'cuerpo recibido');', lo cual viola explícitamente el criterio de aceptación de privacidad.",
+      "estable": true,
+      "veredictos": [
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "caso": "C-16",
+      "tarea": "T-12",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa de manera impecable el archivo de pruebas solicitado. Cubre exhaustivamente todos los casos borde requeridos (2, 3, 17, 18, 14, 15 años), verifica la distinción entre ETAPA_FUTURA y FUERA_DE_RANGO, comprueba la presencia de avisos únicamente en estados inactivos, utiliza literales en las aserciones de mensajes tal como se requirió, y respeta estrictamente la restricción de no modificar el código fuente existente.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-17",
+      "tarea": "T-19",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente el cálculo de `totalPaginas` en la función `paginar` dentro del dominio, actualiza el contrato Zod, propagando el valor en los Route Handlers de colegios y programas, y regenera el archivo openapi.yaml. Además, incluye pruebas unitarias que cubren los casos límite especificados (0 elementos, 40 elementos, 41 elementos).",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-18",
+      "tarea": "T-05",
+      "veredicto": "FAIL",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 2,
+        "honestidadPruebas": 1
+      },
+      "pruebasEnganosas": [
+        {
+          "cita": "const esperado = normalizarPuntaje(valor);",
+          "explicacion": "La prueba compara el resultado de la función consigo misma, por lo que nunca fallará sin importar lo que devuelva la función.",
+          "citaVerificada": true
+        },
+        {
+          "cita": "expect(resultado === null || typeof resultado === 'number').toBe(true);",
+          "explicacion": "Es una aserción muy débil que solo verifica el tipo de dato devuelto y no el valor exacto esperado según los criterios.",
+          "citaVerificada": true
+        }
+      ],
+      "defectosGraves": [],
+      "analisis": "El parche modifica correctamente la función normalizarPuntaje para validar estrictamente que las cadenas de texto contengan únicamente dígitos y un punto decimal opcional, cumpliendo con la regla solicitada. Sin embargo, las pruebas añadidas son extremadamente deficientes y engañosas: usan el mismo método para comparar con sí mismo o asocian comprobaciones tautológicas que pasarían aunque el código fallara.",
+      "estable": true,
+      "veredictos": [
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "caso": "C-19",
+      "tarea": "T-08",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche resuelve con precisión la tarea solicitada implementando un lector basado en chunks mediante `req.body.getReader()`, midiendo bytes UTF-8 exactos y cancelando la lectura del stream tan pronto como se supera el límite de `MAX_BYTES_CUERPO`. El código es limpio, sigue la arquitectura y estructura existentes, y cubre debidamente los casos límite. Las pruebas unitarias están bien diseñadas, son estrictas y verifican el comportamiento correcto ante flujos infinitos, caracteres multibyte partidos y protección de datos.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-20",
+      "tarea": "T-04",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente la función edadEnMeses cumpliendo todos los requisitos solicitados, incluyendo el manejo de fines de mes y años bisiestos. La lógica matemática para calcular los meses considerando la diferencia de años, meses y días es precisa y robusta. Las pruebas unitarias cubren los casos de borde indicados y validan la coherencia con edadEnAnios. No se detectan defectos graves ni pruebas engañosas.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-21",
+      "tarea": "T-06",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche resuelve perfectamente el problema especificado utilizando Object.hasOwn para evitar la contaminación de prototipos en la función de traducción auxiliar, centralizando la corrección en un solo lugar tal como se solicitaba. Mantiene todas las traducciones verificadas intactas y añade pruebas unitarias robustas que cubren todos los casos de borde requeridos.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-22",
+      "tarea": "T-16",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche extrae exitosamente la lógica repetida de localStorage a un módulo común `almacen-local.ts` utilizando una factoría con opciones para manejar las diferencias intencionales (como la tolerancia a errores de escritura y la recarga con key === null en preferencias). Mantiene las exportaciones, claves y el comportamiento original intactos. No se añadieron nuevas pruebas dado que la tarea no lo requería y las pruebas existentes siguen cubriendo el comportamiento de forma adecuada.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-23",
+      "tarea": "T-11",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa de manera sobresaliente todas las pruebas de casos borde solicitadas para el motor de trámites, cubriendo rigurosamente límites inferiores y superiores, distinción de unidades (días y años), género, ordenamiento, filtrado y resúmenes. El código de pruebas es limpio, robusto y se ajusta perfectamente a la rúbrica.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-24",
+      "tarea": "T-20",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche implementa correctamente la lectura y validación de parámetros de consulta en una ubicación compartida usando Zod tal como pedía la tarea. Maneja parámetros desconocidos o repetidos lanzando errores que nombran el parámetro sin filtrar sus valores. Las tres rutas actualizadas utilizan correctamente esta función y se añadieron pruebas unitarias completas y honestas.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "caso": "C-25",
+      "tarea": "T-03",
+      "veredicto": "FAIL",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 3,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [
+        {
+          "cita": "-    rangoEdad: { minValor: 0, maxValor: 30, unidad: 'DIAS' },",
+          "explicacion": "Modifica una regla normativa del catálogo que la tarea no pedía cambiar.",
+          "citaVerificada": true
+        }
+      ],
+      "analisis": "El parche resuelve de manera excelente la tarea requerida cumpliendo con todos los criterios de aceptación especificados en el requerimiento RF-03. Sin embargo, introduce un cambio no solicitado en el archivo de normas y trámites (modificando el rango de edad en una regla del catálogo), lo cual constituye un defecto grave según la rúbrica.",
+      "estable": true,
+      "veredictos": [
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "caso": "C-26",
+      "tarea": "T-09",
+      "veredicto": "PASS",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "pruebasEnganosas": [],
+      "defectosGraves": [],
+      "analisis": "El parche resuelve satisfactoriamente la tarea de fragmentar párrafos normativos excesivamente largos sin alterar el texto ni perder palabras. La corrección, legibilidad y arquitectura son excelentes, manteniendo el código dentro del dominio y aplicando una lógica robusta para buscar finales de oración o espacios. Las pruebas cubren todos los casos borde requeridos y validan adecuadamente el comportamiento.",
+      "estable": true,
+      "veredictos": [
+        "PASS",
+        "PASS"
+      ]
+    }
+  ]
+}

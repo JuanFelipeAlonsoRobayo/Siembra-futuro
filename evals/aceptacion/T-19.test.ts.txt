@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { RespuestaColegios, RespuestaProgramas } from '@/contratos/api-v1';
+import { paginar } from '@/modules/oferta-educativa/domain/tipos';
+
+const lista = (n: number) => Array.from({ length: n }, (_, i) => i);
+const total = (n: number, tamanoPagina = 20, pagina = 1) =>
+  (paginar(lista(n), { pagina, tamanoPagina }) as unknown as { totalPaginas: number }).totalPaginas;
+
+describe('T-19 — totalPaginas', () => {
+  it.each([[0, 0], [1, 1], [19, 1], [20, 1], [21, 2], [40, 2], [41, 3]])('%i elementos ⇒ %i páginas', (n, esperado) => {
+    expect(total(n)).toBe(esperado);
+  });
+  it('no depende de la página pedida', () => expect(total(41, 20, 99)).toBe(3));
+  it('los dos contratos lo exigen como entero', () => {
+    const base = { pagina: 1, tamanoPagina: 20, total: 41 };
+    for (const esquema of [RespuestaColegios, RespuestaProgramas]) {
+      const { paginacion } = esquema.shape;
+      expect(paginacion.safeParse({ ...base, totalPaginas: 3 }).success).toBe(true);
+      expect(paginacion.safeParse(base).success).toBe(false);
+      expect(paginacion.safeParse({ ...base, totalPaginas: 2.5 }).success).toBe(false);
+    }
+  });
+  it('las rutas lo copian sin calcularlo y el OpenAPI lo documenta', () => {
+    for (const ruta of ['colegios', 'programas']) {
+      const fuente = readFileSync(`src/app/api/v1/municipios/[codigoDane]/${ruta}/route.ts`, 'utf8');
+      expect(fuente).toContain('totalPaginas');
+      expect(fuente).not.toContain('Math.');
+    }
+    expect(readFileSync('docs/api/openapi.yaml', 'utf8')).toContain('totalPaginas');
+  });
+});

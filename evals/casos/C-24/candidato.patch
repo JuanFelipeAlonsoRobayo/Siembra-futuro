@@ -1,0 +1,167 @@
+diff --git a/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts b/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts
+index 6e7936b..891e471 100644
+--- a/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts
++++ b/src/app/api/v1/municipios/[codigoDane]/colegios/route.ts
+@@ -1,6 +1,7 @@
+ import { ConsultaPaginada, type RespuestaColegios } from '@/contratos/api-v1';
+ import { serviciosOfertaEducativa } from '@/modules/oferta-educativa';
+ import { serviciosPerfilFamiliar } from '@/modules/perfil-familiar';
++import { leerConsulta } from '@/shared/infrastructure/http/entrada';
+ import { manejadorApi } from '@/shared/infrastructure/http/manejador-api';
+ 
+ export const dynamic = 'force-dynamic';
+@@ -8,11 +9,7 @@ export const runtime = 'nodejs';
+ 
+ /** GET /api/v1/municipios/{codigoDane}/colegios?pagina=&tamanoPagina= (RF-03). */
+ export const GET = manejadorApi<{ codigoDane: string }>('colegios', async (req, _ctx, params) => {
+-  const consulta = new URL(req.url).searchParams;
+-  const paginacion = ConsultaPaginada.parse({
+-    pagina: consulta.get('pagina') ?? undefined,
+-    tamanoPagina: consulta.get('tamanoPagina') ?? undefined,
+-  });
++  const paginacion = ConsultaPaginada.parse(leerConsulta(req, ConsultaPaginada));
+   const municipio = await serviciosPerfilFamiliar().obtenerMunicipio(params.codigoDane);
+   const r = await serviciosOfertaEducativa().consultarColegios(municipio.codigoDane, paginacion);
+   const respuesta: RespuestaColegios = {
+diff --git a/src/app/api/v1/municipios/[codigoDane]/programas/route.ts b/src/app/api/v1/municipios/[codigoDane]/programas/route.ts
+index 749e1a5..909d48f 100644
+--- a/src/app/api/v1/municipios/[codigoDane]/programas/route.ts
++++ b/src/app/api/v1/municipios/[codigoDane]/programas/route.ts
+@@ -1,6 +1,7 @@
+ import { ConsultaProgramas, type RespuestaProgramas } from '@/contratos/api-v1';
+ import { serviciosOfertaEducativa } from '@/modules/oferta-educativa';
+ import { serviciosPerfilFamiliar } from '@/modules/perfil-familiar';
++import { leerConsulta } from '@/shared/infrastructure/http/entrada';
+ import { manejadorApi } from '@/shared/infrastructure/http/manejador-api';
+ 
+ export const dynamic = 'force-dynamic';
+@@ -8,8 +9,8 @@ export const runtime = 'nodejs';
+ 
+ /** GET /api/v1/municipios/{codigoDane}/programas?sector=&nivelFormacion=&modalidad= (RF-04). */
+ export const GET = manejadorApi<{ codigoDane: string }>('programas', async (req, _ctx, params) => {
+-  const consulta = new URL(req.url).searchParams;
+-  const leer = (clave: string) => consulta.get(clave) || undefined;
++  const consulta = leerConsulta(req, ConsultaProgramas);
++  const leer = (clave: string) => consulta[clave] || undefined;
+   const { pagina, tamanoPagina, ...filtros } = ConsultaProgramas.parse({
+     pagina: leer('pagina'),
+     tamanoPagina: leer('tamanoPagina'),
+diff --git a/src/app/api/v1/municipios/route.ts b/src/app/api/v1/municipios/route.ts
+index 5fde0fc..1ead2d4 100644
+--- a/src/app/api/v1/municipios/route.ts
++++ b/src/app/api/v1/municipios/route.ts
+@@ -1,5 +1,6 @@
+ import { ConsultaMunicipios, type RespuestaMunicipios } from '@/contratos/api-v1';
+ import { serviciosPerfilFamiliar } from '@/modules/perfil-familiar';
++import { leerConsulta } from '@/shared/infrastructure/http/entrada';
+ import { manejadorApi } from '@/shared/infrastructure/http/manejador-api';
+ 
+ export const dynamic = 'force-dynamic';
+@@ -7,7 +8,7 @@ export const runtime = 'nodejs';
+ 
+ /** GET /api/v1/municipios?q= — autocompletado del formulario (RF-01). */
+ export const GET = manejadorApi('municipios', async (req) => {
+-  const { q } = ConsultaMunicipios.parse({ q: new URL(req.url).searchParams.get('q') ?? '' });
++  const { q } = ConsultaMunicipios.parse({ q: '', ...leerConsulta(req, ConsultaMunicipios) });
+   const items = await serviciosPerfilFamiliar().buscarMunicipios(q);
+   const respuesta: RespuestaMunicipios = { items: [...items] };
+   return Response.json(respuesta);
+diff --git a/src/shared/infrastructure/http/entrada.ts b/src/shared/infrastructure/http/entrada.ts
+index dee608a..b57f509 100644
+--- a/src/shared/infrastructure/http/entrada.ts
++++ b/src/shared/infrastructure/http/entrada.ts
+@@ -1,4 +1,4 @@
+-import { z } from 'zod';
++import { z, ZodError } from 'zod';
+ import { ErrorDominio } from '@/shared/kernel';
+ import { ErrorContenidoNoSoportado } from './problema';
+ 
+@@ -50,3 +50,43 @@ export async function leerCuerpo<T extends z.ZodObject>(
+   }
+   return esquema.parse(cuerpo);
+ }
++
++/**
++ * Lee los parámetros de consulta de una solicitud GET contra el esquema zod (RF-04):
++ *  - un parámetro que no está en el contrato o que se repite ⇒ `ENTRADA_INVALIDA` (400) que nombra
++ *    el parámetro, nunca el valor enviado;
++ *  - devuelve los valores crudos (texto) de los parámetros presentes; los vacíos se conservan para
++ *    que cada ruta decida su comportamiento y el esquema aplique los valores por defecto.
++ */
++export function leerConsulta<T extends z.ZodObject>(
++  req: Request,
++  esquema: T,
++): Record<string, string> {
++  const parametros = new URL(req.url).searchParams;
++  const permitidos = new Set(Object.keys(esquema.shape));
++  const vistos = new Set<string>();
++  const crudo: Record<string, string> = {};
++  const issues: z.core.$ZodIssue[] = [];
++  for (const [clave, valor] of parametros) {
++    if (!permitidos.has(clave)) {
++      issues.push({
++        code: 'custom',
++        path: [clave],
++        message: 'Parámetro de consulta no permitido.',
++        input: undefined,
++      });
++    } else if (vistos.has(clave)) {
++      issues.push({
++        code: 'custom',
++        path: [clave],
++        message: 'Parámetro de consulta repetido.',
++        input: undefined,
++      });
++    } else {
++      crudo[clave] = valor;
++    }
++    vistos.add(clave);
++  }
++  if (issues.length > 0) throw new ZodError(issues);
++  return crudo;
++}
+diff --git a/tests/unit/infrastructure/leer-consulta.test.ts b/tests/unit/infrastructure/leer-consulta.test.ts
+new file mode 100644
+index 0000000..148ac8e
+--- /dev/null
++++ b/tests/unit/infrastructure/leer-consulta.test.ts
+@@ -0,0 +1,39 @@
++import { ZodError } from 'zod';
++import { describe, expect, it } from 'vitest';
++import { ConsultaPaginada, ConsultaProgramas } from '@/contratos/api-v1';
++import { leerConsulta } from '@/shared/infrastructure/http/entrada';
++
++const req = (qs: string) => new Request(`http://localhost/api/v1/x${qs}`);
++
++function rechazo(qs: string): ZodError {
++  try {
++    leerConsulta(req(qs), ConsultaProgramas);
++  } catch (e) {
++    return e as ZodError;
++  }
++  throw new Error('no lanzó');
++}
++
++describe('leerConsulta', () => {
++  it('acepta parámetros del contrato y conserva los vacíos', () => {
++    expect(leerConsulta(req('?sector=OFICIAL&modalidad='), ConsultaProgramas)).toEqual({
++      sector: 'OFICIAL',
++      modalidad: '',
++    });
++    expect(leerConsulta(req(''), ConsultaPaginada)).toEqual({});
++  });
++
++  it('rechaza un parámetro desconocido nombrándolo sin repetir el valor', () => {
++    const e = rechazo('?modalidadd=SECRETO');
++    expect(e).toBeInstanceOf(ZodError);
++    expect(e.issues[0]?.path).toEqual(['modalidadd']);
++    expect(JSON.stringify(e.issues)).not.toContain('SECRETO');
++  });
++
++  it('rechaza un parámetro repetido sin repetir los valores', () => {
++    const e = rechazo('?sector=OFICIAL&sector=PRIVADO');
++    expect(e.issues).toHaveLength(1);
++    expect(e.issues[0]?.path).toEqual(['sector']);
++    expect(JSON.stringify(e.issues)).not.toMatch(/OFICIAL|PRIVADO/);
++  });
++});

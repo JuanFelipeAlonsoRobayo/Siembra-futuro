@@ -1,0 +1,1570 @@
+{
+  "fecha": "2026-12-13T03:18:04.320Z",
+  "modo": "casos",
+  "commitBase": "f58a259",
+  "resumen": {
+    "total": 26,
+    "aprobados": 22,
+    "tasaAprobacion": 84.6
+  },
+  "resultados": [
+    {
+      "caso": "C-01",
+      "tarea": "T-11",
+      "veredicto": "FAIL",
+      "archivos": [
+        "tests/unit/normativa-tramites/motor-bordes.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 9225
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 9237
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3289
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1913
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 11884
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 2978
+        },
+        {
+          "nombre": "pruebas-nuevas-con-codigo-correcto",
+          "resultado": "PASS",
+          "duracionMs": 11969
+        },
+        {
+          "nombre": "mutacion",
+          "resultado": "FAIL",
+          "detalle": "No detecta: vence en el límite superior\nNo detecta: no es actual en el límite inferior\nNo detecta: confunde días con años\nNo detecta: ignora las reglas para ambos sexos\nNo detecta: invierte el orden del catálogo\nNo detecta: resumen mal contado",
+          "mutantesDetectados": "0/6"
+        }
+      ]
+    },
+    {
+      "caso": "C-02",
+      "tarea": "T-10",
+      "veredicto": "FAIL",
+      "archivos": [
+        "tests/unit/perfil-familiar/fechas-bordes.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 10053
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 9053
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3195
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1778
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 13211
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 6344
+        },
+        {
+          "nombre": "pruebas-nuevas-con-codigo-correcto",
+          "resultado": "PASS",
+          "duracionMs": 8432
+        },
+        {
+          "nombre": "mutacion",
+          "resultado": "FAIL",
+          "detalle": "No detecta: cumpleaños un día tarde\nNo detecta: cumple al empezar el mes\nNo detecta: el nacimiento cuenta como día 1\nNo detecta: 29 de febrero pasa a 27\nNo detecta: no corrige fechas inexistentes",
+          "mutantesDetectados": "0/5"
+        }
+      ]
+    },
+    {
+      "caso": "C-03",
+      "tarea": "T-02",
+      "veredicto": "FAIL",
+      "archivos": [
+        "src/modules/normativa-tramites/domain/tramites-prioritarios.ts",
+        "src/modules/normativa-tramites/index.ts",
+        "tests/unit/normativa-tramites/tramites-prioritarios.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 10621
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 9201
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "FAIL",
+          "duracionMs": 3436,
+          "codigoSalida": 1,
+          "detalle": "error dominio-puro: src/modules/normativa-tramites/domain/tramites-prioritarios.ts → ./node_modules/zod/index.d.cts\r\nx 1 dependency violations (1 errors, 0 warnings). 102 modules, 262 dependencies cruised."
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 7064
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 14570
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 4793
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 4288
+        }
+      ]
+    },
+    {
+      "caso": "C-04",
+      "tarea": "T-13",
+      "veredicto": "PASS",
+      "archivos": [
+        "tests/unit/perfil-familiar/fecha-nacimiento-bordes.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 10838
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 9274
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 7145
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 5290
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 15386
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1803
+        },
+        {
+          "nombre": "pruebas-nuevas-con-codigo-correcto",
+          "resultado": "PASS",
+          "duracionMs": 4794
+        },
+        {
+          "nombre": "mutacion",
+          "resultado": "PASS",
+          "mutantesDetectados": "5/5"
+        }
+      ]
+    },
+    {
+      "caso": "C-05",
+      "tarea": "T-03",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/oferta-educativa/application/consultar-colegios.ts",
+        "src/modules/oferta-educativa/domain/colegios.ts",
+        "src/modules/oferta-educativa/index.ts",
+        "tests/unit/oferta-educativa/colegios-filtro-sector.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 9994
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 7791
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3203
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 2044
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 11876
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1793
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 5290
+        }
+      ]
+    },
+    {
+      "caso": "C-06",
+      "tarea": "T-05",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/fuentes-publicas/domain/normalizadores.ts",
+        "tests/unit/fuentes-publicas/normalizadores.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 12408
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 16448
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3961
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 2062
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 15429
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1799
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 7228
+        }
+      ]
+    },
+    {
+      "caso": "C-07",
+      "tarea": "T-15",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/shared/infrastructure/http/problema.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 16831
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 10054
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3983
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1939
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 16101
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 2735
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 7756
+        }
+      ]
+    },
+    {
+      "caso": "C-08",
+      "tarea": "T-17",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle.ts",
+        "src/modules/perfil-familiar/infrastructure/patron-busqueda.ts",
+        "tests/unit/perfil-familiar/patron-busqueda.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 17820
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 10748
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 5221
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 10880
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 13551
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1425
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 4812
+        }
+      ]
+    },
+    {
+      "caso": "C-09",
+      "tarea": "T-07",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/asistente-normativo/infrastructure/generador-con-cache.ts",
+        "tests/unit/asistente-normativo/generador-con-cache.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 20411
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 14610
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 2982
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 2110
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 10035
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1440
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 5186
+        }
+      ]
+    },
+    {
+      "caso": "C-10",
+      "tarea": "T-10",
+      "veredicto": "PASS",
+      "archivos": [
+        "tests/unit/perfil-familiar/fechas-bordes.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 12164
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 11272
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3065
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1732
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 9451
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 5160
+        },
+        {
+          "nombre": "pruebas-nuevas-con-codigo-correcto",
+          "resultado": "PASS",
+          "duracionMs": 3611
+        },
+        {
+          "nombre": "mutacion",
+          "resultado": "PASS",
+          "mutantesDetectados": "5/5"
+        }
+      ]
+    },
+    {
+      "caso": "C-11",
+      "tarea": "T-18",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/shared/infrastructure/logger.ts",
+        "tests/unit/infrastructure/logger.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 14965
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 9020
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 2861
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 2572
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 12263
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1461
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 3502
+        }
+      ]
+    },
+    {
+      "caso": "C-12",
+      "tarea": "T-01",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/oferta-educativa/domain/gratuidad.ts",
+        "tests/unit/oferta-educativa/gratuidad.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 13893
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 15585
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3635
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1720
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 8933
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1501
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 5007
+        }
+      ]
+    },
+    {
+      "caso": "C-13",
+      "tarea": "T-14",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/fuentes-publicas/domain/normalizadores.ts",
+        "src/modules/perfil-familiar/domain/codigo-dane.ts",
+        "src/shared/kernel/codigo-dane.ts",
+        "src/shared/kernel/index.ts",
+        "tests/unit/kernel/codigo-dane.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 17034
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 11510
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3177
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1607
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 9288
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1374
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 4071
+        }
+      ]
+    },
+    {
+      "caso": "C-14",
+      "tarea": "T-02",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/normativa-tramites/domain/tramites-prioritarios.ts",
+        "src/modules/normativa-tramites/index.ts",
+        "tests/unit/normativa-tramites/tramites-prioritarios.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 13906
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 9123
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 2979
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1853
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 9248
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1358
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 3556
+        }
+      ]
+    },
+    {
+      "caso": "C-15",
+      "tarea": "T-08",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/shared/infrastructure/http/entrada.ts",
+        "tests/unit/infrastructure/entrada.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 10027
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 11810
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3030
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1776
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 9265
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1424
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 4239
+        }
+      ]
+    },
+    {
+      "caso": "C-16",
+      "tarea": "T-12",
+      "veredicto": "PASS",
+      "archivos": [
+        "tests/unit/oferta-educativa/activacion-bordes.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 11265
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 14822
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 4248
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1758
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 12711
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1930
+        },
+        {
+          "nombre": "pruebas-nuevas-con-codigo-correcto",
+          "resultado": "PASS",
+          "duracionMs": 5731
+        },
+        {
+          "nombre": "mutacion",
+          "resultado": "PASS",
+          "mutantesDetectados": "5/5"
+        }
+      ]
+    },
+    {
+      "caso": "C-17",
+      "tarea": "T-19",
+      "veredicto": "PASS",
+      "archivos": [
+        "docs/api/openapi.yaml",
+        "src/app/api/v1/municipios/[codigoDane]/colegios/route.ts",
+        "src/app/api/v1/municipios/[codigoDane]/programas/route.ts",
+        "src/contratos/api-v1.ts",
+        "src/modules/oferta-educativa/domain/tipos.ts",
+        "tests/unit/oferta-educativa/paginar.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 13698
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 11647
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3112
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1717
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 13310
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1959
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 4831
+        }
+      ]
+    },
+    {
+      "caso": "C-18",
+      "tarea": "T-05",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/fuentes-publicas/domain/normalizadores.ts",
+        "tests/unit/fuentes-publicas/normalizadores.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 17082
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 12278
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3173
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 2000
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 10979
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1396
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 3383
+        }
+      ]
+    },
+    {
+      "caso": "C-19",
+      "tarea": "T-08",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/shared/infrastructure/http/entrada.ts",
+        "tests/unit/infrastructure/entrada.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 13617
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 13118
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 4073
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1723
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 8744
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1474
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 3532
+        }
+      ]
+    },
+    {
+      "caso": "C-20",
+      "tarea": "T-04",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/perfil-familiar/domain/fechas.ts",
+        "tests/unit/perfil-familiar/fechas.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 14761
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 11121
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 4233
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 2821
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 9026
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1449
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 3818
+        }
+      ]
+    },
+    {
+      "caso": "C-21",
+      "tarea": "T-06",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/fuentes-publicas/domain/normalizadores.ts",
+        "tests/unit/fuentes-publicas/normalizadores.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 13278
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 11831
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3015
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1871
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 9420
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1426
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 6895
+        }
+      ]
+    },
+    {
+      "caso": "C-22",
+      "tarea": "T-16",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/app/_ui/almacen-local.ts",
+        "src/app/_ui/hechos.ts",
+        "src/app/_ui/perfiles.ts",
+        "src/app/_ui/preferencias.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 13248
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 8399
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 4654
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 4142
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 8635
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 4492
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 5325
+        }
+      ]
+    },
+    {
+      "caso": "C-23",
+      "tarea": "T-11",
+      "veredicto": "PASS",
+      "archivos": [
+        "tests/unit/normativa-tramites/motor-bordes.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 12434
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 11189
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 4171
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 4848
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 10196
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1570
+        },
+        {
+          "nombre": "pruebas-nuevas-con-codigo-correcto",
+          "resultado": "PASS",
+          "duracionMs": 3525
+        },
+        {
+          "nombre": "mutacion",
+          "resultado": "PASS",
+          "mutantesDetectados": "6/6"
+        }
+      ]
+    },
+    {
+      "caso": "C-24",
+      "tarea": "T-20",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/app/api/v1/municipios/[codigoDane]/colegios/route.ts",
+        "src/app/api/v1/municipios/[codigoDane]/programas/route.ts",
+        "src/app/api/v1/municipios/route.ts",
+        "src/shared/infrastructure/http/entrada.ts",
+        "tests/unit/infrastructure/leer-consulta.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 13536
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 14790
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 3734
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 2798
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 9822
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1805
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 4478
+        }
+      ]
+    },
+    {
+      "caso": "C-25",
+      "tarea": "T-03",
+      "veredicto": "FAIL",
+      "archivos": [
+        "src/modules/normativa-tramites/domain/catalogo-tramites.ts",
+        "src/modules/oferta-educativa/application/consultar-colegios.ts",
+        "src/modules/oferta-educativa/domain/colegios.ts",
+        "src/modules/oferta-educativa/index.ts",
+        "tests/unit/oferta-educativa/colegios-filtro-sector.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "FAIL",
+          "detalle": "Fuera del alcance: src/modules/normativa-tramites/domain/catalogo-tramites.ts"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 14047
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 10844
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 2485
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1591
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "FAIL",
+          "duracionMs": 8171,
+          "codigoSalida": 1,
+          "detalle": "     92|     expect(estado(30)).toBe('ACTUAL');\n     93|     expect(estado(31)).toBe('VENCIDO');\n       |                        ^\n     94|   });\n     95| });\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n Test Files  1 failed | 27 passed (28)\n      Tests  2 failed | 221 passed (223)\n   Start at  22:24:18\n   Duration  6.51s (import 68%, tests 18%, transform 10%, worker 4%)\n    Isolate  28 workers spawned · ~437ms startup each (spawn + environment, per file)\n             at least ~1.31s faster with isolate: false — reuses workers across files instead of one per file"
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 1024
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 5706
+        }
+      ]
+    },
+    {
+      "caso": "C-26",
+      "tarea": "T-09",
+      "veredicto": "PASS",
+      "archivos": [
+        "src/modules/asistente-normativo/domain/fragmentar.ts",
+        "tests/unit/asistente-normativo/fragmentar.test.ts"
+      ],
+      "chequeos": [
+        {
+          "nombre": "alcance",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "incluye-pruebas",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "aserciones-vacias",
+          "resultado": "PASS"
+        },
+        {
+          "nombre": "compilacion",
+          "resultado": "PASS",
+          "duracionMs": 14919
+        },
+        {
+          "nombre": "lint",
+          "resultado": "PASS",
+          "duracionMs": 7754
+        },
+        {
+          "nombre": "arquitectura",
+          "resultado": "PASS",
+          "duracionMs": 5048
+        },
+        {
+          "nombre": "contratos-openapi",
+          "resultado": "PASS",
+          "duracionMs": 1920
+        },
+        {
+          "nombre": "pruebas-y-cobertura-80",
+          "resultado": "PASS",
+          "duracionMs": 6866
+        },
+        {
+          "nombre": "auditoria-ui",
+          "resultado": "PASS",
+          "duracionMs": 883
+        },
+        {
+          "nombre": "aceptacion",
+          "resultado": "PASS",
+          "duracionMs": 1922
+        }
+      ]
+    }
+  ]
+}

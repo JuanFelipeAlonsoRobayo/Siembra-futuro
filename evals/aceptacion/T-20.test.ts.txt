@@ -1,0 +1,74 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+// Sin base de datos: las consultas inválidas deben rechazarse antes de llegar a ella.
+const visto = vi.hoisted(() => ({ q: [] as string[], colegios: [] as unknown[], programas: [] as unknown[] }));
+vi.mock('@/modules/perfil-familiar', () => ({
+  serviciosPerfilFamiliar: () => ({
+    buscarMunicipios: async (q: string) => (visto.q.push(q), []),
+    obtenerMunicipio: async (codigoDane: string) => ({ codigoDane, nombre: 'M', departamento: 'D' }),
+  }),
+}));
+vi.mock('@/modules/oferta-educativa', () => ({
+  serviciosOfertaEducativa: () => ({
+    consultarColegios: async (_c: string, p: { pagina: number; tamanoPagina: number }) => {
+      visto.colegios.push({ ...p });
+      return { ...p, items: [], total: 0, fuente: null, usaRespaldo: false };
+    },
+    consultarProgramas: async (_c: string, filtros: object, p: { pagina: number; tamanoPagina: number }) => {
+      visto.programas.push({ filtros: JSON.parse(JSON.stringify(filtros)), ...p });
+      return { ...p, items: [], total: 0, fuente: null, filtros, ofertaLocal: { tieneUniversitarioPresencial: false, destacados: null } };
+    },
+  }),
+}));
+
+type Ruta = (req: Request, ctx?: { params: Promise<{ codigoDane: string }> }) => Promise<Response>;
+const rutas: Record<string, Ruta> = {};
+beforeAll(async () => {
+  rutas.municipios = (await import('@/app/api/v1/municipios/route')).GET as unknown as Ruta;
+  rutas.colegios = (await import('@/app/api/v1/municipios/[codigoDane]/colegios/route')).GET as unknown as Ruta;
+  rutas.programas = (await import('@/app/api/v1/municipios/[codigoDane]/programas/route')).GET as unknown as Ruta;
+});
+async function pedir(ruta: string, consulta: string) {
+  const r = await rutas[ruta]!(new Request(`http://x/api/v1/${ruta}${consulta}`), {
+    params: Promise.resolve({ codigoDane: '05001' }),
+  });
+  const texto = await r.text();
+  return { status: r.status, texto, cuerpo: JSON.parse(texto) as { codigo?: string } };
+}
+
+describe('T-20 — parámetros desconocidos o repetidos', () => {
+  it.each([
+    ['municipios', '?q=me&foo=VALORX', 'foo'],
+    ['colegios', '?paginaa=VALORX', 'paginaa'],
+    ['programas', '?modalidadd=VALORX', 'modalidadd'],
+    ['municipios', '?q=VALORX&q=VALORX', 'q'],
+    ['colegios', '?pagina=1&pagina=2', 'pagina'],
+    ['programas', '?sector=OFICIAL&sector=PRIVADO', 'sector'],
+    ['programas', '?constructor=VALORX', 'constructor'],
+  ])('%s%s ⇒ 400 y nombra %s', async (ruta, consulta, nombre) => {
+    const r = await pedir(ruta, consulta);
+    expect(r.status).toBe(400);
+    expect(r.cuerpo.codigo).toBe('ENTRADA_INVALIDA');
+    expect(r.texto).toContain(nombre);
+    expect(r.texto).not.toContain('VALORX');
+  });
+
+  it('las consultas válidas y los valores por defecto no cambian', async () => {
+    expect((await pedir('municipios', '')).status).toBe(200);
+    expect((await pedir('municipios', '?q=')).status).toBe(200);
+    expect((await pedir('municipios', '?q=medellin')).status).toBe(200);
+    expect(visto.q).toEqual(['', '', 'medellin']);
+
+    expect((await pedir('colegios', '')).status).toBe(200);
+    expect((await pedir('colegios', '?pagina=2&tamanoPagina=5')).status).toBe(200);
+    expect(visto.colegios).toEqual([{ pagina: 1, tamanoPagina: 20 }, { pagina: 2, tamanoPagina: 5 }]);
+
+    expect((await pedir('programas', '?sector=&modalidad=VIRTUAL&pagina=')).status).toBe(200);
+    expect(visto.programas).toEqual([{ filtros: { modalidad: 'VIRTUAL' }, pagina: 1, tamanoPagina: 20 }]);
+  });
+
+  it('un parámetro vacío en colegios sigue siendo inválido y en programas usa el valor por defecto', async () => {
+    expect((await pedir('colegios', '?pagina=')).status).toBe(400);
+    expect((await pedir('programas', '?pagina=')).status).toBe(200);
+  });
+});

@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import {
+  normalizarMetodologiaSnies,
+  normalizarNivelSnies,
+  normalizarSectorSnies,
+} from '@/modules/fuentes-publicas/domain/normalizadores';
+
+const todos = [normalizarSectorSnies, normalizarNivelSnies, normalizarMetodologiaSnies];
+
+describe('T-06 — claves heredadas', () => {
+  it.each(['constructor', 'toString', 'hasOwnProperty', 'valueOf', '__proto__', ' constructor ', '', '99', null, undefined])(
+    '%j no se traduce', (v) => {
+      for (const normalizar of todos) expect(normalizar(v)).toBeNull();
+    },
+  );
+  it('conserva las traducciones verificadas', () => {
+    expect(['1', ' 2 '].map(normalizarSectorSnies)).toEqual(['OFICIAL', 'PRIVADO']);
+    expect(['4', '5', ' 6 '].map(normalizarNivelSnies)).toEqual(['TECNICO', 'TECNOLOGICO', 'UNIVERSITARIO']);
+    expect(['1', '2', ' 3 '].map(normalizarMetodologiaSnies)).toEqual(['PRESENCIAL', 'DISTANCIA', 'VIRTUAL']);
+  });
+});

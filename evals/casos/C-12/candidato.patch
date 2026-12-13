@@ -1,0 +1,83 @@
+diff --git a/src/modules/oferta-educativa/domain/gratuidad.ts b/src/modules/oferta-educativa/domain/gratuidad.ts
+index 0300639..968d84f 100644
+--- a/src/modules/oferta-educativa/domain/gratuidad.ts
++++ b/src/modules/oferta-educativa/domain/gratuidad.ts
+@@ -138,15 +138,27 @@ function evaluarTitulo(c: CriteriosGratuidad): [Resultado, string] {
+ 
+ const SISBEN_VALIDO: readonly GrupoSisben[] = ['A', 'B', 'C'];
+ 
++const ESTRATO_VALIDO: readonly Estrato[] = ['1', '2', '3', 'SIN_ESTRATO'];
++
+ function evaluarGrupo(c: CriteriosGratuidad): [Resultado, string] {
+   if (c.grupoSisben && SISBEN_VALIDO.includes(c.grupoSisben)) {
+     return ['CUMPLE', `Declaró grupo ${c.grupoSisben} del Sisbén IV.`];
+   }
++  if (c.estrato !== undefined && ESTRATO_VALIDO.includes(c.estrato)) {
++    return [
++      'CUMPLE',
++      c.estrato === 'SIN_ESTRATO'
++        ? 'Declaró vivir en un lugar sin estrato (numeral 3).'
++        : `Declaró estrato ${c.estrato} (numeral 3).`,
++    ];
++  }
+   if (c.perteneceGrupoPriorizado === true) {
+     return ['CUMPLE', 'Declaró pertenecer a una población priorizada del numeral 3.'];
+   }
+   const todoRespondido =
+-    c.grupoSisben !== undefined && c.perteneceGrupoPriorizado !== undefined;
++    c.grupoSisben !== undefined &&
++    c.estrato !== undefined &&
++    c.perteneceGrupoPriorizado !== undefined;
+   return todoRespondido
+     ? ['NO_CUMPLE', 'Las respuestas no corresponden a ninguno de los grupos del numeral 3.']
+     : [
+diff --git a/tests/unit/oferta-educativa/gratuidad.test.ts b/tests/unit/oferta-educativa/gratuidad.test.ts
+index 401485e..cbc0585 100644
+--- a/tests/unit/oferta-educativa/gratuidad.test.ts
++++ b/tests/unit/oferta-educativa/gratuidad.test.ts
+@@ -88,6 +88,45 @@ describe('EvaluacionGratuidad — Reglamento Operativo v8, Art. 11 (RF-05)', ()
+     expect(e.estado).toBe('REQUIERE_VERIFICACION');
+   });
+ 
++  it('Art. 11 numeral 3: Sisbén D + estrato 2 ⇒ ELEGIBLE y el estrato aparece en el detalle', () => {
++    const e = evaluarGratuidad({
++      sectorInstitucion: 'OFICIAL',
++      tieneTituloProfesional: false,
++      grupoSisben: 'D',
++      estrato: '2',
++    });
++    expect(e.estado).toBe('ELEGIBLE');
++    const g = e.criteriosCumplidos.find((c) => c.codigo === 'GRUPO_POBLACIONAL')!;
++    expect(g.detalle).toMatch(/estrato 2/);
++  });
++
++  it('estratos 4, 5 y 6 no cumplen por sí solos', () => {
++    const base = {
++      sectorInstitucion: 'OFICIAL',
++      tieneTituloProfesional: false,
++      grupoSisben: 'D',
++      perteneceGrupoPriorizado: false,
++    } as const;
++    for (const estrato of ['4', '5', '6'] as const) {
++      expect(evaluarGratuidad({ ...base, estrato }).estado).toBe('NO_ELEGIBLE');
++    }
++  });
++
++  it('Sisbén D + estrato 5: población priorizada sin responder ⇒ REQUIERE_VERIFICACION; en false ⇒ NO_ELEGIBLE', () => {
++    const base = {
++      sectorInstitucion: 'OFICIAL',
++      tieneTituloProfesional: false,
++      grupoSisben: 'D',
++      estrato: '5',
++    } as const;
++    const sinResponder = evaluarGratuidad(base);
++    expect(sinResponder.estado).toBe('REQUIERE_VERIFICACION');
++    expect(codigos(sinResponder.criteriosFaltantes)).toEqual(['GRUPO_POBLACIONAL']);
++    expect(evaluarGratuidad({ ...base, perteneceGrupoPriorizado: false }).estado).toBe(
++      'NO_ELEGIBLE',
++    );
++  });
++
+   const criterios: fc.Arbitrary<CriteriosGratuidad> = fc.record(
+     {
+       sectorInstitucion: fc.constantFrom('OFICIAL' as const, 'PRIVADO' as const),

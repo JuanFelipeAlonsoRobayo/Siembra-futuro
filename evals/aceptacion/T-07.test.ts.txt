@@ -1,0 +1,110 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  GeneradorConCache,
+  type EntradaGenerador,
+  type GeneradorExplicacion,
+  type SalidaGenerador,
+} from '@/modules/asistente-normativo';
+
+const TEXTO = 'ARTÍCULO 11. Todo varón colombiano está obligado a definir su situación militar.';
+const entrada: EntradaGenerador = {
+  tema: 'SITUACION_MILITAR',
+  nombreTema: 'Situación militar',
+  estado: 'ACTUAL',
+  fragmentos: [{ articulo: 'Artículo 11', texto: TEXTO }],
+};
+const SALIDA: SalidaGenerador = { resumenClaro: 'ok', citaLiteral: TEXTO };
+
+function controlado() {
+  const llamadas: { senal: AbortSignal; resolver: (s: SalidaGenerador) => void }[] = [];
+  const base: GeneradorExplicacion = {
+    modo: 'gemini',
+    generar: (_e, senal) =>
+      new Promise((resolver, rechazar) => {
+        llamadas.push({ senal, resolver });
+        senal.addEventListener('abort', () => rechazar(new Error('abortado')));
+      }),
+  };
+  return { cache: new GeneradorConCache(base), llamadas };
+}
+const respirar = () => new Promise((r) => setTimeout(r, 5));
+
+describe('T-07 — cancelación independiente', () => {
+  it.each(['primera', 'segunda'])('cancelar la %s no afecta a la otra', async (cual) => {
+    const { cache, llamadas } = controlado();
+    const a = new AbortController();
+    const b = new AbortController();
+    const pa = cache.generar(entrada, a.signal);
+    const pb = cache.generar(entrada, b.signal);
+    const [cancelada, viva, control] = cual === 'primera' ? [pa, pb, a] : [pb, pa, b];
+    const rechazo = expect(cancelada).rejects.toBeDefined();
+    control.abort();
+    await rechazo;
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0]!.senal.aborted).toBe(false);
+    llamadas[0]!.resolver(SALIDA);
+    await expect(viva).resolves.toEqual(SALIDA);
+  });
+
+  it('si todas se cancelan, aborta la llamada base y libera la entrada', async () => {
+    const { cache, llamadas } = controlado();
+    const a = new AbortController();
+    const b = new AbortController();
+    const esperas = Promise.allSettled([cache.generar(entrada, a.signal), cache.generar(entrada, b.signal)]);
+    a.abort();
+    b.abort();
+    expect((await esperas).map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    await respirar();
+    expect(llamadas[0]!.senal.aborted).toBe(true);
+    expect(cache.tamano).toBe(0);
+    const nueva = cache.generar(entrada, new AbortController().signal);
+    expect(llamadas).toHaveLength(2);
+    llamadas[1]!.resolver(SALIDA);
+    await expect(nueva).resolves.toEqual(SALIDA);
+  });
+
+  it('una nueva solicitud justo después de cancelar todas no hereda la cancelación', async () => {
+    const { cache, llamadas } = controlado();
+    const a = new AbortController();
+    const pa = cache.generar(entrada, a.signal).catch(() => 'cancelada');
+    a.abort();
+    const pb = cache.generar(entrada, new AbortController().signal);
+    expect(llamadas).toHaveLength(2);
+    llamadas[1]!.resolver(SALIDA);
+    await expect(pb).resolves.toEqual(SALIDA);
+    expect(await pa).toBe('cancelada');
+  });
+
+  it('una señal ya abortada rechaza sin llamar al generador', async () => {
+    const { cache, llamadas } = controlado();
+    await expect(cache.generar(entrada, AbortSignal.abort())).rejects.toBeDefined();
+    expect(llamadas).toHaveLength(0);
+    expect(cache.tamano).toBe(0);
+  });
+
+  it('cancelar después de terminar no daña la caché ni deja listeners', async () => {
+    const { cache, llamadas } = controlado();
+    const a = new AbortController();
+    const agregar = vi.spyOn(a.signal, 'addEventListener');
+    const quitar = vi.spyOn(a.signal, 'removeEventListener');
+    const p = cache.generar(entrada, a.signal);
+    llamadas[0]!.resolver(SALIDA);
+    await p;
+    await respirar();
+    expect(quitar.mock.calls.length).toBeGreaterThanOrEqual(agregar.mock.calls.length);
+    a.abort();
+    await respirar();
+    expect(cache.tamano).toBe(1);
+    await expect(cache.generar(entrada, new AbortController().signal)).resolves.toEqual(SALIDA);
+    expect(llamadas).toHaveLength(1);
+  });
+
+  it('no guarda una cita no literal', async () => {
+    const { cache, llamadas } = controlado();
+    const p = cache.generar(entrada, new AbortController().signal);
+    llamadas[0]!.resolver({ resumenClaro: 'x', citaLiteral: 'Una cita inventada que no aparece en la norma.' });
+    await p;
+    await respirar();
+    expect(cache.tamano).toBe(0);
+  });
+});

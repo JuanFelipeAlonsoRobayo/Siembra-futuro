@@ -1,0 +1,34 @@
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { describe, expect, it } from 'vitest';
+import { CatalogoMunicipiosDrizzle } from '@/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle';
+
+async function consulta(texto: string) {
+  let condicion: SQL | undefined;
+  const cadena = {
+    from: () => cadena,
+    where: (c: SQL) => ((condicion = c), cadena),
+    orderBy: () => cadena,
+    limit: async () => [],
+  };
+  const db = { select: () => cadena } as unknown as ConstructorParameters<typeof CatalogoMunicipiosDrizzle>[0];
+  await new CatalogoMunicipiosDrizzle(db).buscarPorNombre(texto, 20);
+  const { sql, params } = new PgDialect().sqlToQuery(condicion!);
+  return { sql, patron: params.find((p) => typeof p === 'string' && p.startsWith('%')) };
+}
+
+describe('T-17 — comodines de LIKE', () => {
+  it.each([
+    ['%%', '%\\%\\%%'],
+    ['a_b', '%a\\_b%'],
+    ['c\\d', '%c\\\\d%'],
+    ['\\%', '%\\\\\\%%'],
+    ['medellín', '%medellín%'],
+    ["' OR 1=1 --", "%' OR 1=1 --%"],
+    ['$&', '%$&%'],
+  ])('%j llega como %j', async (texto, esperado) => {
+    const { sql, patron } = await consulta(texto);
+    expect(patron).toBe(esperado);
+    expect(sql).not.toContain(texto);
+  });
+});

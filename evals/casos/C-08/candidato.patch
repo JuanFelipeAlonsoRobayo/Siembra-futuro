@@ -1,0 +1,59 @@
+diff --git a/src/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle.ts b/src/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle.ts
+index 5c0659e..c4ec7dc 100644
+--- a/src/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle.ts
++++ b/src/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle.ts
+@@ -2,6 +2,7 @@ import { asc, eq, sql } from 'drizzle-orm';
+ import { municipio } from '@/db/schema';
+ import type { BaseDatos } from '@/shared/infrastructure/db';
+ import type { CatalogoMunicipios, Municipio } from '../application/puertos';
++import { patronContiene } from './patron-busqueda';
+ 
+ const columnas = {
+   codigoDane: municipio.codigoDane,
+@@ -24,7 +25,7 @@ export class CatalogoMunicipiosDrizzle implements CatalogoMunicipios {
+ 
+   async buscarPorNombre(texto: string, limite: number): Promise<readonly Municipio[]> {
+     // Búsqueda sin tildes ni mayúsculas: "bogota" encuentra "BOGOTÁ, D.C.".
+-    const patron = `%${texto}%`;
++    const patron = patronContiene(texto);
+     return this.db
+       .select(columnas)
+       .from(municipio)
+diff --git a/src/modules/perfil-familiar/infrastructure/patron-busqueda.ts b/src/modules/perfil-familiar/infrastructure/patron-busqueda.ts
+new file mode 100644
+index 0000000..5420858
+--- /dev/null
++++ b/src/modules/perfil-familiar/infrastructure/patron-busqueda.ts
+@@ -0,0 +1,9 @@
++/**
++ * Construye el patrón LIKE de "contiene" para la búsqueda de municipios.
++ * Escapa con barra invertida (escape por defecto de PostgreSQL) los comodines
++ * `%` y `_` y la propia barra, de modo que el texto del usuario se busque literal.
++ * El patrón viaja siempre como parámetro de la consulta, nunca dentro del SQL.
++ */
++export function patronContiene(texto: string): string {
++  return `%${texto.replace(/[\\%_]/g, '\\$&')}%`;
++}
+diff --git a/tests/unit/perfil-familiar/patron-busqueda.test.ts b/tests/unit/perfil-familiar/patron-busqueda.test.ts
+new file mode 100644
+index 0000000..c7158d0
+--- /dev/null
++++ b/tests/unit/perfil-familiar/patron-busqueda.test.ts
+@@ -0,0 +1,17 @@
++import { describe, expect, it } from 'vitest';
++import { patronContiene } from '@/modules/perfil-familiar/infrastructure/patron-busqueda';
++
++describe('patronContiene (búsqueda de municipios)', () => {
++  it('escapa % _ y la barra invertida', () => {
++    expect(patronContiene('%%')).toBe('%\\%\\%%');
++    expect(patronContiene('a_b')).toBe('%a\\_b%');
++    expect(patronContiene('a\\b')).toBe('%a\\\\b%');
++  });
++
++  it.each(['Bogotá', "San Vicente d'Ávila", 'Cúcuta "centro"', 'medellin'])(
++    'deja intacto el texto normal "%s"',
++    (texto) => {
++      expect(patronContiene(texto)).toBe(`%${texto}%`);
++    },
++  );
++});

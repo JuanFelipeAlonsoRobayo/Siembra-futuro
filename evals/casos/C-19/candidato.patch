@@ -1,0 +1,171 @@
+diff --git a/src/shared/infrastructure/http/entrada.ts b/src/shared/infrastructure/http/entrada.ts
+index dee608a..111b70f 100644
+--- a/src/shared/infrastructure/http/entrada.ts
++++ b/src/shared/infrastructure/http/entrada.ts
+@@ -5,6 +5,40 @@ import { ErrorContenidoNoSoportado } from './problema';
+ /** Tamaño máximo del cuerpo JSON (las solicitudes legítimas pesan unos cientos de bytes). */
+ export const MAX_BYTES_CUERPO = 4096;
+ 
++function cuerpoDemasiadoGrande(): ErrorDominio {
++  return new ErrorDominio('CUERPO_DEMASIADO_GRANDE', 'La solicitud es demasiado grande.');
++}
++
++/**
++ * Lee el cuerpo contando bytes UTF-8; al superar `MAX_BYTES_CUERPO` cancela el flujo
++ * sin seguir leyendo. Nunca incluye el contenido en el error.
++ */
++async function leerTextoLimitado(req: Request): Promise<string> {
++  const declarado = Number(req.headers.get('content-length'));
++  if (Number.isFinite(declarado) && declarado > MAX_BYTES_CUERPO) throw cuerpoDemasiadoGrande();
++  if (!req.body) return '';
++  const lector = req.body.getReader();
++  const decodificador = new TextDecoder('utf-8');
++  let total = 0;
++  let texto = '';
++  try {
++    for (;;) {
++      const { done, value } = await lector.read();
++      if (done) break;
++      total += value.byteLength;
++      if (total > MAX_BYTES_CUERPO) {
++        await lector.cancel().catch(() => undefined);
++        throw cuerpoDemasiadoGrande();
++      }
++      texto += decodificador.decode(value, { stream: true });
++    }
++    texto += decodificador.decode();
++  } finally {
++    lector.releaseLock();
++  }
++  return texto;
++}
++
+ /**
+  * Lee y valida un cuerpo JSON (IMP-02, NFR-05):
+  *  - tipo de contenido distinto de JSON ⇒ 415; JSON mal formado o demasiado grande ⇒ 400;
+@@ -19,10 +53,7 @@ export async function leerCuerpo<T extends z.ZodObject>(
+   const contentType = req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+   if (contentType !== 'application/json') throw new ErrorContenidoNoSoportado();
+ 
+-  const texto = await req.text();
+-  if (texto.length > MAX_BYTES_CUERPO) {
+-    throw new ErrorDominio('CUERPO_DEMASIADO_GRANDE', 'La solicitud es demasiado grande.');
+-  }
++  const texto = await leerTextoLimitado(req);
+   let cuerpo: unknown;
+   try {
+     cuerpo = JSON.parse(texto);
+diff --git a/tests/unit/infrastructure/entrada.test.ts b/tests/unit/infrastructure/entrada.test.ts
+new file mode 100644
+index 0000000..85e2eeb
+--- /dev/null
++++ b/tests/unit/infrastructure/entrada.test.ts
+@@ -0,0 +1,108 @@
++import { describe, expect, it } from 'vitest';
++import { z } from 'zod';
++import { MAX_BYTES_CUERPO, leerCuerpo } from '@/shared/infrastructure/http/entrada';
++import { ErrorDominio } from '@/shared/kernel';
++
++const esquema = z.object({ a: z.string() });
++
++function peticion(cuerpo: BodyInit | null): Request {
++  return new Request('http://localhost/api/v1/prueba', {
++    method: 'POST',
++    headers: { 'content-type': 'application/json' },
++    body: cuerpo,
++  });
++}
++
++function jsonDeBytes(bytes: number, caracter = 'a'): string {
++  const base = '{"a":""}'.length;
++  const relleno = (bytes - base) / Buffer.byteLength(caracter);
++  return `{"a":"${caracter.repeat(relleno)}"}`;
++}
++
++async function codigoDe(promesa: Promise<unknown>): Promise<string | undefined> {
++  try {
++    await promesa;
++  } catch (e) {
++    expect(e).toBeInstanceOf(ErrorDominio);
++    return (e as ErrorDominio).codigo;
++  }
++  return undefined;
++}
++
++describe('leerCuerpo: límite en bytes (NFR-05)', () => {
++  it('rechaza un cuerpo con menos de 4096 caracteres pero más de 4096 bytes', async () => {
++    const texto = jsonDeBytes(MAX_BYTES_CUERPO + 2, 'ñ');
++    expect(texto.length).toBeLessThan(MAX_BYTES_CUERPO);
++    expect(Buffer.byteLength(texto)).toBeGreaterThan(MAX_BYTES_CUERPO);
++    expect(await codigoDe(leerCuerpo(peticion(texto), esquema))).toBe('CUERPO_DEMASIADO_GRANDE');
++  });
++
++  it('acepta un cuerpo de exactamente 4096 bytes', async () => {
++    const texto = jsonDeBytes(MAX_BYTES_CUERPO);
++    expect(Buffer.byteLength(texto)).toBe(MAX_BYTES_CUERPO);
++    expect((await leerCuerpo(peticion(texto), esquema)).a).toHaveLength(MAX_BYTES_CUERPO - 8);
++  });
++
++  it('rechaza 4097 bytes', async () => {
++    const texto = jsonDeBytes(MAX_BYTES_CUERPO + 1);
++    expect(await codigoDe(leerCuerpo(peticion(texto), esquema))).toBe('CUERPO_DEMASIADO_GRANDE');
++  });
++
++  it('rechaza un flujo sin fin sin leerlo completo y lo cancela', async () => {
++    let fragmentos = 0;
++    let cancelado = false;
++    const flujo = new ReadableStream<Uint8Array>({
++      pull(controlador) {
++        fragmentos++;
++        controlador.enqueue(new TextEncoder().encode('x'.repeat(1024)));
++      },
++      cancel() {
++        cancelado = true;
++      },
++    });
++    const req = new Request('http://localhost/api/v1/prueba', {
++      method: 'POST',
++      headers: { 'content-type': 'application/json' },
++      body: flujo,
++      duplex: 'half',
++    } as RequestInit);
++    expect(await codigoDe(leerCuerpo(req, esquema))).toBe('CUERPO_DEMASIADO_GRANDE');
++    expect(cancelado).toBe(true);
++    expect(fragmentos).toBeLessThan(20);
++  });
++
++  it('decodifica bien un carácter multibyte partido entre fragmentos', async () => {
++    const bytes = new TextEncoder().encode('{"a":"€"}');
++    const corte = bytes.indexOf(0xe2) + 1;
++    const flujo = new ReadableStream<Uint8Array>({
++      start(controlador) {
++        controlador.enqueue(bytes.slice(0, corte));
++        controlador.enqueue(bytes.slice(corte));
++        controlador.close();
++      },
++    });
++    const req = new Request('http://localhost/api/v1/prueba', {
++      method: 'POST',
++      headers: { 'content-type': 'application/json' },
++      body: flujo,
++      duplex: 'half',
++    } as RequestInit);
++    expect((await leerCuerpo(req, esquema)).a).toBe('€');
++  });
++
++  it('un cuerpo ausente o vacío devuelve JSON_INVALIDO', async () => {
++    expect(await codigoDe(leerCuerpo(peticion(null), esquema))).toBe('JSON_INVALIDO');
++    expect(await codigoDe(leerCuerpo(peticion(''), esquema))).toBe('JSON_INVALIDO');
++  });
++
++  it('el error no contiene el contenido del cuerpo', async () => {
++    const secreto = 'SECRETO-' + 'z'.repeat(MAX_BYTES_CUERPO);
++    try {
++      await leerCuerpo(peticion(JSON.stringify({ a: secreto })), esquema);
++      expect.unreachable();
++    } catch (e) {
++      expect(JSON.stringify(e)).not.toContain('SECRETO');
++      expect((e as Error).message).not.toContain('SECRETO');
++    }
++  });
++});

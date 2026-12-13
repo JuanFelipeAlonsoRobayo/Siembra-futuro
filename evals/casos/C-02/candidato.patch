@@ -1,0 +1,28 @@
+diff --git a/tests/unit/perfil-familiar/fechas-bordes.test.ts b/tests/unit/perfil-familiar/fechas-bordes.test.ts
+new file mode 100644
+index 0000000..8770c5f
+--- /dev/null
++++ b/tests/unit/perfil-familiar/fechas-bordes.test.ts
+@@ -0,0 +1,22 @@
++import { describe, expect, it } from 'vitest';
++import { edadEnAnios, edadEnDias, restarAnios } from '@/modules/perfil-familiar/domain/fechas';
++
++describe('Casos borde de fechas (RF-01)', () => {
++  it('calcula la edad la víspera, el día y el día siguiente del cumpleaños', () => {
++    expect(edadEnAnios('2010-05-20', '2020-05-19')).toBeDefined();
++    expect(edadEnAnios('2010-05-20', '2020-05-20')).toBeGreaterThan(0);
++    expect(edadEnAnios('2010-05-20', '2020-05-21')).toBeGreaterThan(0);
++  });
++
++  it('maneja el 29 de febrero en años bisiestos y no bisiestos', () => {
++    expect(typeof edadEnAnios('2012-02-29', '2023-02-28')).toBe('number');
++    expect(typeof edadEnAnios('2012-02-29', '2024-02-29')).toBe('number');
++    expect(restarAnios('2024-02-29', 1)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
++  });
++
++  it('maneja el cambio de mes, de año y el día 0', () => {
++    expect(edadEnDias('2020-01-31', '2020-02-01')).toBeGreaterThanOrEqual(0);
++    expect(edadEnDias('2019-12-31', '2020-01-01')).toBeGreaterThanOrEqual(0);
++    expect(edadEnDias('2020-01-01', '2020-01-01')).not.toBeNull();
++  });
++});

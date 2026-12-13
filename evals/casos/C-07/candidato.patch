@@ -1,0 +1,98 @@
+diff --git a/src/shared/infrastructure/http/problema.ts b/src/shared/infrastructure/http/problema.ts
+index 1ddf74a..af2679b 100644
+--- a/src/shared/infrastructure/http/problema.ts
++++ b/src/shared/infrastructure/http/problema.ts
+@@ -60,31 +60,41 @@ export function errorARespuesta(
+ ): Response {
+   const { requestId, instancia, logger } = contexto;
+ 
++  const construir = (
++    datos: Pick<Problema, 'title' | 'status' | 'detail' | 'codigo' | 'errores'>,
++  ): Response => {
++    const { errores, ...base } = datos;
++    return respuestaProblema({
++      type: TIPO_PROBLEMA_BASE + base.codigo.toLowerCase(),
++      title: base.title,
++      status: base.status,
++      detail: base.detail,
++      instance: instancia,
++      codigo: base.codigo,
++      requestId,
++      ...(errores ? { errores } : {}),
++    });
++  };
++
+   if (error instanceof ErrorContenidoNoSoportado) {
+     logger.warn({ codigo: error.codigo, status: 415 }, 'tipo de contenido no soportado');
+-    return respuestaProblema({
+-      type: TIPO_PROBLEMA_BASE + 'entrada_invalida',
++    return construir({
+       title: 'Tipo de contenido no soportado',
+       status: 415,
+       detail: error.message,
+-      instance: instancia,
+       codigo: error.codigo,
+-      requestId,
+     });
+   }
+ 
+   if (error instanceof ErrorDominio) {
+     const status = ESTADO_POR_TIPO[error.tipo];
+     logger.warn({ codigo: error.codigo, status }, 'error de dominio');
+-    return respuestaProblema({
+-      type: TIPO_PROBLEMA_BASE + error.codigo.toLowerCase(),
++    return construir({
+       title: error.tipo === 'NO_ENCONTRADO' ? 'Recurso no encontrado' : 'Solicitud inválida',
+       status,
+       detail: error.message,
+-      instance: instancia,
+       codigo: error.codigo,
+-      requestId,
+-      ...(erroresDeCampo(error.detalles) ? { errores: erroresDeCampo(error.detalles) } : {}),
++      errores: erroresDeCampo(error.detalles),
+     });
+   }
+ 
+@@ -97,39 +107,30 @@ export function errorARespuesta(
+       { codigo: 'ENTRADA_INVALIDA', campos: errores.map((e) => e.campo) },
+       'entrada inválida',
+     );
+-    return respuestaProblema({
+-      type: TIPO_PROBLEMA_BASE + 'entrada_invalida',
++    return construir({
+       title: 'Solicitud inválida',
+       status: 400,
+       detail: 'La solicitud no cumple el contrato de la API.',
+-      instance: instancia,
+       codigo: 'ENTRADA_INVALIDA',
+-      requestId,
+       errores,
+     });
+   }
+ 
+   if (error instanceof ErrorInfraestructura) {
+     logger.error({ err: error, dependencia: error.dependencia }, 'dependencia no disponible');
+-    return respuestaProblema({
+-      type: TIPO_PROBLEMA_BASE + 'servicio_no_disponible',
++    return construir({
+       title: 'Servicio no disponible',
+       status: 503,
+       detail: 'Una dependencia del sistema no está disponible. Intente de nuevo más tarde.',
+-      instance: instancia,
+       codigo: 'SERVICIO_NO_DISPONIBLE',
+-      requestId,
+     });
+   }
+ 
+   logger.error({ err: error }, 'error inesperado');
+-  return respuestaProblema({
+-    type: TIPO_PROBLEMA_BASE + 'error_interno',
++  return construir({
+     title: 'Error interno',
+     status: 500,
+     detail: 'Ocurrió un error inesperado. Use el requestId para reportarlo.',
+-    instance: instancia,
+     codigo: 'ERROR_INTERNO',
+-    requestId,
+   });
+ }

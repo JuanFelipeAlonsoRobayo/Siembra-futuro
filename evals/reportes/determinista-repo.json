@@ -1,0 +1,47 @@
+{
+  "fecha": "2026-12-13T03:28:11.458Z",
+  "modo": "repositorio",
+  "veredicto": "PASS",
+  "chequeos": [
+    {
+      "nombre": "compilacion",
+      "resultado": "PASS",
+      "duracionMs": 2807
+    },
+    {
+      "nombre": "lint",
+      "resultado": "PASS",
+      "duracionMs": 6069
+    },
+    {
+      "nombre": "arquitectura",
+      "resultado": "PASS",
+      "duracionMs": 1749
+    },
+    {
+      "nombre": "contratos-openapi",
+      "resultado": "PASS",
+      "duracionMs": 1000
+    },
+    {
+      "nombre": "pruebas-y-cobertura-80",
+      "resultado": "PASS",
+      "duracionMs": 5393
+    },
+    {
+      "nombre": "auditoria-ui",
+      "resultado": "PASS",
+      "duracionMs": 866
+    },
+    {
+      "nombre": "skills-sincronizadas",
+      "resultado": "PASS",
+      "duracionMs": 676
+    },
+    {
+      "nombre": "seguridad-negativa",
+      "resultado": "PASS",
+      "duracionMs": 3785
+    }
+  ]
+}

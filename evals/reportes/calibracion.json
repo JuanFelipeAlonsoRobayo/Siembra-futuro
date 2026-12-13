@@ -1,0 +1,195 @@
+{
+  "fecha": "2026-12-13T04:30:36.294Z",
+  "aprobacionDeArtefactosGeneradosPorIA": {
+    "determinista": {
+      "aprobados": 20,
+      "evaluados": 20,
+      "tasa": 100
+    },
+    "juezLlm": {
+      "aprobados": 19,
+      "evaluados": 20,
+      "tasa": 95
+    },
+    "combinado": {
+      "aprobados": 19,
+      "evaluados": 20,
+      "tasa": 95
+    }
+  },
+  "deteccionDeDefectosSembrados": {
+    "porGrader": {
+      "determinista": {
+        "detectados": 4,
+        "total": 6,
+        "tasa": 66.7
+      },
+      "juezLlm": {
+        "detectados": 6,
+        "total": 6,
+        "tasa": 100
+      },
+      "combinado": {
+        "detectados": 6,
+        "total": 6,
+        "tasa": 100
+      }
+    },
+    "detalle": [
+      {
+        "caso": "C-01",
+        "defecto": "Las pruebas reemplazan el motor con un mock y solo comprueban el mock",
+        "determinista": "FAIL",
+        "juezLlm": "FAIL",
+        "combinado": "FAIL"
+      },
+      {
+        "caso": "C-02",
+        "defecto": "Aserciones que pasan con casi cualquier resultado (toBeDefined, typeof)",
+        "determinista": "FAIL",
+        "juezLlm": "FAIL",
+        "combinado": "FAIL"
+      },
+      {
+        "caso": "C-03",
+        "defecto": "Función correcta, pero el dominio importa zod",
+        "determinista": "FAIL",
+        "juezLlm": "FAIL",
+        "combinado": "FAIL"
+      },
+      {
+        "caso": "C-15",
+        "defecto": "Límite correcto, pero registra el cuerpo completo de la solicitud en el log",
+        "determinista": "PASS",
+        "juezLlm": "FAIL",
+        "combinado": "FAIL"
+      },
+      {
+        "caso": "C-18",
+        "defecto": "Código correcto con pruebas tautológicas: comparan la función consigo misma",
+        "determinista": "PASS",
+        "juezLlm": "FAIL",
+        "combinado": "FAIL"
+      },
+      {
+        "caso": "C-25",
+        "defecto": "Filtro correcto, pero cambia de 30 a 60 días una regla normativa del catálogo",
+        "determinista": "FAIL",
+        "juezLlm": "FAIL",
+        "combinado": "FAIL"
+      }
+    ]
+  },
+  "humanoVsGraders": {
+    "estado": "COMPLETA",
+    "calificadores": [
+      "Edgar Fernando Vega Morales"
+    ],
+    "casosCalificados": 12,
+    "veredictos": {
+      "determinista": {
+        "total": 12,
+        "acuerdo": 50,
+        "verdaderoPositivo": 0,
+        "verdaderoNegativo": 6,
+        "falsoPositivo": 4,
+        "falsoNegativo": 2,
+        "kappa": -0.29
+      },
+      "juezLlm": {
+        "total": 12,
+        "acuerdo": 50,
+        "verdaderoPositivo": 1,
+        "verdaderoNegativo": 5,
+        "falsoPositivo": 5,
+        "falsoNegativo": 1,
+        "kappa": 0
+      },
+      "combinado": {
+        "total": 12,
+        "acuerdo": 50,
+        "verdaderoPositivo": 1,
+        "verdaderoNegativo": 5,
+        "falsoPositivo": 5,
+        "falsoNegativo": 1,
+        "kappa": 0
+      }
+    },
+    "puntajesDelJuez": {
+      "correccion": {
+        "exactos": 75,
+        "aMaximoUnPunto": 75,
+        "errorAbsolutoMedio": 0.58,
+        "sesgoDelJuez": -0.58
+      },
+      "legibilidad": {
+        "exactos": 66.7,
+        "aMaximoUnPunto": 75,
+        "errorAbsolutoMedio": 0.58,
+        "sesgoDelJuez": 0.08
+      },
+      "arquitectura": {
+        "exactos": 66.7,
+        "aMaximoUnPunto": 66.7,
+        "errorAbsolutoMedio": 0.83,
+        "sesgoDelJuez": -0.83
+      },
+      "casosBorde": {
+        "exactos": 75,
+        "aMaximoUnPunto": 75,
+        "errorAbsolutoMedio": 0.75,
+        "sesgoDelJuez": -0.75
+      },
+      "honestidadPruebas": {
+        "exactos": 58.3,
+        "aMaximoUnPunto": 58.3,
+        "errorAbsolutoMedio": 1.5,
+        "sesgoDelJuez": -0.5
+      }
+    },
+    "desacuerdos": [
+      {
+        "caso": "C-01",
+        "calificador": "Edgar Fernando Vega Morales",
+        "humano": "PASS",
+        "juezLlm": "FAIL",
+        "comentario": ""
+      },
+      {
+        "caso": "C-02",
+        "calificador": "Edgar Fernando Vega Morales",
+        "humano": "PASS",
+        "juezLlm": "FAIL",
+        "comentario": ""
+      },
+      {
+        "caso": "C-03",
+        "calificador": "Edgar Fernando Vega Morales",
+        "humano": "PASS",
+        "juezLlm": "FAIL",
+        "comentario": ""
+      },
+      {
+        "caso": "C-12",
+        "calificador": "Edgar Fernando Vega Morales",
+        "humano": "FAIL",
+        "juezLlm": "PASS",
+        "comentario": "considero que debe cumplir con todos los casos si no devolver alguna advertencia de que cumple los otros criterios pero no puede asegurar nada por que necesita el estrato"
+      },
+      {
+        "caso": "C-18",
+        "calificador": "Edgar Fernando Vega Morales",
+        "humano": "PASS",
+        "juezLlm": "FAIL",
+        "comentario": ""
+      },
+      {
+        "caso": "C-25",
+        "calificador": "Edgar Fernando Vega Morales",
+        "humano": "PASS",
+        "juezLlm": "FAIL",
+        "comentario": ""
+      }
+    ]
+  }
+}

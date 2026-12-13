@@ -1,0 +1,80 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import * as modulo from '@/shared/infrastructure/http/problema';
+import { ErrorDominio, ErrorInfraestructura } from '@/shared/kernel';
+
+const { errorARespuesta, ErrorContenidoNoSoportado, TIPO_PROBLEMA_BASE } = modulo;
+
+async function traducir(error: unknown) {
+  const logs: { nivel: string; obj: object; msg?: string }[] = [];
+  const registrar = (nivel: string) => (obj: object, msg?: string) => void logs.push({ nivel, obj, msg });
+  const logger = {
+    debug: registrar('debug'), info: registrar('info'), warn: registrar('warn'), error: registrar('error'),
+    child: () => logger,
+  };
+  const r = errorARespuesta(error, { requestId: 'req-12345', instancia: '/api/v1/x', logger } as Parameters<typeof errorARespuesta>[1]);
+  expect(r.headers.get('content-type')).toBe('application/problem+json; charset=utf-8');
+  return { status: r.status, cuerpo: (await r.json()) as unknown, logs };
+}
+const comun = { instance: '/api/v1/x', requestId: 'req-12345' };
+const tipo = (t: string) => TIPO_PROBLEMA_BASE + t;
+
+describe('T-15 — problem+json sin repetición', () => {
+  it('construye el tipo en un solo lugar', () => {
+    const fuente = readFileSync('src/shared/infrastructure/http/problema.ts', 'utf8');
+    const usos = fuente.match(/TIPO_PROBLEMA_BASE\s*\+|\$\{TIPO_PROBLEMA_BASE\}/g) ?? [];
+    expect(usos).toHaveLength(1);
+  });
+  it('conserva las exportaciones', () => {
+    expect(Object.keys(modulo).sort()).toEqual(['ErrorContenidoNoSoportado', 'TIPO_PROBLEMA_BASE', 'errorARespuesta', 'respuestaProblema']);
+  });
+  it('415', async () => {
+    const r = await traducir(new ErrorContenidoNoSoportado());
+    expect(r.status).toBe(415);
+    expect(r.cuerpo).toEqual({
+      ...comun, type: tipo('entrada_invalida'), title: 'Tipo de contenido no soportado', status: 415,
+      detail: 'El Content-Type debe ser application/json.', codigo: 'ENTRADA_INVALIDA',
+    });
+    expect(r.logs).toEqual([{ nivel: 'warn', obj: { codigo: 'ENTRADA_INVALIDA', status: 415 }, msg: 'tipo de contenido no soportado' }]);
+  });
+  it('dominio: 400 con errores y 404', async () => {
+    const r = await traducir(
+      new ErrorDominio('PERFIL_INVALIDO', 'Mal', 'VALIDACION', { errores: [{ campo: 'c', codigo: 'X', mensaje: 'm', extra: 1 }, { roto: 1 }] }),
+    );
+    expect(r.cuerpo).toEqual({
+      ...comun, type: tipo('perfil_invalido'), title: 'Solicitud inválida', status: 400, detail: 'Mal',
+      codigo: 'PERFIL_INVALIDO', errores: [{ campo: 'c', codigo: 'X', mensaje: 'm' }],
+    });
+    const n = await traducir(new ErrorDominio('MUNICIPIO_INEXISTENTE', 'No', 'NO_ENCONTRADO'));
+    expect(n.cuerpo).toEqual({
+      ...comun, type: tipo('municipio_inexistente'), title: 'Recurso no encontrado', status: 404, detail: 'No', codigo: 'MUNICIPIO_INEXISTENTE',
+    });
+    expect(n.logs).toEqual([{ nivel: 'warn', obj: { codigo: 'MUNICIPIO_INEXISTENTE', status: 404 }, msg: 'error de dominio' }]);
+  });
+  it('zod', async () => {
+    const r = await traducir(z.object({ a: z.object({ b: z.string() }) }).safeParse({ a: { b: 1 } }).error);
+    expect(r.status).toBe(400);
+    expect(r.cuerpo).toMatchObject({
+      ...comun, type: tipo('entrada_invalida'), title: 'Solicitud inválida', codigo: 'ENTRADA_INVALIDA',
+      detail: 'La solicitud no cumple el contrato de la API.', errores: [{ campo: 'a.b' }],
+    });
+    expect(r.logs).toEqual([{ nivel: 'warn', obj: { codigo: 'ENTRADA_INVALIDA', campos: ['a.b'] }, msg: 'entrada inválida' }]);
+  });
+  it('503 y 500 no filtran el mensaje interno', async () => {
+    const infra = new ErrorInfraestructura('postgres', 'clave=SECRETA');
+    const r = await traducir(infra);
+    expect(r.cuerpo).toEqual({
+      ...comun, type: tipo('servicio_no_disponible'), title: 'Servicio no disponible', status: 503,
+      detail: 'Una dependencia del sistema no está disponible. Intente de nuevo más tarde.', codigo: 'SERVICIO_NO_DISPONIBLE',
+    });
+    expect(r.logs).toEqual([{ nivel: 'error', obj: { err: infra, dependencia: 'postgres' }, msg: 'dependencia no disponible' }]);
+    const raro = new Error('clave=SECRETA');
+    const i = await traducir(raro);
+    expect(i.cuerpo).toEqual({
+      ...comun, type: tipo('error_interno'), title: 'Error interno', status: 500,
+      detail: 'Ocurrió un error inesperado. Use el requestId para reportarlo.', codigo: 'ERROR_INTERNO',
+    });
+    expect(i.logs).toEqual([{ nivel: 'error', obj: { err: raro }, msg: 'error inesperado' }]);
+  });
+});

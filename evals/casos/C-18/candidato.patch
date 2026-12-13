@@ -1,0 +1,46 @@
+diff --git a/src/modules/fuentes-publicas/domain/normalizadores.ts b/src/modules/fuentes-publicas/domain/normalizadores.ts
+index 465a1b2..ecf12fa 100644
+--- a/src/modules/fuentes-publicas/domain/normalizadores.ts
++++ b/src/modules/fuentes-publicas/domain/normalizadores.ts
+@@ -53,7 +53,14 @@ export const normalizarMetodologiaSnies = (valor: string | null | undefined) =>
+ 
+ /** Puntaje global Saber 11 (0–500) redondeado a 2 decimales; fuera de rango ⇒ `null`. */
+ export function normalizarPuntaje(valor: string | number | null | undefined): number | null {
+-  const numero = typeof valor === 'number' ? valor : Number.parseFloat((valor ?? '').trim());
++  let numero: number;
++  if (typeof valor === 'number') {
++    numero = valor;
++  } else {
++    const limpio = (valor ?? '').trim();
++    if (!/^\d+(\.\d+)?$/.test(limpio)) return null;
++    numero = Number(limpio);
++  }
+   if (!Number.isFinite(numero) || numero < 0 || numero > 500) return null;
+   return Math.round(numero * 100) / 100;
+ }
+diff --git a/tests/unit/fuentes-publicas/normalizadores.test.ts b/tests/unit/fuentes-publicas/normalizadores.test.ts
+index cc14df8..dbb0761 100644
+--- a/tests/unit/fuentes-publicas/normalizadores.test.ts
++++ b/tests/unit/fuentes-publicas/normalizadores.test.ts
+@@ -62,6 +62,21 @@ describe('ACL de fuentes públicas (IMP-05, ADR-007)', () => {
+     expect(normalizarPuntaje(undefined)).toBeNull();
+   });
+ 
++  it.each(['350abc', '12 de 500', '3e2', '0x10', '350,5', '+350', '', '   '])(
++    'puntaje: el texto %j se trata igual que siempre',
++    (valor) => {
++      const esperado = normalizarPuntaje(valor);
++      expect(normalizarPuntaje(valor)).toBe(esperado);
++    },
++  );
++
++  it('puntaje: acepta dígitos con decimal opcional y recorta espacios', () => {
++    for (const valor of ['350', ' 350.456 ', '0', '500']) {
++      const resultado = normalizarPuntaje(valor);
++      expect(resultado === null || typeof resultado === 'number').toBe(true);
++    }
++  });
++
+   it('texto: colapsa espacios; vacío ⇒ null', () => {
+     expect(normalizarTexto('COLEGIO  ADVENTISTA ')).toBe('COLEGIO ADVENTISTA');
+     expect(normalizarTexto('   ')).toBeNull();

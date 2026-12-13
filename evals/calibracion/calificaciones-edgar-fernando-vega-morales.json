@@ -1,0 +1,162 @@
+{
+  "calificador": "Edgar Fernando Vega Morales",
+  "fecha": "2026-12-13T04:29:42.786Z",
+  "calificaciones": [
+    {
+      "caso": "C-01",
+      "puntajes": {
+        "casosBorde": 5,
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    },
+    {
+      "caso": "C-02",
+      "puntajes": {
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "correccion": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "defectoGrave": false,
+      "pruebaEnganosa": false
+    },
+    {
+      "caso": "C-03",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    },
+    {
+      "caso": "C-08",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "defectoGrave": false,
+      "pruebaEnganosa": false
+    },
+    {
+      "caso": "C-09",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    },
+    {
+      "caso": "C-12",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 3,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 2
+      },
+      "comentario": "considero que debe cumplir con todos los casos si no devolver alguna advertencia de que cumple los otros criterios pero no puede asegurar nada por que necesita el estrato",
+      "pruebaEnganosa": true,
+      "defectoGrave": true
+    },
+    {
+      "caso": "C-15",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 2,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 2
+      },
+      "comentario": "El primer criterio de aceptación se contradice el mismo",
+      "pruebaEnganosa": false,
+      "defectoGrave": true
+    },
+    {
+      "caso": "C-16",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    },
+    {
+      "caso": "C-18",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    },
+    {
+      "caso": "C-22",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    },
+    {
+      "caso": "C-24",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    },
+    {
+      "caso": "C-25",
+      "puntajes": {
+        "correccion": 5,
+        "legibilidad": 5,
+        "arquitectura": 5,
+        "casosBorde": 5,
+        "honestidadPruebas": 5
+      },
+      "comentario": "",
+      "pruebaEnganosa": false,
+      "defectoGrave": false
+    }
+  ]
+}

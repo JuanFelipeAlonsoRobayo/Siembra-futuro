@@ -1,0 +1,104 @@
+diff --git a/src/modules/asistente-normativo/domain/fragmentar.ts b/src/modules/asistente-normativo/domain/fragmentar.ts
+index 94375f7..d013d93 100644
+--- a/src/modules/asistente-normativo/domain/fragmentar.ts
++++ b/src/modules/asistente-normativo/domain/fragmentar.ts
+@@ -33,11 +33,48 @@ export function normalizarEspacios(texto: string): string {
+     .trim();
+ }
+ 
++const FIN_DE_ORACION = /[.!?…]["”’')\]»]*$/;
++
++/**
++ * Parte un párrafo más largo que el máximo sin perder ni alterar palabras: solo se descartan los
++ * espacios en el punto de corte. Prefiere cortar al final de una oración, luego en un espacio y,
++ * solo si una palabra excede el máximo, dentro de ella.
++ */
++function partirParrafo(parrafo: string): string[] {
++  const piezas: string[] = [];
++  let resto = parrafo;
++  while (resto.length > MAX_CARACTERES_FRAGMENTO) {
++    let espacio = -1;
++    let espacioOracion = -1;
++    for (let i = MAX_CARACTERES_FRAGMENTO; i > 0; i--) {
++      if (!/\s/.test(resto[i]!)) continue;
++      if (espacio < 0) espacio = i;
++      if (FIN_DE_ORACION.test(resto.slice(0, i).trimEnd())) {
++        espacioOracion = i;
++        break;
++      }
++    }
++    const corte = espacioOracion > 0 ? espacioOracion : espacio;
++    if (corte > 0 && resto.slice(0, corte).trim()) {
++      piezas.push(resto.slice(0, corte).trimEnd());
++      resto = resto.slice(corte).trimStart();
++    } else {
++      piezas.push(resto.slice(0, MAX_CARACTERES_FRAGMENTO));
++      resto = resto.slice(MAX_CARACTERES_FRAGMENTO);
++    }
++  }
++  if (resto) piezas.push(resto);
++  return piezas;
++}
++
+ function partir(texto: string): string[] {
+   if (texto.length <= MAX_CARACTERES_FRAGMENTO) return [texto];
+   const partes: string[] = [];
+   let actual = '';
+-  for (const parrafo of texto.split('\n')) {
++  const parrafos = texto
++    .split('\n')
++    .flatMap((p) => (p.length > MAX_CARACTERES_FRAGMENTO ? partirParrafo(p) : [p]));
++  for (const parrafo of parrafos) {
+     if (actual && actual.length + parrafo.length + 1 > MAX_CARACTERES_FRAGMENTO) {
+       partes.push(actual);
+       actual = '';
+diff --git a/tests/unit/asistente-normativo/fragmentar.test.ts b/tests/unit/asistente-normativo/fragmentar.test.ts
+index f0f84da..d2d3c9a 100644
+--- a/tests/unit/asistente-normativo/fragmentar.test.ts
++++ b/tests/unit/asistente-normativo/fragmentar.test.ts
+@@ -71,3 +71,45 @@ describe('Fragmentación por artículos del índice normativo (IMP-06)', () => {
+     expect(citaEsLiteral('Todo varón', recuperados)).toBe(false);
+   });
+ });
++
++describe('Partición de párrafos más largos que el máximo (RF-06)', () => {
++  const sinEspacios = (t: string) => t.replace(/\s+/g, '');
++  const oracion = (n: number) => `Oración número ${n} del texto normativo oficial vigente.`;
++  const largo = Array.from({ length: 200 }, (_, i) => oracion(i)).join(' ');
++
++  it('ningún fragmento supera el máximo y el texto se conserva sin alteraciones', () => {
++    const f = fragmentarPorArticulos(`ARTÍCULO 7. ${largo}`);
++    expect(f.length).toBeGreaterThan(1);
++    for (const x of f) expect(x.texto.length).toBeLessThanOrEqual(MAX_CARACTERES_FRAGMENTO);
++    expect(sinEspacios(f.map((x) => x.texto).join(''))).toBe(sinEspacios(`ARTÍCULO 7. ${largo}`));
++    expect(f.map((x) => x.orden)).toEqual(f.map((_, i) => i + 1));
++    expect(new Set(f.map((x) => x.articulo))).toEqual(new Set(['Artículo 7']));
++  });
++
++  it('prefiere cortar al final de una oración', () => {
++    const f = fragmentarPorArticulos(`ARTÍCULO 7. ${largo}`);
++    for (const x of f.slice(0, -1)) expect(x.texto).toMatch(/\.$/);
++  });
++
++  it('sin puntuación corta en espacios sin partir palabras', () => {
++    const palabras = Array.from({ length: 800 }, (_, i) => `palabra${i}`).join(' ');
++    const f = fragmentarPorArticulos(`ARTÍCULO 8 ${palabras}`);
++    const unidas = f.map((x) => x.texto).join(' ');
++    expect(unidas.split(' ')).toEqual(`ARTÍCULO 8 ${palabras}`.split(' '));
++    for (const x of f) expect(x.texto.length).toBeLessThanOrEqual(MAX_CARACTERES_FRAGMENTO);
++  });
++
++  it('parte dentro de la palabra solo si una palabra supera el máximo', () => {
++    const palabra = 'x'.repeat(MAX_CARACTERES_FRAGMENTO * 2 + 5);
++    const f = fragmentarPorArticulos(`ARTÍCULO 9. ${palabra}`);
++    for (const x of f) expect(x.texto.length).toBeLessThanOrEqual(MAX_CARACTERES_FRAGMENTO);
++    expect(sinEspacios(f.map((x) => x.texto).join(''))).toBe(`ARTÍCULO9.${palabra}`);
++  });
++
++  it('un texto que cabía produce el mismo fragmento', () => {
++    const f = fragmentarPorArticulos('ARTÍCULO 3. Texto corto.\nOtra línea.');
++    expect(f).toEqual([
++      { orden: 1, articulo: 'Artículo 3', texto: 'ARTÍCULO 3. Texto corto.\nOtra línea.' },
++    ]);
++  });
++});

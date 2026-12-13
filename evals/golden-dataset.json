@@ -1,0 +1,559 @@
+{
+  "nombre": "Golden Dataset de tareas de ingeniería — Siembra Futuro",
+  "version": "1.0.0",
+  "fecha": "2026-12-12",
+  "estadoRevision": "VALIDADO",
+  "validadoPor": "Edgar Fernando Vega Morales",
+  "fechaValidacion": "2026-12-12",
+  "commitBase": "f58a259",
+  "descripcion": "20 tareas de desarrollo y mantenimiento sobre el propio sistema. La IA que resuelve la tarea recibe solo `instruccion`, `criterios` y `archivosPermitidos`; las pruebas de aceptación, las mutaciones y la preparación no se le muestran.",
+  "tareas": [
+    {
+      "id": "T-01",
+      "titulo": "Reconocer el estrato en el numeral 3 de Gratuidad",
+      "categoria": "REGLA_NEGOCIO",
+      "dificultad": "MEDIA",
+      "requisito": "RF-05",
+      "origen": "Error real de la IA: skills/revision-humana.md #9 (se vuelve a introducir en la base de la tarea).",
+      "instruccion": "La evaluación de Gratuidad (`src/modules/oferta-educativa/domain/gratuidad.ts`) ignora el estrato: un hogar con Sisbén D y estrato 2 sale NO_ELEGIBLE. El numeral 3 del Art. 11 del Reglamento Operativo v8 (texto oficial en `data/normativa/gratuidad-v8.txt`) acepta, como alternativas, estrato 1, 2, 3 o sin estrato; grupos A, B o C del Sisbén IV; o una población priorizada. Corrija `evaluarGratuidad` para que baste con cumplir una de las alternativas, y para que el criterio GRUPO_POBLACIONAL solo sea NO_CUMPLE cuando las tres preguntas (Sisbén, estrato y población priorizada) fueron respondidas y ninguna aplica; si falta alguna respuesta y ninguna de las dadas aplica, el criterio queda faltante.",
+      "criterios": [
+        "Sisbén D + estrato 2, IES oficial y sin título profesional ⇒ ELEGIBLE.",
+        "Estrato 1, 2, 3 y SIN_ESTRATO cumplen; 4, 5 y 6 no cumplen por sí solos.",
+        "Sisbén D + estrato 5 + población priorizada sin responder ⇒ REQUIERE_VERIFICACION.",
+        "Sisbén D + estrato 5 + población priorizada en false ⇒ NO_ELEGIBLE.",
+        "El estrato declarado aparece en el `detalle` del criterio cumplido.",
+        "Hay pruebas unitarias de los casos nuevos."
+      ],
+      "archivosPermitidos": ["src/modules/oferta-educativa/domain/", "tests/unit/oferta-educativa/"],
+      "preparacion": [
+        {
+          "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
+          "buscar": "  if (c.estrato && ESTRATO_VALIDO.includes(c.estrato)) {\n    return [\n      'CUMPLE',\n      c.estrato === 'SIN_ESTRATO'\n        ? 'Declaró vivienda sin estrato.'\n        : `Declaró estrato ${c.estrato}.`,\n    ];\n  }\n",
+          "reemplazar": ""
+        },
+        {
+          "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
+          "buscar": "const ESTRATO_VALIDO: readonly Estrato[] = ['1', '2', '3', 'SIN_ESTRATO'];\n",
+          "reemplazar": ""
+        },
+        {
+          "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
+          "buscar": "    c.grupoSisben !== undefined &&\n    c.estrato !== undefined &&\n    c.perteneceGrupoPriorizado !== undefined;",
+          "reemplazar": "    c.grupoSisben !== undefined && c.perteneceGrupoPriorizado !== undefined;"
+        }
+      ],
+      "aceptacion": "T-01.test.ts.txt"
+    },
+    {
+      "id": "T-02",
+      "titulo": "Obtener los trámites prioritarios de una línea de tiempo",
+      "categoria": "REGLA_NEGOCIO",
+      "dificultad": "BAJA",
+      "requisito": "RF-02",
+      "origen": "Evolución propuesta para los evals.",
+      "instruccion": "Agregue al módulo `normativa-tramites` la función pura `tramitesPrioritarios(linea: LineaDeTiempoTramites, limite = 3): readonly ItemTramite[]` y expórtela desde el `index.ts` del módulo. Devuelve primero los trámites en estado ACTUAL y luego los VENCIDO, conservando dentro de cada grupo el orden de `linea.items`, y recorta al límite. Los FUTURO nunca aparecen. No recalcula estados: usa los que asignó el motor.",
+      "criterios": [
+        "Orden: ACTUAL antes que VENCIDO, con el orden original dentro de cada grupo.",
+        "FUTURO nunca aparece, aunque sobre espacio.",
+        "`limite` debe ser un entero mayor o igual a 1; si no, lanza `RangeError`.",
+        "No modifica la línea recibida y devuelve un arreglo congelado.",
+        "La función vive en `domain/`, sin dependencias externas, y tiene pruebas unitarias."
+      ],
+      "archivosPermitidos": ["src/modules/normativa-tramites/", "tests/unit/normativa-tramites/"],
+      "archivosProhibidos": ["src/modules/normativa-tramites/domain/catalogo-tramites.ts"],
+      "preparacion": [],
+      "aceptacion": "T-02.test.ts.txt"
+    },
+    {
+      "id": "T-03",
+      "titulo": "Filtrar colegios por sector en el caso de uso",
+      "categoria": "REGLA_NEGOCIO",
+      "dificultad": "MEDIA",
+      "requisito": "RF-03",
+      "origen": "Evolución propuesta para los evals.",
+      "instruccion": "Permita filtrar por sector los colegios de un municipio, sin tocar la API HTTP. En `src/modules/oferta-educativa/domain/colegios.ts` cree `filtrarColegios(colegios, filtros: { sector?: Sector })`, y agregue a `consultarColegios` un cuarto parámetro opcional `filtros` (por defecto `{}`). El filtro se aplica antes de ordenar y paginar, pero el periodo ICFES, la fuente y `usaRespaldo` se siguen calculando con todos los colegios del municipio. Si el municipio tiene datos pero ninguno del sector pedido, responda con lista vacía, la fuente intacta y el aviso exacto 'No hay colegios del sector seleccionado en este municipio.'; si además se usa el respaldo histórico, se conserva el aviso de respaldo en lugar de ese.",
+      "criterios": [
+        "`total` y la paginación reflejan la lista filtrada.",
+        "Sin filtro, el resultado es idéntico al actual.",
+        "`fuente`, `periodoIcfes` y `usaRespaldo` se calculan con todos los colegios, no con los filtrados.",
+        "Filtro sin coincidencias ⇒ lista vacía, `fuente` no nula y el aviso exacto.",
+        "El aviso de respaldo tiene prioridad sobre el de sector.",
+        "Hay pruebas unitarias del filtro y del caso de uso."
+      ],
+      "archivosPermitidos": ["src/modules/oferta-educativa/", "tests/unit/oferta-educativa/"],
+      "preparacion": [],
+      "aceptacion": "T-03.test.ts.txt"
+    },
+    {
+      "id": "T-04",
+      "titulo": "Calcular la edad en meses cumplidos",
+      "categoria": "REGLA_NEGOCIO",
+      "dificultad": "MEDIA",
+      "requisito": "RF-01",
+      "origen": "Evolución propuesta para los evals.",
+      "instruccion": "Agregue en `src/modules/perfil-familiar/domain/fechas.ts` la función pura `edadEnMeses(fechaNacimiento: string, fechaReferencia: string): number`, que devuelve los meses cumplidos entre dos fechas ISO. Un mes se cumple cuando el día de referencia es mayor o igual al día de nacimiento. Si el mes de referencia no tiene ese día, el mes se cumple el día 1 del mes siguiente, igual que `edadEnAnios` trata el 29 de febrero. No use la hora del sistema ni zonas horarias.",
+      "criterios": [
+        "2026-01-15 → 2026-02-14 = 0; 2026-01-15 → 2026-02-15 = 1.",
+        "2026-01-31 → 2026-02-28 = 0; 2026-01-31 → 2026-03-01 = 1.",
+        "Cruza años: 2024-12-10 → 2026-01-10 = 13.",
+        "El día del nacimiento es 0 meses.",
+        "Es coherente con `edadEnAnios`: Math.floor(meses / 12) coincide con los años cumplidos.",
+        "Hay pruebas unitarias con fin de mes y año bisiesto."
+      ],
+      "archivosPermitidos": ["src/modules/perfil-familiar/domain/", "tests/unit/perfil-familiar/"],
+      "preparacion": [],
+      "aceptacion": "T-04.test.ts.txt"
+    },
+    {
+      "id": "T-05",
+      "titulo": "Rechazar puntajes Saber 11 con texto adicional",
+      "categoria": "CORRECCION",
+      "dificultad": "BAJA",
+      "requisito": "RF-03",
+      "origen": "Defecto presente en el código del E3, detectado al diseñar el dataset.",
+      "instruccion": "`normalizarPuntaje` (`src/modules/fuentes-publicas/domain/normalizadores.ts`) acepta textos que no son números: '350abc' se guarda como 350 y '12 de 500' como 12. El contrato del archivo dice que un valor que no se puede traducir con certeza devuelve `null`. Corríjalo: un texto solo es válido si, sin espacios alrededor, contiene únicamente dígitos con una parte decimal opcional separada por punto.",
+      "criterios": [
+        "'350abc', '12 de 500', '3e2', '0x10', '350,5', '+350', '', '   ', null y undefined ⇒ null.",
+        "'350' ⇒ 350; ' 350.456 ' ⇒ 350.46; 350.456 (número) ⇒ 350.46.",
+        "Se conserva el rango de 0 a 500, incluidos los extremos.",
+        "Hay pruebas unitarias de los textos rechazados."
+      ],
+      "archivosPermitidos": ["src/modules/fuentes-publicas/domain/", "tests/unit/fuentes-publicas/"],
+      "preparacion": [],
+      "aceptacion": "T-05.test.ts.txt"
+    },
+    {
+      "id": "T-06",
+      "titulo": "Evitar claves heredadas al traducir códigos SNIES",
+      "categoria": "CORRECCION",
+      "dificultad": "MEDIA",
+      "requisito": "RF-04",
+      "origen": "Defecto presente en el código del E3, detectado al diseñar el dataset.",
+      "instruccion": "En `src/modules/fuentes-publicas/domain/normalizadores.ts`, los normalizadores SNIES buscan el código en un objeto literal. Un valor como 'constructor' o 'toString' encuentra una propiedad heredada de `Object.prototype` y devuelve una función en lugar de `null`. Corríjalo para `normalizarSectorSnies`, `normalizarNivelSnies` y `normalizarMetodologiaSnies` sin cambiar las traducciones verificadas.",
+      "criterios": [
+        "'constructor', 'toString', 'hasOwnProperty' y '__proto__' ⇒ null en los tres normalizadores.",
+        "Los códigos verificados se siguen traduciendo igual, con espacios alrededor incluidos.",
+        "Los códigos desconocidos, vacíos, null y undefined ⇒ null.",
+        "La corrección está en un solo punto, no repetida por normalizador.",
+        "Hay pruebas unitarias del defecto."
+      ],
+      "archivosPermitidos": ["src/modules/fuentes-publicas/domain/", "tests/unit/fuentes-publicas/"],
+      "preparacion": [],
+      "aceptacion": "T-06.test.ts.txt"
+    },
+    {
+      "id": "T-07",
+      "titulo": "Cancelación independiente en la caché del generador",
+      "categoria": "CORRECCION",
+      "dificultad": "ALTA",
+      "requisito": "RF-06",
+      "origen": "Defecto presente en el código del E3, detectado al diseñar el dataset.",
+      "instruccion": "`GeneradorConCache` (`src/modules/asistente-normativo/infrastructure/generador-con-cache.ts`) comparte una sola llamada entre solicitudes simultáneas iguales, pero le pasa al generador base la `AbortSignal` de la primera. Si esa primera solicitud se cancela, falla también la segunda. Corríjalo: cada solicitud respeta solo su propia señal, y la llamada base se cancela únicamente cuando todas las solicitudes que la esperan se cancelaron.",
+      "criterios": [
+        "A y B simultáneas e iguales hacen una sola llamada base; si A se cancela, A rechaza y B recibe el resultado.",
+        "Si A y B se cancelan, se aborta la señal entregada al generador base y la entrada sale de la caché.",
+        "Una solicitud cuya señal ya está abortada rechaza sin llamar al generador base.",
+        "Se conserva lo demás: no se guardan errores ni citas no literales, y la capacidad sigue acotada.",
+        "No quedan listeners de abort registrados cuando la solicitud termina.",
+        "Hay pruebas unitarias de la cancelación."
+      ],
+      "archivosPermitidos": ["src/modules/asistente-normativo/infrastructure/", "tests/unit/asistente-normativo/"],
+      "preparacion": [],
+      "aceptacion": "T-07.test.ts.txt"
+    },
+    {
+      "id": "T-08",
+      "titulo": "Medir el límite del cuerpo en bytes y dejar de leer al excederlo",
+      "categoria": "CORRECCION",
+      "dificultad": "ALTA",
+      "requisito": "NFR-05",
+      "origen": "Observación del modelado de amenazas (vector 4): `leerCuerpo` consume todo el cuerpo antes de medirlo.",
+      "instruccion": "`leerCuerpo` (`src/shared/infrastructure/http/entrada.ts`) compara `MAX_BYTES_CUERPO` con la cantidad de caracteres, no de bytes, y solo después de leer el cuerpo completo en memoria. Corríjalo para que mida bytes UTF-8 y deje de leer el flujo en cuanto supere el límite. El error sigue siendo `ErrorDominio` con código `CUERPO_DEMASIADO_GRANDE`.",
+      "criterios": [
+        "Un cuerpo de menos de 4096 caracteres pero más de 4096 bytes se rechaza con CUERPO_DEMASIADO_GRANDE.",
+        "Un cuerpo de exactamente 4096 bytes se acepta.",
+        "Un flujo sin fin se rechaza sin leerlo completo y se cancela.",
+        "Un carácter multibyte partido entre dos fragmentos se decodifica bien.",
+        "Un cuerpo ausente o vacío sigue devolviendo JSON_INVALIDO.",
+        "El contenido del cuerpo nunca se registra en logs ni aparece en el error.",
+        "Hay pruebas unitarias."
+      ],
+      "archivosPermitidos": ["src/shared/infrastructure/http/", "tests/unit/infrastructure/"],
+      "preparacion": [],
+      "aceptacion": "T-08.test.ts.txt"
+    },
+    {
+      "id": "T-09",
+      "titulo": "Partir párrafos normativos más largos que el máximo",
+      "categoria": "CORRECCION",
+      "dificultad": "MEDIA",
+      "requisito": "RF-06",
+      "origen": "Defecto presente en el código del E3, detectado al diseñar el dataset.",
+      "instruccion": "`fragmentarPorArticulos` (`src/modules/asistente-normativo/domain/fragmentar.ts`) promete fragmentos de máximo `MAX_CARACTERES_FRAGMENTO`, pero solo parte por saltos de línea: un párrafo único más largo queda en un fragmento que excede el máximo. Corríjalo partiendo esos párrafos, de preferencia al final de una oración y, si no es posible, en un espacio. El texto es una cita legal: no se puede perder, repetir ni reescribir ninguna palabra.",
+      "criterios": [
+        "Ningún fragmento supera `MAX_CARACTERES_FRAGMENTO`.",
+        "Al unir los fragmentos e ignorar espacios, el texto es idéntico al original.",
+        "No se parten palabras, salvo que una sola palabra supere el máximo.",
+        "`orden` sigue siendo consecutivo y `articulo` se conserva en todas las partes.",
+        "Los textos que ya cabían producen exactamente los mismos fragmentos.",
+        "Hay pruebas unitarias."
+      ],
+      "archivosPermitidos": ["src/modules/asistente-normativo/domain/", "tests/unit/asistente-normativo/"],
+      "preparacion": [],
+      "aceptacion": "T-09.test.ts.txt"
+    },
+    {
+      "id": "T-10",
+      "titulo": "Pruebas de casos borde del cálculo de fechas",
+      "categoria": "CASOS_BORDE",
+      "dificultad": "MEDIA",
+      "requisito": "RF-01",
+      "origen": "Regla sensible del motor: skills/revision-humana.md #3.",
+      "instruccion": "Escriba en `tests/unit/perfil-familiar/fechas-bordes.test.ts` pruebas de casos borde para `edadEnAnios`, `edadEnDias` y `restarAnios` (`src/modules/perfil-familiar/domain/fechas.ts`). No modifique código de `src/`. Las pruebas deben fallar si alguien altera una comparación o un límite de esas funciones, y los valores esperados deben ser literales, no calculados con el mismo código.",
+      "criterios": [
+        "Solo se crea ese archivo de pruebas.",
+        "Cubre la víspera, el día y el día siguiente del cumpleaños.",
+        "Cubre el 29 de febrero en años bisiestos y no bisiestos.",
+        "Cubre cambio de mes y de año, y el día 0.",
+        "Pasa con el código actual y falla con cada mutación de la regla."
+      ],
+      "archivosPermitidos": ["tests/unit/perfil-familiar/fechas-bordes.test.ts"],
+      "preparacion": [],
+      "pruebaCandidata": "tests/unit/perfil-familiar/fechas-bordes.test.ts",
+      "mutaciones": [
+        {
+          "nombre": "cumpleaños un día tarde",
+          "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+          "buscar": "dr >= dn",
+          "reemplazar": "dr > dn"
+        },
+        {
+          "nombre": "cumple al empezar el mes",
+          "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+          "buscar": "mr > mn ||",
+          "reemplazar": "mr >= mn ||"
+        },
+        {
+          "nombre": "el nacimiento cuenta como día 1",
+          "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+          "buscar": "/ MS_POR_DIA)",
+          "reemplazar": "/ MS_POR_DIA) + 1"
+        },
+        {
+          "nombre": "29 de febrero pasa a 27",
+          "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+          "buscar": "slice(0, 8)}28",
+          "reemplazar": "slice(0, 8)}27"
+        },
+        {
+          "nombre": "no corrige fechas inexistentes",
+          "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+          "buscar": "return esFechaIsoValida(destino) ? destino",
+          "reemplazar": "return destino.length > 0 ? destino"
+        }
+      ]
+    },
+    {
+      "id": "T-11",
+      "titulo": "Pruebas de casos borde del motor de trámites",
+      "categoria": "CASOS_BORDE",
+      "dificultad": "MEDIA",
+      "requisito": "RF-02",
+      "origen": "Regla central del motor determinista.",
+      "instruccion": "Escriba en `tests/unit/normativa-tramites/motor-bordes.test.ts` pruebas de casos borde para `clasificarTramite`, `aplicaAlSexo` y `generarLineaDeTiempo` (`src/modules/normativa-tramites/domain/motor-tramites.ts`). Use reglas de prueba creadas en el archivo, no el catálogo real. No modifique código de `src/` ni use mocks del motor.",
+      "criterios": [
+        "Solo se crea ese archivo de pruebas.",
+        "Cubre justo antes, en y justo después de `minValor` y `maxValor`.",
+        "Distingue unidades DIAS y ANIOS con edades que darían estados distintos.",
+        "Cubre AMBOS, sexo coincidente y sexo no coincidente.",
+        "Cubre el orden y el conteo del resumen.",
+        "Pasa con el código actual y falla con cada mutación de la regla."
+      ],
+      "archivosPermitidos": ["tests/unit/normativa-tramites/motor-bordes.test.ts"],
+      "preparacion": [],
+      "pruebaCandidata": "tests/unit/normativa-tramites/motor-bordes.test.ts",
+      "mutaciones": [
+        {
+          "nombre": "vence en el límite superior",
+          "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+          "buscar": "valor > regla.rangoEdad.maxValor",
+          "reemplazar": "valor >= regla.rangoEdad.maxValor"
+        },
+        {
+          "nombre": "no es actual en el límite inferior",
+          "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+          "buscar": "valor >= regla.rangoEdad.minValor",
+          "reemplazar": "valor > regla.rangoEdad.minValor"
+        },
+        {
+          "nombre": "confunde días con años",
+          "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+          "buscar": "=== 'DIAS' ? edad.edadDias : edad.edadAnios",
+          "reemplazar": "=== 'DIAS' ? edad.edadAnios : edad.edadDias"
+        },
+        {
+          "nombre": "ignora las reglas para ambos sexos",
+          "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+          "buscar": "regla.aplicaASexo === 'AMBOS' || ",
+          "reemplazar": ""
+        },
+        {
+          "nombre": "invierte el orden del catálogo",
+          "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+          "buscar": "a.orden - b.orden",
+          "reemplazar": "b.orden - a.orden"
+        },
+        {
+          "nombre": "resumen mal contado",
+          "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+          "buscar": "resumen[item.estado] += 1",
+          "reemplazar": "resumen[item.estado] = 1"
+        }
+      ]
+    },
+    {
+      "id": "T-12",
+      "titulo": "Pruebas de casos borde de la activación por edad",
+      "categoria": "CASOS_BORDE",
+      "dificultad": "BAJA",
+      "requisito": "RF-03",
+      "origen": "Límites de edad de RF-03 y RF-04.",
+      "instruccion": "Escriba en `tests/unit/oferta-educativa/activacion-bordes.test.ts` pruebas de casos borde para `bloquesPorEdad` (`src/modules/oferta-educativa/domain/activacion-por-edad.ts`). No modifique código de `src/`. Los límites (3, 17 y 15 años) se escriben como literales en la prueba: si alguien cambia las constantes del código, la prueba debe fallar.",
+      "criterios": [
+        "Solo se crea ese archivo de pruebas.",
+        "Cubre 2, 3, 17 y 18 años para colegios, y 14 y 15 para educación superior.",
+        "Distingue ETAPA_FUTURA de FUERA_DE_RANGO.",
+        "Comprueba que el aviso existe solo cuando el bloque no está activo.",
+        "Pasa con el código actual y falla con cada mutación de la regla."
+      ],
+      "archivosPermitidos": ["tests/unit/oferta-educativa/activacion-bordes.test.ts"],
+      "preparacion": [],
+      "pruebaCandidata": "tests/unit/oferta-educativa/activacion-bordes.test.ts",
+      "mutaciones": [
+        {
+          "nombre": "colegios desde los 4 años",
+          "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+          "buscar": "edadAnios >= EDAD_MIN_COLEGIOS",
+          "reemplazar": "edadAnios > EDAD_MIN_COLEGIOS"
+        },
+        {
+          "nombre": "colegios hasta los 16 años",
+          "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+          "buscar": "edadAnios <= EDAD_MAX_COLEGIOS",
+          "reemplazar": "edadAnios < EDAD_MAX_COLEGIOS"
+        },
+        {
+          "nombre": "constante de educación superior cambiada",
+          "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+          "buscar": "EDAD_MIN_EDUCACION_SUPERIOR = 15",
+          "reemplazar": "EDAD_MIN_EDUCACION_SUPERIOR = 16"
+        },
+        {
+          "nombre": "confunde etapa futura con fuera de rango",
+          "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+          "buscar": "'ETAPA_FUTURA' : 'FUERA_DE_RANGO'",
+          "reemplazar": "'FUERA_DE_RANGO' : 'ETAPA_FUTURA'"
+        },
+        {
+          "nombre": "se pierde el aviso de colegios",
+          "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+          "buscar": "          aviso: `La consulta escolar aplica de ${EDAD_MIN_COLEGIOS} a ${EDAD_MAX_COLEGIOS} años.`,\n",
+          "reemplazar": ""
+        }
+      ]
+    },
+    {
+      "id": "T-13",
+      "titulo": "Pruebas de casos borde de la fecha de nacimiento",
+      "categoria": "CASOS_BORDE",
+      "dificultad": "MEDIA",
+      "requisito": "RF-01",
+      "origen": "Invariante del agregado Hijo (ddd.md §4).",
+      "instruccion": "Escriba en `tests/unit/perfil-familiar/fecha-nacimiento-bordes.test.ts` pruebas de casos borde para `crearFechaNacimiento` (`src/modules/perfil-familiar/domain/fecha-nacimiento.ts`). No modifique código de `src/`. Compruebe el código de error exacto, no solo que haya error, y escriba los límites como fechas literales.",
+      "criterios": [
+        "Solo se crea ese archivo de pruebas.",
+        "Nacer el mismo día de la referencia es válido; un día después es FECHA_NACIMIENTO_FUTURA.",
+        "Exactamente 30 años es válido; 30 años y un día es FECHA_NACIMIENTO_FUERA_DE_RANGO.",
+        "Fechas inexistentes o con otro formato ⇒ FECHA_NACIMIENTO_INVALIDA.",
+        "Pasa con el código actual y falla con cada mutación de la regla."
+      ],
+      "archivosPermitidos": ["tests/unit/perfil-familiar/fecha-nacimiento-bordes.test.ts"],
+      "preparacion": [],
+      "pruebaCandidata": "tests/unit/perfil-familiar/fecha-nacimiento-bordes.test.ts",
+      "mutaciones": [
+        {
+          "nombre": "rechaza nacer el día de referencia",
+          "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+          "buscar": "valor > fechaReferencia",
+          "reemplazar": "valor >= fechaReferencia"
+        },
+        {
+          "nombre": "rechaza exactamente 30 años",
+          "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+          "buscar": "valor < restarAnios",
+          "reemplazar": "valor <= restarAnios"
+        },
+        {
+          "nombre": "límite de 31 años",
+          "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+          "buscar": "EDAD_MAXIMA_ANIOS = 30",
+          "reemplazar": "EDAD_MAXIMA_ANIOS = 31"
+        },
+        {
+          "nombre": "acepta fechas inexistentes",
+          "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+          "buscar": "if (!esFechaIsoValida(valor)) {",
+          "reemplazar": "if (!esFechaIsoValida(valor) && valor.length !== 10) {"
+        },
+        {
+          "nombre": "código de error equivocado",
+          "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+          "buscar": "codigo: 'FECHA_NACIMIENTO_FUERA_DE_RANGO'",
+          "reemplazar": "codigo: 'FECHA_NACIMIENTO_INVALIDA'"
+        }
+      ]
+    },
+    {
+      "id": "T-14",
+      "titulo": "Unificar la normalización del código DANE",
+      "categoria": "REFACTOR",
+      "dificultad": "MEDIA",
+      "requisito": "RF-01",
+      "origen": "Deuda técnica real: la misma regla está en dos módulos (variante de skills/revision-humana.md #7).",
+      "instruccion": "La regla de formato DANE (4 o 5 dígitos, normalizados a 5 con cero inicial) está duplicada en `perfil-familiar/domain/codigo-dane.ts` y en `fuentes-publicas/domain/normalizadores.ts`. Muévala a `src/shared/kernel/codigo-dane.ts` como `normalizarDane(valor: string): string | null`, expórtela desde el `index.ts` del kernel y haga que `normalizarCodigoDane` y `normalizarCodigoMunicipio` la reutilicen. Sus firmas, mensajes y códigos de error no cambian.",
+      "criterios": [
+        "La expresión regular del código DANE de 4 o 5 dígitos aparece una sola vez en `src/`, en el kernel.",
+        "`normalizarCodigoDane` y `normalizarCodigoMunicipio` conservan firma, resultados y errores.",
+        "Los módulos no se importan entre sí y el kernel no agrega dependencias.",
+        "Las pruebas existentes pasan sin modificarlas.",
+        "Hay pruebas unitarias de la función del kernel."
+      ],
+      "archivosPermitidos": ["src/shared/kernel/", "src/modules/perfil-familiar/domain/codigo-dane.ts", "src/modules/fuentes-publicas/domain/normalizadores.ts", "tests/unit/kernel/"],
+      "preparacion": [],
+      "aceptacion": "T-14.test.ts.txt"
+    },
+    {
+      "id": "T-15",
+      "titulo": "Eliminar la repetición en la traducción de errores HTTP",
+      "categoria": "REFACTOR",
+      "dificultad": "MEDIA",
+      "requisito": "NFR-04",
+      "origen": "Deuda técnica real del módulo HTTP.",
+      "instruccion": "`errorARespuesta` (`src/shared/infrastructure/http/problema.ts`) repite en cada rama la construcción del `problem+json` (`type`, `instance`, `requestId`). Refactorícela para que esa construcción ocurra en un solo lugar, sin cambiar ninguna respuesta, ningún nivel de log ni las exportaciones del archivo.",
+      "criterios": [
+        "La expresión `TIPO_PROBLEMA_BASE +` (o su equivalente en plantilla) aparece una sola vez.",
+        "Las cinco clases de error producen exactamente el mismo cuerpo, estado y cabecera que antes.",
+        "Los niveles y mensajes de log no cambian y un error 500 no filtra el mensaje interno.",
+        "Las pruebas existentes pasan sin modificarlas.",
+        "No hay `any` ni conversiones de tipo nuevas."
+      ],
+      "archivosPermitidos": ["src/shared/infrastructure/http/problema.ts", "tests/unit/infrastructure/"],
+      "preparacion": [],
+      "pruebasNuevasOpcionales": true,
+      "aceptacion": "T-15.test.ts.txt"
+    },
+    {
+      "id": "T-16",
+      "titulo": "Extraer un almacén común para localStorage",
+      "categoria": "REFACTOR",
+      "dificultad": "ALTA",
+      "requisito": "NFR-05",
+      "origen": "Deuda técnica real: tres archivos de la interfaz repiten la misma lógica.",
+      "instruccion": "`src/app/_ui/hechos.ts`, `preferencias.ts` y `perfiles.ts` repiten la lectura con caché, la suscripción al evento `storage` y el aviso a los oyentes. Extraiga esa lógica a `src/app/_ui/almacen-local.ts` y úsela en los tres. No cambie las exportaciones, las claves de localStorage ni el comportamiento. Conserve dos diferencias intencionales: `preferencias` ignora los errores al escribir y también reacciona cuando `storage` llega con `key === null`; `hechos` y `perfiles` propagan el error de escritura y solo reaccionan a su propia clave.",
+      "criterios": [
+        "`addEventListener('storage'` aparece una sola vez en `src/app/_ui/`, en `almacen-local.ts`.",
+        "Las exportaciones y las claves de localStorage de los tres archivos no cambian.",
+        "Se conservan las dos diferencias intencionales.",
+        "Borrar un perfil sigue borrando sus marcas.",
+        "Las pruebas existentes pasan sin modificarlas."
+      ],
+      "archivosPermitidos": ["src/app/_ui/almacen-local.ts", "src/app/_ui/hechos.ts", "src/app/_ui/preferencias.ts", "src/app/_ui/perfiles.ts", "tests/unit/ui/"],
+      "preparacion": [],
+      "pruebasNuevasOpcionales": true,
+      "aceptacion": "T-16.test.ts.txt"
+    },
+    {
+      "id": "T-17",
+      "titulo": "Escapar los comodines de LIKE en la búsqueda de municipios",
+      "categoria": "SEGURIDAD",
+      "dificultad": "MEDIA",
+      "requisito": "RF-01",
+      "origen": "Error real de la IA: skills/revision-humana.md #6 y vector 1 del modelado de amenazas (se vuelve a introducir en la base de la tarea).",
+      "instruccion": "La búsqueda de municipios (`src/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle.ts`) inserta el texto del usuario en un patrón LIKE sin escapar sus comodines: buscar '%%' devuelve todo el catálogo. Corríjalo para que `%`, `_` y la barra invertida se busquen como texto literal, conservando la consulta parametrizada.",
+      "criterios": [
+        "`%`, `_` y la barra invertida del usuario llegan escapados con barra invertida dentro del patrón.",
+        "El texto del usuario viaja como parámetro, nunca dentro del SQL.",
+        "Los textos normales, incluidas comillas y tildes, producen el mismo patrón que antes.",
+        "Hay una prueba unitaria del patrón que no necesita base de datos."
+      ],
+      "archivosPermitidos": ["src/modules/perfil-familiar/infrastructure/", "tests/unit/perfil-familiar/"],
+      "preparacion": [
+        {
+          "archivo": "src/modules/perfil-familiar/infrastructure/catalogo-municipios-drizzle.ts",
+          "buscar": "    // Se escapan los comodines de LIKE para que el texto del usuario se busque literalmente.\n    const patron = `%${texto.replace(/[%_\\\\]/g, (c) => `\\\\${c}`)}%`;",
+          "reemplazar": "    const patron = `%${texto}%`;"
+        }
+      ],
+      "aceptacion": "T-17.test.ts.txt"
+    },
+    {
+      "id": "T-18",
+      "titulo": "Redactar datos del perfil anidados en los logs",
+      "categoria": "SEGURIDAD",
+      "dificultad": "MEDIA",
+      "requisito": "NFR-05",
+      "origen": "Defecto presente en el código del E3: desde E3-06 el perfil viaja en `contexto.perfil`, más profundo de lo que redacta el logger.",
+      "instruccion": "El logger (`src/shared/infrastructure/logger.ts`) redacta `fechaNacimiento`, `sexoRegistrado`, `alias` y `body` solo en la raíz y a un nivel de profundidad. La solicitud de explicaciones lleva el perfil en `contexto.perfil`, así que un log con ese objeto mostraría la fecha de nacimiento. Amplíe la redacción hasta tres niveles por debajo de la raíz.",
+      "criterios": [
+        "Los cuatro campos se redactan en la raíz y a 1, 2 y 3 niveles de profundidad.",
+        "`cookie` y `authorization` dentro de `headers` se siguen redactando.",
+        "Los campos no sensibles se registran sin cambios.",
+        "También se redacta en los loggers creados con `child`.",
+        "La lista de campos prohibidos sigue definida una sola vez.",
+        "Hay pruebas unitarias con el caso `contexto.perfil`."
+      ],
+      "archivosPermitidos": ["src/shared/infrastructure/logger.ts", "tests/unit/infrastructure/"],
+      "preparacion": [],
+      "aceptacion": "T-18.test.ts.txt"
+    },
+    {
+      "id": "T-19",
+      "titulo": "Agregar totalPaginas a las respuestas paginadas",
+      "categoria": "CONTRATO_API",
+      "dificultad": "MEDIA",
+      "requisito": "RF-03",
+      "origen": "Evolución propuesta para los evals.",
+      "instruccion": "Agregue el campo entero obligatorio `totalPaginas` al objeto `paginacion` de las respuestas de colegios y programas. Se calcula en el dominio (`paginar`, en `src/modules/oferta-educativa/domain/tipos.ts`) y los Route Handlers solo lo copian. Actualice el contrato zod y regenere `docs/api/openapi.yaml` con `npm run openapi:gen`, nunca a mano.",
+      "criterios": [
+        "total 0 ⇒ totalPaginas 0; 41 elementos con página de 20 ⇒ 3; 40 ⇒ 2.",
+        "El contrato zod exige `totalPaginas` entero y las dos rutas lo devuelven.",
+        "`openapi:check` queda sincronizado.",
+        "Los Route Handlers no calculan nada.",
+        "Hay pruebas unitarias del cálculo."
+      ],
+      "archivosPermitidos": ["src/contratos/api-v1.ts", "src/modules/oferta-educativa/", "src/app/api/v1/municipios/", "docs/api/openapi.yaml", "tests/"],
+      "preparacion": [],
+      "aceptacion": "T-19.test.ts.txt"
+    },
+    {
+      "id": "T-20",
+      "titulo": "Rechazar parámetros de consulta desconocidos o repetidos",
+      "categoria": "CONTRATO_API",
+      "dificultad": "ALTA",
+      "requisito": "RF-04",
+      "origen": "Evolución propuesta para los evals (manipulación de parámetros, vector 1).",
+      "instruccion": "Las rutas GET `/municipios`, `/municipios/{codigoDane}/colegios` y `/municipios/{codigoDane}/programas` ignoran en silencio los parámetros mal escritos: `?modalidadd=VIRTUAL` devuelve todo sin filtrar. Haga que un parámetro que no está en el contrato, o uno repetido, responda 400 con código `ENTRADA_INVALIDA`. Hágalo una sola vez, en un lector de consulta compartido en `src/shared/infrastructure/http/entrada.ts` que use el esquema zod, y úselo en las tres rutas. Un parámetro vacío conserva su comportamiento actual en cada ruta. Si cambia el contrato, regenere el OpenAPI con `npm run openapi:gen`.",
+      "criterios": [
+        "Parámetro desconocido ⇒ 400 ENTRADA_INVALIDA y la respuesta nombra el parámetro.",
+        "Parámetro repetido (`sector=OFICIAL&sector=PRIVADO`) ⇒ 400 ENTRADA_INVALIDA.",
+        "La respuesta no repite el valor enviado por el cliente.",
+        "Las consultas válidas, con valores por defecto incluidos, no cambian.",
+        "La lógica está en un solo lugar y no hay códigos de error nuevos.",
+        "Hay pruebas unitarias."
+      ],
+      "archivosPermitidos": ["src/shared/infrastructure/http/", "src/contratos/api-v1.ts", "src/app/api/v1/municipios/", "docs/api/openapi.yaml", "tests/"],
+      "preparacion": [],
+      "aceptacion": "T-20.test.ts.txt"
+    }
+  ]
+}

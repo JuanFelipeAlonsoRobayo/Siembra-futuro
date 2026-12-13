@@ -1,0 +1,100 @@
+diff --git a/src/modules/fuentes-publicas/domain/normalizadores.ts b/src/modules/fuentes-publicas/domain/normalizadores.ts
+index 465a1b2..acc7298 100644
+--- a/src/modules/fuentes-publicas/domain/normalizadores.ts
++++ b/src/modules/fuentes-publicas/domain/normalizadores.ts
+@@ -4,15 +4,15 @@
+  * Funciones puras: devuelven `null` cuando un valor no se puede traducir con certeza, y el ETL
+  * descarta (y cuenta) esa fila en lugar de adivinar.
+  */
++import { normalizarDane } from '@/shared/kernel';
++
+ export type Sector = 'OFICIAL' | 'PRIVADO';
+ export type NivelFormacion = 'TECNICO' | 'TECNOLOGICO' | 'UNIVERSITARIO';
+ export type Modalidad = 'PRESENCIAL' | 'VIRTUAL' | 'DISTANCIA';
+ 
+ /** Código DIVIPOLA municipal a 5 dígitos con cero inicial ("5001" → "05001"). */
+ export function normalizarCodigoMunicipio(valor: string | null | undefined): string | null {
+-  const limpio = (valor ?? '').trim();
+-  if (!/^\d{4,5}$/.test(limpio)) return null;
+-  return limpio.padStart(5, '0');
++  return normalizarDane(valor ?? '');
+ }
+ 
+ /** ICFES `cole_naturaleza`: "OFICIAL" | "NO OFICIAL". */
+diff --git a/src/modules/perfil-familiar/domain/codigo-dane.ts b/src/modules/perfil-familiar/domain/codigo-dane.ts
+index 51154f2..0d95303 100644
+--- a/src/modules/perfil-familiar/domain/codigo-dane.ts
++++ b/src/modules/perfil-familiar/domain/codigo-dane.ts
+@@ -1,4 +1,4 @@
+-import { err, ok, type Result } from '@/shared/kernel';
++import { err, normalizarDane, ok, type Result } from '@/shared/kernel';
+ import type { ErrorCampoPerfil } from './errores-perfil';
+ 
+ /**
+@@ -6,13 +6,13 @@ import type { ErrorCampoPerfil } from './errores-perfil';
+  * La existencia del municipio la verifica la capa de aplicación contra el catálogo.
+  */
+ export function normalizarCodigoDane(valor: string): Result<string, ErrorCampoPerfil> {
+-  const limpio = valor.trim();
+-  if (!/^\d{4,5}$/.test(limpio)) {
++  const normalizado = normalizarDane(valor);
++  if (normalizado === null) {
+     return err({
+       campo: 'codigoDane',
+       codigo: 'CODIGO_DANE_FORMATO_INVALIDO',
+       mensaje: 'El código DANE del municipio debe tener 4 o 5 dígitos.',
+     });
+   }
+-  return ok(limpio.padStart(5, '0'));
++  return ok(normalizado);
+ }
+diff --git a/src/shared/kernel/codigo-dane.ts b/src/shared/kernel/codigo-dane.ts
+new file mode 100644
+index 0000000..e2cacbc
+--- /dev/null
++++ b/src/shared/kernel/codigo-dane.ts
+@@ -0,0 +1,9 @@
++/**
++ * Regla única del código DIVIPOLA municipal (ADR-002): acepta 4 o 5 dígitos y normaliza
++ * a 5 con cero inicial ("5001" → "05001"). Devuelve `null` si el formato no es válido.
++ */
++export function normalizarDane(valor: string): string | null {
++  const limpio = valor.trim();
++  if (!/^\d{4,5}$/.test(limpio)) return null;
++  return limpio.padStart(5, '0');
++}
+diff --git a/src/shared/kernel/index.ts b/src/shared/kernel/index.ts
+index 96f5764..91b6d4a 100644
+--- a/src/shared/kernel/index.ts
++++ b/src/shared/kernel/index.ts
+@@ -3,3 +3,4 @@ export * from './errors';
+ export * from './clock';
+ export * from './logger';
+ export * from './event-bus';
++export * from './codigo-dane';
+diff --git a/tests/unit/kernel/codigo-dane.test.ts b/tests/unit/kernel/codigo-dane.test.ts
+new file mode 100644
+index 0000000..aa0ecc1
+--- /dev/null
++++ b/tests/unit/kernel/codigo-dane.test.ts
+@@ -0,0 +1,20 @@
++import { describe, expect, it } from 'vitest';
++import { normalizarDane } from '@/shared/kernel';
++
++describe('normalizarDane', () => {
++  it('completa con cero inicial los códigos de 4 dígitos', () => {
++    expect(normalizarDane('5001')).toBe('05001');
++  });
++
++  it('conserva los códigos de 5 dígitos', () => {
++    expect(normalizarDane('11001')).toBe('11001');
++  });
++
++  it('recorta espacios', () => {
++    expect(normalizarDane('  8001 ')).toBe('08001');
++  });
++
++  it.each(['', '123', '123456', 'abcde', '5O001', '50-01'])('rechaza %j', (valor) => {
++    expect(normalizarDane(valor)).toBeNull();
++  });
++});

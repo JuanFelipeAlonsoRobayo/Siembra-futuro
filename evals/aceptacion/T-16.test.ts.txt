@@ -1,0 +1,112 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// useSyncExternalStore se reemplaza para ejecutar la suscripción y la lectura sin un navegador.
+type Suscribir = (oyente: () => void) => () => void;
+const tienda = vi.hoisted(() => ({ suscribir: undefined as unknown, leer: undefined as unknown }));
+vi.mock('react', async (original) => ({
+  ...(await original<object>()),
+  useSyncExternalStore: (suscribir: unknown, leer: () => unknown) => {
+    tienda.suscribir = suscribir;
+    tienda.leer = leer;
+    return leer();
+  },
+}));
+
+const CLAVES = {
+  preferencias: 'siembra-futuro:preferencias:v1',
+  perfiles: 'siembra-futuro:perfiles:v1',
+  hechos: 'siembra-futuro:hechos:v1',
+};
+let datos: Map<string, string>;
+let fallaEscritura: boolean;
+let ventana: EventTarget;
+
+beforeEach(() => {
+  vi.resetModules();
+  datos = new Map();
+  fallaEscritura = false;
+  ventana = new EventTarget();
+  vi.stubGlobal('window', ventana);
+  vi.stubGlobal('localStorage', {
+    getItem: (c: string) => datos.get(c) ?? null,
+    setItem: (c: string, v: string) => {
+      if (fallaEscritura) throw new Error('cuota');
+      datos.set(c, v);
+    },
+    removeItem: (c: string) => void datos.delete(c),
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const avisar = (key: string | null) => ventana.dispatchEvent(Object.assign(new Event('storage'), { key }));
+const PERFIL = {
+  id: 'p1', alias: 'Lu', fechaNacimiento: '2012-05-10', sexoRegistrado: 'FEMENINO' as const,
+  municipio: { codigoDane: '05001', nombre: 'MEDELLÍN', departamento: 'ANTIOQUIA' },
+};
+
+describe('T-16 — almacén común', () => {
+  it('la suscripción a storage está una sola vez', () => {
+    const con = readdirSync('src/app/_ui').filter((a) =>
+      readFileSync(`src/app/_ui/${a}`, 'utf8').includes("addEventListener('storage'"),
+    );
+    expect(con).toEqual(['almacen-local.ts']);
+  });
+
+  it('conserva claves y borra las marcas con el perfil', async () => {
+    const perfiles = await import('@/app/_ui/perfiles');
+    const hechos = await import('@/app/_ui/hechos');
+    perfiles.guardarPerfil(PERFIL);
+    hechos.marcarHecho('p1', 'X', true);
+    hechos.marcarHecho('p2', 'Y', true);
+    expect(JSON.parse(datos.get(CLAVES.perfiles)!)).toEqual([PERFIL]);
+    perfiles.eliminarPerfil('p1');
+    expect(JSON.parse(datos.get(CLAVES.perfiles)!)).toEqual([]);
+    expect(JSON.parse(datos.get(CLAVES.hechos)!)).toEqual({ p2: ['Y'] });
+    perfiles.borrarTodosLosPerfiles();
+    expect(datos.has(CLAVES.perfiles) || datos.has(CLAVES.hechos)).toBe(false);
+  });
+
+  it('preferencias ignora el error de escritura; hechos y perfiles lo propagan', async () => {
+    const { marcarBienvenidaVista, usePreferencias } = await import('@/app/_ui/preferencias');
+    const { marcarHecho } = await import('@/app/_ui/hechos');
+    const { guardarPerfil } = await import('@/app/_ui/perfiles');
+    fallaEscritura = true;
+    expect(() => marcarBienvenidaVista()).not.toThrow();
+    expect(usePreferencias()).toMatchObject({ bienvenidaVista: true });
+    expect(() => marcarHecho('p', 'X', true)).toThrow('cuota');
+    expect(() => guardarPerfil(PERFIL)).toThrow('cuota');
+  });
+
+  it.each([
+    ['preferencias', true],
+    ['hechos', false],
+    ['perfiles', false],
+  ] as const)('%s reacciona a key null: %s', async (nombre, reaccionaANulo) => {
+    if (nombre === 'preferencias') (await import('@/app/_ui/preferencias')).usePreferencias();
+    if (nombre === 'hechos') (await import('@/app/_ui/hechos')).useHechos('p1');
+    if (nombre === 'perfiles') (await import('@/app/_ui/perfiles')).usePerfiles();
+    const oyente = vi.fn();
+    const soltar = (tienda.suscribir as Suscribir)(oyente);
+    avisar('otra-clave');
+    expect(oyente).toHaveBeenCalledTimes(0);
+    avisar(CLAVES[nombre]);
+    expect(oyente).toHaveBeenCalledTimes(1);
+    avisar(null);
+    expect(oyente).toHaveBeenCalledTimes(reaccionaANulo ? 2 : 1);
+    soltar();
+    avisar(CLAVES[nombre]);
+    expect(oyente).toHaveBeenCalledTimes(reaccionaANulo ? 2 : 1);
+  });
+
+  it('relee el valor escrito por otra pestaña y tolera datos corruptos', async () => {
+    datos.set(CLAVES.hechos, '{roto');
+    const { useHechos } = await import('@/app/_ui/hechos');
+    expect(useHechos('p1')).toEqual([]);
+    const soltar = (tienda.suscribir as Suscribir)(() => undefined);
+    datos.set(CLAVES.hechos, JSON.stringify({ p1: ['Z'] }));
+    avisar(CLAVES.hechos);
+    expect(useHechos('p1')).toEqual(['Z']);
+    soltar();
+  });
+});
