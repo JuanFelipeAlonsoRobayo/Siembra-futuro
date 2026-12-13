@@ -56,8 +56,8 @@ BASE_URL=http://localhost:3400 npm run evals:repo
 
 - Las 20 soluciones son de un solo modelo (`claude-sonnet-5-5`) y de un solo intento por tarea: la tasa de aprobación describe esta muestra, no a la IA en general.
 - Los agentes podían ejecutar el typecheck, los linters y las pruebas del proyecto, igual que en el trabajo real; no vieron las pruebas de aceptación ni las mutaciones.
-- Regla ajustada después de ver las soluciones: T-15 y T-16 son refactorizaciones cuyos criterios no piden pruebas nuevas, pero el chequeo `incluye-pruebas` las exigía. Se marcaron con `pruebasNuevasOpcionales`. Con la regla original, esas dos habrían quedado en `FAIL` y el grader determinista habría aprobado 18 de 20, no 20 de 20.
+- Regla ajustada después de ver las soluciones: T-15 y T-16 son refactorizaciones cuyos criterios no piden pruebas nuevas, pero el chequeo `incluye-pruebas` las exigía. Se marcaron con `pruebasNuevasOpcionales`. Con la regla original, esas dos habrían quedado en `FAIL` y el grader determinista habría aprobado 18 de 20, no 20 de 20. Edgar Fernando Vega Morales confirmó el ajuste el 2026-12-12.
 - Las fichas traen criterios muy precisos. Con instrucciones más vagas es de esperar una aprobación menor.
 - Los defectos sembrados los escribió una IA (Claude) y son más evidentes que muchos errores reales.
-- La primera calibración tiene un solo calificador, que aprobó 5 de los 6 casos con defecto sembrado. Los «falsos positivos» y «falsos negativos» se miden contra su veredicto, así que en esos casos el desacuerdo no indica un error del juez.
+- La calibración tiene un solo calificador por decisión del equipo, así que no mide el acuerdo entre personas. Esa persona aprobó 5 de los 6 casos con defecto sembrado. Los «falsos positivos» y «falsos negativos» se miden contra su veredicto, así que en esos casos el desacuerdo no indica un error del juez.
 - Los parches de los casos no están integrados en `src/`.
