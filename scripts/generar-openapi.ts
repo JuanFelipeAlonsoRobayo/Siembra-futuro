@@ -47,7 +47,7 @@ const documento = {
   openapi: '3.1.0',
   info: {
     title: 'Siembra Futuro API',
-    version: '0.2.0',
+    version: '1.0.0',
     description:
       'API stateless y sin autenticación. No acepta alias, nombres ni documentos de identidad (Ley 1581 de 2012). Toda respuesta incluye la cabecera x-request-id.',
   },

@@ -6,6 +6,8 @@
 - **Umbral:** al menos 80 % por archivo en líneas, funciones, ramas y sentencias.
 - **Resultado:** 27 archivos de prueba y 216 pruebas pasan; los 35 archivos del alcance cumplen el umbral.
 
+> **Reverificación 2026-12-14 (E3-11):** 29 archivos y 243 pruebas en verde, con los mismos porcentajes. Se sumaron las pruebas de los graders (E3-08) y las que exigió la prueba de mutación, que detecta 36 de 36 mutantes (antes, 32): [`mutacion-repo.json`](../../../evals/reportes/mutacion-repo.json).
+
 ## Resultado global
 
 | Métrica | Cobertura | Cubiertas / total |

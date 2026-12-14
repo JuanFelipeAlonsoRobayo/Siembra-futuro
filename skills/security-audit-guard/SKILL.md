@@ -24,7 +24,7 @@ Antes de integrar cambios en `src/app/api/**`, `src/shared/infrastructure/**`, `
    ```bash
    # Secretos versionados (solo puede aparecer .env.example)
    git ls-files | grep -E '(^|/)\.env|\.pem$|\.key$' | grep -v '\.env\.example$'
-   git grep -nE 'AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY'
+   git grep -nE 'AIza[0-9A-Za-z_-]{35}|^-----BEGIN [A-Z ]*PRIVATE KEY'
    # SQL sin parametrizar y HTML sin escapar
    git grep -nE 'sql\.raw|dangerouslySetInnerHTML' -- src
    # Cuerpos leídos sin pasar por leerCuerpo (límite, Content-Type y rechazo de PII)

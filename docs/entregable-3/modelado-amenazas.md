@@ -58,4 +58,17 @@ Evidencia íntegra: [`evidencia/seguridad-antes.json`](./evidencia/seguridad-ant
 | 4. Content-Type / headers / payload | Falló la aceptación de `text/plain` y faltaban cuatro cabeceras; body grande y métodos no permitidos sí pasaron. | **38/38** pruebas negativas pasan, incluidos 415 problem+json y los cuatro headers. | `leerCuerpo` exige `application/json`; `next.config.ts` establece nosniff, DENY, Referrer-Policy y una CSP compatible con Next; `X-Powered-By` continúa desactivado. |
 | 5. Cadena de suministro / errores | 5 moderadas; errores no reflejaron trazas/entorno. | **4 moderadas**; prueba de error continúa pasando. | `csv-parse` subió de 6.2.1 a 7.0.3 y desapareció su advisory. Las 4 restantes están en la cadena de desarrollo de `drizzle-kit` (`@esbuild-kit/*`, `esbuild`). El único fix reportado por npm es bajar `drizzle-kit` a 0.18.1 (cambio mayor/incompatible); se conserva 0.31.11 y se documenta como pendiente, sin forzar overrides. |
 
+### Riesgos residuales cerrados en E3-11 (2026-12-14)
+
+La auditoría con `security-audit-guard` encontró controles incompletos después de E3-06:
+
+| Vector | Hallazgo | Corrección | Prueba que lo protege |
+|---|---|---|---|
+| 2. PII en logs | El logger redactaba un solo nivel, pero desde E3-06 el perfil viaja en `contexto.perfil`. Ningún log actual lo incluía: era una barrera incompleta, no una fuga observada. | Redacción hasta tres niveles por debajo de la raíz. | `tests/unit/infrastructure/logger.test.ts` |
+| 4. Payload | El límite contaba caracteres, no bytes, y después de leer todo el cuerpo. | Lectura por fragmentos que se cancela al superar 4.096 bytes. | `tests/unit/infrastructure/entrada.test.ts` |
+| 5. Configuración | `docker-compose.yml` publicaba PostgreSQL en todas las interfaces con una clave conocida. | Solo se publica en `127.0.0.1`. | Revisión de `docker compose ps` (checklist de la skill) |
+| 2. Prueba de logs | La prueba pasaba con logs vacíos, por ejemplo con otro proyecto de Compose. | Exige encontrar el `requestId` de la petición. | La misma prueba, ejecutada contra un proyecto inexistente, falla |
+
+**Riesgos aceptados:** no hay limitador de tasa en la aplicación (corresponde al proxy de un despliegue público); la CSP permite `'unsafe-inline'` por los scripts que inserta Next.js; y quedan 4 avisos moderados de `npm audit` en la cadena de desarrollo de `drizzle-kit`.
+
 **Verificación posterior:** 38/38 pruebas HTTP negativas en verde contra Compose aislado y `/ready` = 200. Evidencia: [`seguridad-despues.json`](./evidencia/seguridad-despues.json) y [`npm-audit-despues.json`](./evidencia/npm-audit-despues.json). `npm audit` queda en 4 moderadas, 0 altas/críticas; no se ejecutó `npm audit fix --force`.

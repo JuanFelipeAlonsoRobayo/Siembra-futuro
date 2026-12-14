@@ -27,6 +27,7 @@ Mide si el código y las pruebas que produce una IA para Siembra Futuro se puede
 | `npm run evals:juez` | Juez LLM, dos veces por caso para medir su estabilidad | `GEMINI_API_KEY` |
 | `npm run evals:calibrar` | Compara los graders con las personas | Los dos reportes anteriores |
 | `npm run evals:repo` | Grader sobre el repositorio actual, incluida la seguridad | App levantada |
+| `npm run evals:mutacion` | Rompe 36 reglas, una a la vez, en una copia del último commit: las pruebas unitarias deben detectarlas todas | — |
 | `npm run evals:control` | Comprueba que ninguna tarea se aprueba sin resolverla | — |
 | `npm run evals:formulario` | Regenera el formulario de calificación | — |
 
@@ -60,4 +61,4 @@ BASE_URL=http://localhost:3400 npm run evals:repo
 - Las fichas traen criterios muy precisos. Con instrucciones más vagas es de esperar una aprobación menor.
 - Los defectos sembrados los escribió una IA (Claude) y son más evidentes que muchos errores reales.
 - La calibración tiene un solo calificador por decisión del equipo, así que no mide el acuerdo entre personas. Esa persona aprobó 5 de los 6 casos con defecto sembrado. Los «falsos positivos» y «falsos negativos» se miden contra su veredicto, así que en esos casos el desacuerdo no indica un error del juez.
-- Los parches de los casos no están integrados en `src/`.
+- De los 20 parches de la IA, solo dos están integrados en `src/`: C-11 (redacción de datos anidados en los logs) y C-19 (límite del cuerpo en bytes), ambos aprobados por los dos graders. Cerraban riesgos que `security-audit-guard` encontró abiertos en E3-11. Los demás siguen como casos de evaluación.

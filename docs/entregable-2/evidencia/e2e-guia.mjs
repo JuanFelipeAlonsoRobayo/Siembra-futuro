@@ -47,6 +47,10 @@ const estadoDe = async (texto) => (await tramites()).find((t) => t.includes(text
 await page.goto(URL);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+// La bienvenida y el aviso de almacenamiento (2026-12-07) tapan el formulario en la primera visita.
+await page.locator('.bienvenida').waitFor();
+await page.keyboard.press('Escape');
+await page.getByRole('button', { name: 'Entendido' }).click();
 await foto('01-inicio.png', false);
 
 // --- Caso 1: hijo de 18 años en Medellín ---
@@ -140,12 +144,14 @@ caso('C12', 'Explicar vacunación PAI (sin texto normativo indexado)', 'Aviso + 
 await agregar('Hija B', '2008-06-01', 'F', 'medellin', '05001');
 caso('C13', 'Hija de 18 años (femenino): situación militar', 'No aparece', await estadoDe('situación militar'), (await estadoDe('situación militar')) === '(no aparece)');
 
-// --- Bebé: registro civil dentro y fuera de los 30 días (fechas pensadas para 2026-12-05..07) ---
-await agregar('Bebé C', '2026-11-08', 'F', 'bogota', '11001');
+// --- Bebé: registro civil dentro y fuera de los 30 días ---
+const haceDias = (n) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(Date.now() - n * 86_400_000);
+await agregar('Bebé C', haceDias(27), 'F', 'bogota', '11001');
 const rc27 = await estadoDe('Registro civil');
 await foto('06-bebe-27-dias.png');
 await page.getByRole('button', { name: 'Editar' }).click();
-await page.getByLabel('Fecha de nacimiento').fill('2026-11-03');
+await page.getByLabel('Fecha de nacimiento').fill(haceDias(32));
 await page.getByRole('button', { name: 'Guardar cambios' }).click();
 await page.getByRole('heading', { name: 'Línea de tiempo de trámites' }).waitFor();
 await page.waitForTimeout(500);

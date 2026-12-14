@@ -1,10 +1,10 @@
 {
-  "fecha": "2026-12-14T19:14:21.741Z",
-  "commit": "8f30605",
+  "fecha": "2026-12-14T19:18:46.324Z",
+  "commit": "2f0639b",
   "resumen": {
     "total": 36,
-    "detectadas": 32,
-    "tasa": 88.9
+    "detectadas": 36,
+    "tasa": 100
   },
   "resultados": [
     {
@@ -135,7 +135,7 @@
     {
       "nombre": "no exige el estrato para decidir el numeral 3",
       "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
-      "detectada": false
+      "detectada": true
     },
     {
       "nombre": "acepta citas que no son literales",
@@ -155,17 +155,17 @@
     {
       "nombre": "acepta un campo no permitido (PII)",
       "archivo": "src/shared/infrastructure/http/entrada.ts",
-      "detectada": false
+      "detectada": true
     },
     {
       "nombre": "no exige Content-Type JSON",
       "archivo": "src/shared/infrastructure/http/entrada.ts",
-      "detectada": false
+      "detectada": true
     },
     {
       "nombre": "límite del cuerpo 16 veces mayor",
       "archivo": "src/shared/infrastructure/http/entrada.ts",
-      "detectada": false
+      "detectada": true
     },
     {
       "nombre": "la fecha de nacimiento no se redacta",

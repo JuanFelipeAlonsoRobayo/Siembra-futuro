@@ -38,4 +38,19 @@ Leyenda: **++** contribuye directamente · **+** ayuda · **0** neutro · **−*
 | NFR-05 | Sin tablas de personas, `alias` solo en el cliente, redacción de logs, motor puro con `Clock` inyectado | CAL-05 (`information_schema` + logs) y CAL-06 (fast-check, 1 000 ejecuciones) | **0 columnas de PII**: `tests/integration/esquema-sin-pii.test.ts` sobre `information_schema` (35 pruebas de integración en verde). **100 % determinismo**: fast-check con `numRuns: 1000` en dos propiedades de `tests/unit/normativa-tramites/determinismo.test.ts` y una de `tests/unit/oferta-educativa/gratuidad.test.ts` (mínimo 1 000 casos por propiedad). E2E 2026-12-05: 22/22 casos en ambos modos, 37 peticiones y **0 con alias**, 0 fechas de nacimiento en logs. |
 | NFR-06 | Endpoint aparte, timeout 3000 ms, verificación textual de la cita | CAL-08 + k6 sobre `/explicaciones` | **Muestras E2E 2026-12-05 (no P95)**: Gemini 1 351 ms y 1 861 ms en explicaciones nuevas, 23 ms desde caché; extractivo 105 ms y 50 ms, 14 ms desde caché; 22/22 casos y estado determinista intacto en ambos modos. **18/18 citas verificadas** en corrida real con Gemini (bitácora, 2026-12-05). Sin k6 sobre `/explicaciones`: no hay P95 ni se valida el umbral de 2 500/300 ms. |
 
+### Repetición sobre `v1.0.0` — 2026-12-14
+
+Corrida completa con la ventana sostenida de 10 minutos del SDD: [`rendimiento-v1.0.0.json`](../entregable-3/evidencia/rendimiento-v1.0.0.json). Equipo: AMD Ryzen 9 9950X, 61,7 GiB de RAM, Windows 11 y Docker Desktop.
+
+| Meta | Exigido | 12 de diciembre (Ryzen 5, Linux) | 14 de diciembre (Ryzen 9, Windows) |
+|---|---|---|---|
+| NFR-01 · Línea de tiempo, 50 RPS | P95 ≤ 150 ms; P99 ≤ 300 ms | 12,31 / 16,93 ms | **4,04 / 4,63 ms** |
+| NFR-02 · Colegios, 50 RPS | P95 ≤ 250 ms; P99 ≤ 500 ms | 18,26 / 53,14 ms | **5,05 / 5,99 ms** |
+| NFR-02 · Programas, 50 RPS | P95 ≤ 250 ms; P99 ≤ 500 ms | 20,43 / 26,40 ms | **5,90 / 7,16 ms** |
+| NFR-03 · Sostenido | 100 RPS por 10 min | 100 RPS, solo 60 s | **100 RPS por 10 min** (60.000 peticiones) |
+| NFR-03 · Pico, 15 s | 250 RPS | 188 RPS: **no cumple** | **250 RPS** |
+| Errores 5xx | ≤ 0,5 % | 0 % | **0 %** |
+
+NFR-03 se cumple en este equipo; en el portátil de la primera corrida, el pico no. La primera corrida en Windows se descartó porque el generador de carga omitía turnos (fila 35 de [`revision-humana.md`](../../skills/revision-humana.md)).
+
 > **Entorno de medición**: E2E del 2026-12-05 en Windows 11 + Docker Desktop + Microsoft Edge automatizado con Playwright ([guía de uso](../entregable-2/guia-de-uso.md)). La carga del 2026-12-12 se ejecutó desde el host Linux Arch (kernel 7.3.7-arch1-1), AMD Ryzen 5 3500U, 8 CPU lógicas, 17,5 GiB RAM, Node 26.15.0 y Docker Engine 29.10.1 / Compose 5.8.1; app y PostgreSQL 16 corrieron en Compose local. Se reutilizó el volumen `siembra-futuro_pgdata` que ya existía antes de la corrida. Esto es una medición local, con límite cliente `maxInFlight=100` y timeout 5 s; no representa producción. La ventana NFR-03 de 10 min no se ejecutó en esta corrida práctica.

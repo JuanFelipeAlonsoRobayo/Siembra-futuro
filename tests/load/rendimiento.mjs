@@ -1,5 +1,6 @@
 import os from 'node:os';
 import { performance } from 'node:perf_hooks';
+import { setImmediate as siguienteVuelta } from 'node:timers/promises';
 
 const baseUrl = (process.env.BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
 const config = {
@@ -94,7 +95,9 @@ async function runPhase({ name, mix, targetRps, seconds }) {
   while (started + slot * intervalMs < stopAt) {
     const scheduledAt = started + slot * intervalMs;
     const waitMs = scheduledAt - performance.now();
-    if (waitMs > 0) await sleep(waitMs);
+    // En Windows los temporizadores tienen unos 16 ms de resolución: el último tramo se espera activamente.
+    if (waitMs > 20) await sleep(waitMs - 20);
+    while (performance.now() < scheduledAt) await siguienteVuelta();
 
     const now = performance.now();
     if (now >= stopAt) break;

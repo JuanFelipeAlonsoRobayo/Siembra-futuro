@@ -1,6 +1,6 @@
 {
   "name": "siembra-futuro",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Plataforma determinista para padres en Colombia: trámites, colegios Saber 11 y educación superior por perfil de hijo.",
   "engines": {

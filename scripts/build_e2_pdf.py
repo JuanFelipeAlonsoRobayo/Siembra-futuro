@@ -50,6 +50,21 @@ TEAM = [
     ("Edgar Fernando Vega Morales", "ferchogmv15@gmail.com", "Skills, pruebas, Docker y documentación"),
 ]
 
+# Textos propios de cada informe; `build_e3_pdf.py` los reemplaza y reutiliza el resto.
+DELIVERABLE = "Entregable 2"
+STATS = [
+    ("8", "endpoints REST"),
+    ("6", "eventos de dominio"),
+    ("206", "pruebas unitarias"),
+    ("0", "campos de PII"),
+]
+TOC_NOTE = """<p><strong>Figuras incluidas:</strong> 2 capturas del prototipo, 4 diagramas C4/despliegue,
+        1 modelo de datos y 3 diagramas de secuencia.</p>
+        <p><strong>Fuente de verdad:</strong> rama <code>entregable-2</code> del repositorio y
+        documentación en <code>docs/</code>, <code>requerimientos/</code> y <code>skills/</code>.</p>"""
+DESCRIPTION = "Informe técnico del Entregable 2 de Siembra Futuro: arquitectura, diseño detallado, construcción con IA y limitaciones."
+KEYWORDS = "Siembra Futuro, arquitectura, DDD, RAG, Gemini, Ley 1581, Entregable 2"
+
 # Clase CSS por imagen (ancho controlado para que el informe no explote en páginas).
 IMAGE_CLASSES = {
     "01-inicio.png": "fig-half",
@@ -136,10 +151,7 @@ def build_toc(html_body: str) -> str:
         {items}
       </ol>
       <div class="toc-note">
-        <p><strong>Figuras incluidas:</strong> 2 capturas del prototipo, 4 diagramas C4/despliegue,
-        1 modelo de datos y 3 diagramas de secuencia.</p>
-        <p><strong>Fuente de verdad:</strong> rama <code>entregable-2</code> del repositorio y
-        documentación en <code>docs/</code>, <code>requerimientos/</code> y <code>skills/</code>.</p>
+        {TOC_NOTE}
       </div>
     </section>
     """
@@ -150,6 +162,10 @@ def cover_html() -> str:
         f"<tr><td><strong>{name}</strong><br><span class=\"mail\">{mail}</span></td>"
         f"<td>{role}</td></tr>"
         for name, mail, role in TEAM
+    )
+    stats = "\n".join(
+        f'<div class="stat"><strong>{value}</strong><span>{label}</span></div>'
+        for value, label in STATS
     )
     return f"""
     <section class="cover">
@@ -169,10 +185,7 @@ def cover_html() -> str:
           <tbody>{rows}</tbody>
         </table>
         <div class="cover-stats">
-          <div class="stat"><strong>8</strong><span>endpoints REST</span></div>
-          <div class="stat"><strong>6</strong><span>eventos de dominio</span></div>
-          <div class="stat"><strong>206</strong><span>pruebas unitarias</span></div>
-          <div class="stat"><strong>0</strong><span>campos de PII</span></div>
+          {stats}
         </div>
         <p class="cover-foot">100 % del código y la configuración generado por IA bajo supervisión humana.</p>
       </div>
@@ -492,15 +505,16 @@ figcaption {
 
 def build_html(html_body: str) -> str:
     toc = build_toc(html_body)
+    css = CSS.replace("Entregable 2", DELIVERABLE).replace("v0.2.0", VERSION)
     return f"""<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <title>{TITLE} — {SUBTITLE}</title>
   <meta name="author" content="Grupo 04 — Juan David Carranza Sánchez, Juan Felipe Alonso Robayo, Edgar Fernando Vega Morales">
-  <meta name="description" content="Informe técnico del Entregable 2 de Siembra Futuro: arquitectura, diseño detallado, construcción con IA y limitaciones.">
-  <meta name="keywords" content="Siembra Futuro, arquitectura, DDD, RAG, Gemini, Ley 1581, Entregable 2">
-  <style>{CSS}</style>
+  <meta name="description" content="{DESCRIPTION}">
+  <meta name="keywords" content="{KEYWORDS}">
+  <style>{css}</style>
 </head>
 <body>
 {cover_html()}

@@ -1,47 +1,47 @@
 {
-  "fecha": "2026-12-14T19:16:20.189Z",
+  "fecha": "2026-12-14T19:48:23.506Z",
   "modo": "repositorio",
   "veredicto": "PASS",
   "chequeos": [
     {
       "nombre": "compilacion",
       "resultado": "PASS",
-      "duracionMs": 2231
+      "duracionMs": 1905
     },
     {
       "nombre": "lint",
       "resultado": "PASS",
-      "duracionMs": 6959
+      "duracionMs": 2601
     },
     {
       "nombre": "arquitectura",
       "resultado": "PASS",
-      "duracionMs": 1091
+      "duracionMs": 918
     },
     {
       "nombre": "contratos-openapi",
       "resultado": "PASS",
-      "duracionMs": 540
+      "duracionMs": 471
     },
     {
       "nombre": "pruebas-y-cobertura-80",
       "resultado": "PASS",
-      "duracionMs": 1859
+      "duracionMs": 1888
     },
     {
       "nombre": "auditoria-ui",
       "resultado": "PASS",
-      "duracionMs": 410
+      "duracionMs": 403
     },
     {
       "nombre": "skills-sincronizadas",
       "resultado": "PASS",
-      "duracionMs": 345
+      "duracionMs": 303
     },
     {
       "nombre": "seguridad-negativa",
       "resultado": "PASS",
-      "duracionMs": 1221
+      "duracionMs": 4260
     }
   ]
 }
