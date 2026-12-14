@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const configuredBaseUrl = process.env.BASE_URL?.trim();
@@ -16,10 +17,15 @@ async function json(response: Response) {
   return response.json() as Promise<Record<string, unknown>>;
 }
 
-function postJson(path: string, body: unknown, contentType = 'application/json') {
+function postJson(
+  path: string,
+  body: unknown,
+  contentType = 'application/json',
+  headers: Record<string, string> = {},
+) {
   return fetch(`${BASE_URL}${path}`, {
     method: 'POST',
-    headers: { 'content-type': contentType },
+    headers: { 'content-type': contentType, ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
   });
@@ -122,17 +128,23 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
 
   it('no escribe valores PII rechazados en los logs de la app', async () => {
     const marker = 'LOG_SENTINEL_NOMBRE_COMPLETO_NO_REAL';
-    const response = await postJson('/api/v1/linea-de-tiempo', {
-      ...PERFIL,
-      nombreCompleto: marker,
-    });
+    const requestId = randomUUID();
+    const response = await postJson(
+      '/api/v1/linea-de-tiempo',
+      { ...PERFIL, nombreCompleto: marker },
+      'application/json',
+      { 'x-request-id': requestId },
+    );
     expect(response.status).toBe(400);
     const logs = execFileSync(
       'docker',
       ['compose', '-p', COMPOSE_PROJECT, 'logs', '--no-color', 'app'],
       { encoding: 'utf8', stdio: 'pipe', timeout: 10_000, maxBuffer: 5 * 1024 * 1024 },
     );
+    // Sin esto, leer los logs vacíos de otro proyecto de Compose también daría verde.
+    expect(logs, `${COMPOSE_PROJECT} no registró la petición`).toContain(requestId);
     expect(logs).not.toContain(marker);
+    expect(logs).not.toContain(PERFIL.fechaNacimiento);
   });
 
   it('rechaza instrucciones de prompt injection como campos adicionales de explicaciones', async () => {
@@ -260,12 +272,16 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
 
   it('envía una Referrer-Policy explícita', async () => {
     const response = await fetch(`${BASE_URL}/api/v1/ready`);
-    expect(response.headers.get('referrer-policy')).toBeTruthy();
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
   });
 
   it('envía una Content-Security-Policy explícita', async () => {
     const response = await fetch(`${BASE_URL}/api/v1/ready`);
-    expect(response.headers.get('content-security-policy')).toBeTruthy();
+    const csp = response.headers.get('content-security-policy') ?? '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toMatch(/\*|'unsafe-eval'/);
   });
 
   it('no revela X-Powered-By', async () => {

@@ -3,7 +3,7 @@
 /**
  * Sincroniza las skills del proyecto sin duplicarlas en git (IA-01, IA-02, IA-06).
  *
- * Fuente única de las skills del Entregable 2: /skills/<id>/SKILL.md
+ * Fuente única de las skills de los Entregables 2 y 3: /skills/<id>/SKILL.md
  * Las skills del Entregable 1 viven en .opencode/skills/<id>/SKILL.md.
  *
  * Destinos:
@@ -93,7 +93,7 @@ async function main() {
   }
 
   console.log(
-    `\nSkills sincronizadas: ${skillsE2.length} del Entregable 2 (fuente /skills) y ${skillsE1.length} del Entregable 1.`,
+    `\nSkills sincronizadas: ${skillsE2.length} de /skills (E2 y E3) y ${skillsE1.length} del Entregable 1.`,
   );
 }
 

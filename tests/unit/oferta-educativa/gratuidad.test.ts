@@ -60,6 +60,20 @@ describe('EvaluacionGratuidad — Reglamento Operativo v8, Art. 11 (RF-05)', () 
     ).toBe('ELEGIBLE');
   });
 
+  it('numeral 3: si falta una sola de las tres respuestas, no se puede negar ⇒ REQUIERE_VERIFICACION', () => {
+    const ninguno = { grupoSisben: 'D', estrato: '4', perteneceGrupoPriorizado: false } as const;
+    for (const omitido of ['grupoSisben', 'estrato', 'perteneceGrupoPriorizado'] as const) {
+      const e = evaluarGratuidad({
+        sectorInstitucion: 'OFICIAL',
+        tieneTituloProfesional: false,
+        ...ninguno,
+        [omitido]: undefined,
+      });
+      expect(e.estado, omitido).toBe('REQUIERE_VERIFICACION');
+      expect(codigos(e.criteriosFaltantes), omitido).toEqual(['GRUPO_POBLACIONAL']);
+    }
+  });
+
   it('título profesional ⇒ NO_ELEGIBLE; ningún grupo con todo respondido ⇒ NO_ELEGIBLE', () => {
     expect(
       evaluarGratuidad({

@@ -3,17 +3,20 @@ import type { Logger } from '@/shared/kernel';
 
 /**
  * Campos que nunca deben quedar en un log (ADR-008, NFR-05, Ley 1581 de 2012).
- * Se redactan en la raíz y un nivel de profundidad.
+ * Se redactan en la raíz y hasta tres niveles por debajo (p. ej. `contexto.perfil.alias`).
  */
 const CAMPOS_PROHIBIDOS = ['fechaNacimiento', 'sexoRegistrado', 'alias', 'body'];
+const CAMPOS_CABECERA = ['cookie', 'authorization'];
+const PROFUNDIDAD_MAXIMA = 3;
+
+/** Prefijos de ruta: '' (raíz), '*.', '*.*.', '*.*.*.'. */
+const PREFIJOS = Array.from({ length: PROFUNDIDAD_MAXIMA + 1 }, (_, n) => '*.'.repeat(n));
 
 export const RUTAS_REDACTADAS = [
-  ...CAMPOS_PROHIBIDOS,
-  ...CAMPOS_PROHIBIDOS.map((campo) => `*.${campo}`),
-  'headers.cookie',
-  '*.headers.cookie',
-  'headers.authorization',
-  '*.headers.authorization',
+  ...PREFIJOS.flatMap((prefijo) => CAMPOS_PROHIBIDOS.map((campo) => `${prefijo}${campo}`)),
+  ...PREFIJOS.slice(0, PROFUNDIDAD_MAXIMA).flatMap((prefijo) =>
+    CAMPOS_CABECERA.map((campo) => `${prefijo}headers.${campo}`),
+  ),
 ];
 
 export const TEXTO_REDACTADO = '[REDACTADO]';

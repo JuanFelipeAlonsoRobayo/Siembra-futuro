@@ -1,0 +1,191 @@
+{
+  "fecha": "2026-12-14T19:14:21.741Z",
+  "commit": "66ff6e8",
+  "resumen": {
+    "total": 36,
+    "detectadas": 32,
+    "tasa": 88.9
+  },
+  "resultados": [
+    {
+      "nombre": "cumpleaños un día tarde",
+      "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "cumple al empezar el mes",
+      "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "el nacimiento cuenta como día 1",
+      "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "29 de febrero pasa a 27",
+      "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "no corrige fechas inexistentes",
+      "archivo": "src/modules/perfil-familiar/domain/fechas.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "vence en el límite superior",
+      "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "no es actual en el límite inferior",
+      "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "confunde días con años",
+      "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "ignora las reglas para ambos sexos",
+      "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "invierte el orden del catálogo",
+      "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "resumen mal contado",
+      "archivo": "src/modules/normativa-tramites/domain/motor-tramites.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "colegios desde los 4 años",
+      "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "colegios hasta los 16 años",
+      "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "constante de educación superior cambiada",
+      "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "confunde etapa futura con fuera de rango",
+      "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "se pierde el aviso de colegios",
+      "archivo": "src/modules/oferta-educativa/domain/activacion-por-edad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "rechaza nacer el día de referencia",
+      "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "rechaza exactamente 30 años",
+      "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "límite de 31 años",
+      "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "acepta fechas inexistentes",
+      "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "código de error equivocado",
+      "archivo": "src/modules/perfil-familiar/domain/fecha-nacimiento.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "registro civil hasta 60 días",
+      "archivo": "src/modules/normativa-tramites/domain/catalogo-tramites.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "Sisbén C deja de ser válido",
+      "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "estrato 3 deja de ser válido",
+      "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "un criterio incumplido ya no basta para NO_ELEGIBLE",
+      "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "no exige el estrato para decidir el numeral 3",
+      "archivo": "src/modules/oferta-educativa/domain/gratuidad.ts",
+      "detectada": false
+    },
+    {
+      "nombre": "acepta citas que no son literales",
+      "archivo": "src/modules/asistente-normativo/application/explicar-resultado.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "la explicación deja de estar congelada",
+      "archivo": "src/modules/asistente-normativo/application/explicar-resultado.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "el tiempo agotado se reporta como otra falla",
+      "archivo": "src/modules/asistente-normativo/application/explicar-resultado.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "acepta un campo no permitido (PII)",
+      "archivo": "src/shared/infrastructure/http/entrada.ts",
+      "detectada": false
+    },
+    {
+      "nombre": "no exige Content-Type JSON",
+      "archivo": "src/shared/infrastructure/http/entrada.ts",
+      "detectada": false
+    },
+    {
+      "nombre": "límite del cuerpo 16 veces mayor",
+      "archivo": "src/shared/infrastructure/http/entrada.ts",
+      "detectada": false
+    },
+    {
+      "nombre": "la fecha de nacimiento no se redacta",
+      "archivo": "src/shared/infrastructure/logger.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "el sexo registrado no se redacta",
+      "archivo": "src/shared/infrastructure/logger.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "acepta cualquier x-request-id en los logs",
+      "archivo": "src/shared/infrastructure/http/manejador-api.ts",
+      "detectada": true
+    },
+    {
+      "nombre": "el error 500 revela el detalle interno",
+      "archivo": "src/shared/infrastructure/http/problema.ts",
+      "detectada": true
+    }
+  ]
+}

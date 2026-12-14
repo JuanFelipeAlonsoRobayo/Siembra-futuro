@@ -5,6 +5,40 @@ import { ErrorContenidoNoSoportado } from './problema';
 /** Tamaño máximo del cuerpo JSON (las solicitudes legítimas pesan unos cientos de bytes). */
 export const MAX_BYTES_CUERPO = 4096;
 
+function cuerpoDemasiadoGrande(): ErrorDominio {
+  return new ErrorDominio('CUERPO_DEMASIADO_GRANDE', 'La solicitud es demasiado grande.');
+}
+
+/**
+ * Lee el cuerpo contando bytes UTF-8; al superar `MAX_BYTES_CUERPO` cancela el flujo
+ * sin seguir leyendo. Nunca incluye el contenido en el error.
+ */
+async function leerTextoLimitado(req: Request): Promise<string> {
+  const declarado = Number(req.headers.get('content-length'));
+  if (Number.isFinite(declarado) && declarado > MAX_BYTES_CUERPO) throw cuerpoDemasiadoGrande();
+  if (!req.body) return '';
+  const lector = req.body.getReader();
+  const decodificador = new TextDecoder('utf-8');
+  let total = 0;
+  let texto = '';
+  try {
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BYTES_CUERPO) {
+        await lector.cancel().catch(() => undefined);
+        throw cuerpoDemasiadoGrande();
+      }
+      texto += decodificador.decode(value, { stream: true });
+    }
+    texto += decodificador.decode();
+  } finally {
+    lector.releaseLock();
+  }
+  return texto;
+}
+
 /**
  * Lee y valida un cuerpo JSON (IMP-02, NFR-05):
  *  - tipo de contenido distinto de JSON ⇒ 415; JSON mal formado o demasiado grande ⇒ 400;
@@ -19,10 +53,7 @@ export async function leerCuerpo<T extends z.ZodObject>(
   const contentType = req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
   if (contentType !== 'application/json') throw new ErrorContenidoNoSoportado();
 
-  const texto = await req.text();
-  if (texto.length > MAX_BYTES_CUERPO) {
-    throw new ErrorDominio('CUERPO_DEMASIADO_GRANDE', 'La solicitud es demasiado grande.');
-  }
+  const texto = await leerTextoLimitado(req);
   let cuerpo: unknown;
   try {
     cuerpo = JSON.parse(texto);
