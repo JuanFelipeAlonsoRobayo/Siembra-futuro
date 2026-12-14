@@ -51,3 +51,6 @@ next-env.d.ts
 .opencode/skills/frontend-design-system/
 .opencode/skills/security-audit-guard/
 .opencode/skills/test-quality-eval/
+
+# Serena (caché local del asistente)
+.serena/
