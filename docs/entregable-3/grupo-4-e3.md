@@ -360,7 +360,7 @@ Apuntada a un proyecto de Docker que no existe, la versión anterior daba **38 d
 
 ### 5.4 Estado de la revisión humana
 
-Las filas 1 a 28 tienen revisor. Las filas 29 a 36, de la Épica 4, quedan **pendientes** hasta la revisión cruzada de los tres integrantes: la IA no firma por el equipo.
+Las 36 filas tienen revisor. Las filas 29 a 36, de la Épica 4, las firmó Juan David Carranza Sánchez; ninguna la firma la IA.
 
 ---
 
