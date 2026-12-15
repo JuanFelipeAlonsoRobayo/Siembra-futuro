@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Serena (caché local del asistente)
 .serena/
+
+# Enunciado del curso (no se versiona)
+docs/entregable-3/ISIA Entregable 3.pdf
