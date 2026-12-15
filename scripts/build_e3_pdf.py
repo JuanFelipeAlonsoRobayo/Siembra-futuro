@@ -17,7 +17,7 @@ base.DELIVERABLE = "Entregable 3"
 base.SUBTITLE = "Informe técnico del Entregable 3"
 base.VERSION = "v1.0.0"
 base.DATE = "14 de diciembre de 2026"
-base.REPO = "github.com/JuanFelipeAlonsoRobayo/Siembra-futuro · rama <code>entregable-3</code>"
+base.REPO = "github.com/JuanFelipeAlonsoRobayo/Siembra-futuro · rama <code>entregable-3</code> · tag <code>v1.0.0</code>"
 base.TEAM = [
     ("Juan David Carranza Sánchez", "jdcarranzas@unal.edu.co", "Skills de seguridad y pruebas, mutación, operación e informe"),
     ("Juan Felipe Alonso Robayo", "Alonsofelipe8888@gmail.com", "Cobertura, rendimiento, modelado de amenazas y hardening"),
