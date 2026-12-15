@@ -358,9 +358,50 @@ Apuntada a un proyecto de Docker que no existe, la versión anterior daba **38 d
 | 27 | El grader exigía pruebas que la tarea no pedía | Contrastar el chequeo con los criterios |
 | 28 | El juez LLM rechazó un parche correcto con un razonamiento falso | Leer el código citado |
 
-### 5.4 Estado de la revisión humana
+### 5.4 Quién revisó qué
 
-Las 36 filas tienen revisor. Las filas 29 a 36, de la Épica 4, las firmó Juan David Carranza Sánchez; ninguna la firma la IA.
+Cada fila la firma la persona que comprobó su evidencia; ninguna la firma la IA. El [registro de revisión humana](../../skills/revision-humana.md) tiene 37 filas desde el E2 (1 a 36 y 19b), y la [bitácora del E3](bitacora-e3.md), 13.
+
+**Juan David Carranza Sánchez** revisó las reglas normativas del motor, el asistente con Gemini y, en el E3, las dos skills nuevas, la carga y el navegador sobre la versión final y el informe (bitácora, filas 10 a 13).
+
+| Fila | De qué va |
+|---|---|
+| 1 | La regla de `dependency-cruiser` dejaba que `application/` importara Drizzle con `lint:arch` en verde |
+| 3 | La validación de fechas con `Date.parse` aceptaba fechas inexistentes como `2026-02-30` |
+| 5 | La IA inventó la URL de la Ley 1861 de 2017 y rutas oficiales que no existían |
+| 9 | El numeral 3 de Gratuidad dejaba por fuera los estratos 1 a 3 que acepta el Reglamento Operativo v8 |
+| 11 | Editar con scripts en el shell convirtió barras invertidas en caracteres reales y rompió el código |
+| 12 | Un tiempo agotado del asistente se reportaba como `GENERADOR_NO_DISPONIBLE` |
+| 14 | Gemini explicó `ACTUAL` como «trámite resuelto», porque el prompt no daba su significado |
+| 15 | La caché guardaba respuestas con la cita rechazada, y no se manejaba el 503 de Gemini |
+| 29 a 33, 35 y 36 | Pruebas engañosas y vulnerabilidades de la sección 5.2 |
+| 34 | Validación de `security-audit-guard` y `test-quality-eval` con cuatro violaciones sembradas |
+
+**Juan Felipe Alonso Robayo** revisó el acceso a datos y las fuentes, y en el E3 la rama base, la cobertura, el rendimiento y el modelado de amenazas con su línea base de seguridad (bitácora, filas 1 a 4).
+
+| Fila | De qué va |
+|---|---|
+| 6 | Un *heredoc* rompió el escape de comodines de `LIKE` en la búsqueda de municipios |
+| 7 | La regla de normalización DANE quedó duplicada en la capa de aplicación |
+| 10 | El dataset SNIES citado en el E1 solo tenía instituciones del Caribe |
+| 16 | La cita del Art. 11 que ven los padres traía ruido de la extracción del PDF |
+| 18 | Cierre de los hallazgos de `api-contract-sync`; `npm run lint` fallaba por dos `console.log` |
+| 19b | La cobertura excluía `application/` y reportaba 99,56 % |
+
+**Edgar Fernando Vega Morales** revisó dependencias, Docker, la validación de las skills del E2 y la interfaz, y en el E3 el hardening, el Golden Dataset, los graders, el juez LLM y la calibración (bitácora, filas 5 a 9).
+
+| Fila | De qué va |
+|---|---|
+| 2 | La IA propuso TypeScript 7 y ESLint 10, incompatibles con `eslint-config-next` |
+| 4 | Puerto 3000 fijado sin comprobar que estuviera libre |
+| 8 | La prueba de columnas con PII marcaba columnas de reglas y de leyes |
+| 13 | Causa raíz de las filas 6 y 11: el shell reduce las barras invertidas dobles |
+| 17 | Primera auditoría real de las skills: eventos sin esquema y RTM sin endpoints ni pruebas |
+| 19, 20, 21 y 23 | Validación con violaciones sembradas de `layer-boundary-guard`, `normativa-source-verifier`, `gherkin-step-implementer` y `api-contract-sync` |
+| 22 | Rediseño de la UI: un contador siempre en cero, contraste bajo AA y pruebas del auditor que no fallaban |
+| 24 | Bienvenida que no compilaba, encabezado partido a 375 px y aviso que tapaba contenido |
+| 25 | `/explicaciones` confiaba en el estado que enviaba el cliente (sección 5.2) |
+| 26 a 28 | Errores de la IA al construir las evaluaciones (sección 5.3) |
 
 ---
 
