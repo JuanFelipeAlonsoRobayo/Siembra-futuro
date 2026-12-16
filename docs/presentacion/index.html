@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Siembra Futuro — Sustentación Final (Grupo 04 · v1.0.0)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<main class="stage">
+  <div class="canvas" id="canvas">
+
+    <!-- 1. PORTADA -->
+    <section class="slide cover active" data-notes="Abre presentando el nombre, el grupo y el lema. Recalca que el 100 % del código fue generado con IA bajo supervisión humana, respaldado por 243 unitarias, 38/38 pruebas de seguridad, 36/36 mutantes y 0 PII.">
+      <div class="cover-top">
+        <span>Universidad Nacional de Colombia · Ingeniería de Software Asistida por IA · 2026-II</span>
+        <span>Grupo 04 · Release v1.0.0</span>
+      </div>
+      <div class="cover-mid">
+        <h1>Siembra Futuro</h1>
+        <p class="tagline">“Lo que tu hijo necesita, en el momento justo.”</p>
+        <p class="lead">
+          Plataforma determinista para padres en Colombia que unifica trámites oficiales,
+          colegios Saber 11, educación superior (SNIES), Gratuidad v8 y explicaciones con cita literal —
+          <strong>sin login y con 0 PII en servidor</strong>.
+        </p>
+        <div class="cover-kpis">
+          <div class="cover-kpi"><strong>243</strong><span>Unitarias · 99,66 %</span></div>
+          <div class="cover-kpi"><strong>38 / 38</strong><span>Pruebas seguridad</span></div>
+          <div class="cover-kpi"><strong>36 / 36</strong><span>Mutantes detectados</span></div>
+          <div class="cover-kpi"><strong>0 PII</strong><span>Privacidad Ley 1581</span></div>
+        </div>
+      </div>
+      <div class="cover-team">
+        <div class="cover-member">
+          <strong>Juan Felipe Alonso Robayo</strong>
+          <span>E2: BD, contratos API, UI · E3: Cobertura, P95/P99 y seguridad</span>
+        </div>
+        <div class="cover-member">
+          <strong>Edgar Fernando Vega Morales</strong>
+          <span>E2: Pruebas base, Docker, skills · E3: Golden Dataset, graders y calibración</span>
+        </div>
+        <div class="cover-member">
+          <strong>Juan David Carranza Sánchez</strong>
+          <span>E2: Arquitectura, motor determinista, RAG · E3: Skills E3, mutación e informe</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PROBLEMA Y SOLUCIÓN -->
+    <section class="slide" data-notes="Explica la fragmentación en 5 entidades colombianas y por qué no existe una solución equivalente (revisamos GOV.CO, Carpeta Ciudadana, SUIT, Falalá). Recalca el enfoque privacy-by-minimal-data.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Entrega 1 · Problema Real en Colombia</div>
+          <h2>5 entidades desconectadas, unificadas sin guardar PII</h2>
+        </div>
+        <span class="pill-tag">Ley 1581 de 2012</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card top accent">
+            <h3>La fragmentación actual</h3>
+            <ul class="clean">
+              <li><strong>Registraduría:</strong> Registro civil (30 días), TI (7 y 14), Cédula (18).</li>
+              <li><strong>MinSalud / PAI:</strong> EPS (Decreto 64/2020) y vacunación (0–5 años).</li>
+              <li><strong>ICFES:</strong> Resultados Saber 11 en CSV crudos sin filtro familiar.</li>
+              <li><strong>MEN / SNIES e ICETEX:</strong> Programas y Gratuidad v8 separados.</li>
+              <li><strong>Ejército (Ley 1861/2017):</strong> Situación militar (18 años, masculino).</li>
+            </ul>
+          </div>
+          <div class="card top white">
+            <h3>Nuestra solución determinista</h3>
+            <p>Solo <strong>3 datos normativos</strong> (fecha de nacimiento, sexo y municipio DIVIPOLA) + <code>alias</code> local en navegador:</p>
+            <ul class="clean">
+              <li><strong>8 trámites oficiales:</strong> <code>VENCIDO</code>, <code>ACTUAL</code> o <code>FUTURO</code>.</li>
+              <li><strong>Colegios Saber 11</strong> (3–17 años) ordenados por puntaje.</li>
+              <li><strong>Programas SNIES</strong> (15+) destacando oferta técnica y virtual.</li>
+              <li><strong>Gratuidad v8</strong> (Art. 11) + explicación con cita literal.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <p><strong>Por qué determinismo + 0 PII:</strong> fallar un plazo cuesta matrícula o financiación. Las reglas son <strong>100 % deterministas y versionadas</strong>, y el servidor tiene <strong>0 tablas de personas</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EL PRODUCTO EN IMÁGENES -->
+    <section class="slide" data-notes="Muestra visualmente el sistema real funcionando antes de entrar a la arquitectura. Puedes hacer clic en cualquier imagen para ampliarla en pantalla completa.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Prototipo Operativo · v1.0.0</div>
+          <h2>Línea de tiempo determinista y explicación normativa con cita literal</h2>
+        </div>
+        <span class="pill-tag">Clic en imagen para ampliar</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="fig-card">
+            <img src="../entregable-2/capturas/11-linea-de-tiempo.png" alt="Línea de tiempo de Siembra Futuro" />
+            <div class="fig-caption">Línea de tiempo por hijo: marcador “Usted está aquí”, vencidos resaltados y hechos con chulo.</div>
+          </div>
+          <div class="fig-card">
+            <img src="../entregable-2/capturas/05-explicacion-militar.png" alt="Explicación normativa con Gemini y cita literal" />
+            <div class="fig-caption">Explicación de Situación Militar: estado ACTUAL congelado + resumen Gemini + cita literal verificada.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EVOLUCIÓN E1 -> E2 -> E3 -->
+    <section class="slide" data-notes="Destaca la continuidad del SDLC: E1 especificó formalmente, E2 construyó el prototipo modular y E3 consolidó cobertura, rendimiento, evals, mutación y seguridad.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Ciclo SDLC Completo · 100 % Generado con IA</div>
+          <h2>Evolución del proyecto: E1 → E2 → E3</h2>
+        </div>
+        <span class="pill-tag">v0.1.0 → v0.2.0 → v1.0.0</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card top accent">
+            <h3>Entrega 1 · Base (<code>v0.1.0</code>)</h3>
+            <ul class="clean">
+              <li><strong>DDD:</strong> 3 Bounded Contexts, Lenguaje Ubicuo y ACL DIVIPOLA.</li>
+              <li><strong>SDD + BDD:</strong> <code>RF-01..06</code>, NFRs cuantitativos y 23 escenarios Gherkin.</li>
+              <li><strong>Prompts:</strong> CoT, Few-Shot y Extended Thinking.</li>
+              <li><strong>2 Skills E1:</strong> impacto DDD→BDD y auditoría RTM.</li>
+            </ul>
+          </div>
+          <div class="card top accent">
+            <h3>Entrega 2 · Prototipo</h3>
+            <ul class="clean">
+              <li><strong>Arquitectura:</strong> Monolito modular hexagonal (5 módulos, Next.js + PG 16).</li>
+              <li><strong>Contratos:</strong> 8 endpoints OpenAPI 3.1 (Zod), 6 eventos y 3 secuencias.</li>
+              <li><strong>RAG:</strong> Gemini + caché + degradación extractiva sin tocar el estado.</li>
+              <li><strong>5 Skills E2:</strong> capas, API, BDD, normativa y UI.</li>
+            </ul>
+          </div>
+          <div class="card top accent">
+            <h3>Entrega 3 · Calidad (<code>v1.0.0</code>)</h3>
+            <ul class="clean">
+              <li><strong>Cobertura y Carga:</strong> 99,66 % líneas y P95/P99 medidos en Docker.</li>
+              <li><strong>Evals:</strong> 20 tareas, Grader Determinista, Juez LLM y calibración.</li>
+              <li><strong>Seguridad:</strong> STRIDE/OWASP + 38 pruebas negativas (<code>32 → 38</code>).</li>
+              <li><strong>Mutación y 2 Skills E3:</strong> <strong>36/36 mutantes</strong> + seguridad y calidad.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card white">
+          <p><strong>Trazabilidad completa:</strong> generado con <strong>Claude Code</strong> y <strong>OpenCode</strong>, registrado en <code>bitacora-generacion.md</code>, <code>bitacora-e3.md</code> y <code>skills/revision-humana.md</code> (<strong>37 hallazgos corregidos</strong>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ARQUITECTURA Y FRONTERA DETERMINISTA <-> IA -->
+    <section class="slide" data-notes="Enfatiza la regla de oro: LA IA NUNCA DECIDE. El motor calcula y congela el estado; el asistente solo explica con 3 guardias. dependency-cruiser garantiza 0 violaciones en 101 módulos.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Arquitectura Hexagonal · ADR-001 a ADR-009</div>
+          <h2>Frontera Determinista ↔ IA: la IA explica, nunca decide</h2>
+        </div>
+        <span class="pill-tag">101 módulos · 0 violaciones</span>
+      </div>
+      <div class="slide-body">
+        <div class="flow">
+          <div class="flow-step">
+            <strong>1. Entrada HTTP</strong>
+            <span>Zod + <code>Content-Type</code> 415<br/>0 PII · <code>x-request-id</code></span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step core">
+            <strong>2. Motor Determinista</strong>
+            <span><code>perfil</code> · <code>tramites</code> · <code>oferta</code><br/><strong>Estado congelado</strong></span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step ai">
+            <strong>3. Asistente (RF-06)</strong>
+            <span>Índice + Gemini + Caché<br/>Timeout 3000 ms<br/><strong>Solo tema + estado</strong></span>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step core">
+            <strong>4. Guardias y Salida</strong>
+            <span>Cita literal verificada<br/>Fallback extractivo<br/><strong>Estado intacto</strong></span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card top white">
+            <h3>5 Módulos con capas estrictas</h3>
+            <ul class="clean">
+              <li><code>perfil-familiar</code>: edad exacta y DIVIPOLA.</li>
+              <li><code>normativa-tramites</code>: motor puro de 8 trámites.</li>
+              <li><code>oferta-educativa</code>: colegios, SNIES y Gratuidad v8.</li>
+              <li><code>fuentes-publicas</code>: ACL y datos semilla reales.</li>
+              <li><code>asistente-normativo</code>: <strong>único acceso a <code>@google/genai</code></strong>.</li>
+            </ul>
+          </div>
+          <div class="card top accent">
+            <h3>3 Guardias sobre Gemini</h3>
+            <ul class="clean">
+              <li><strong>Cita literal:</strong> si Gemini recorta o inventa, se descarta y pasa a extractivo.</li>
+              <li><strong>Cero PII al LLM:</strong> nunca viajan alias, fecha de nacimiento ni municipio.</li>
+              <li><strong>Degradación elegante:</strong> ante 429/503/timeout entrega cita oficial (<code>degradado: true</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RAG, PROMPT ENGINEERING Y ALCANCE DE MCP -->
+    <section class="slide" data-notes="Si el jurado pregunta por MCP: explica con total transparencia que RAG sí está operativo (Gemini + caché + extractivo) y que MCP e ingesta en vivo se diseñaron pero se postergaron por MoSCoW para priorizar determinismo, seguridad y evals.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Inteligencia Artificial en el Producto y el Proceso</div>
+          <h2>RAG Verificable, Prompt Engineering y estado de MCP</h2>
+        </div>
+        <span class="pill-tag">Transparencia técnica</span>
+      </div>
+      <div class="slide-body">
+        <div class="cols-40-60">
+          <div class="card top accent">
+            <h3>RAG operativo + Prompt Engineering</h3>
+            <ul class="clean">
+              <li><strong>Corpus oficial:</strong> 4 normas colombianas (284 fragmentos en PostgreSQL <code>tsvector</code> + columna <code>pgvector(768)</code>).</li>
+              <li><strong>Dos modos:</strong> <code>gemini</code> (caché <strong>22 ms</strong>) y <code>extractivo</code> (sin clave ni red).</li>
+              <li><strong>Prompts refinados:</strong> significado fijo de cada estado para evitar afirmaciones falsas.</li>
+            </ul>
+            <div class="card warn" style="margin-top: 14px; padding: 14px 16px;">
+              <h3 style="font-size: 18px; margin-bottom: 6px;">Estado honesto de MCP</h3>
+              <p style="font-size: 16px;">Servidores MCP e ingesta en vivo se postergaron (MoSCoW) para blindar determinismo, seguridad y <code>/evals</code>. Los contratos de eventos y puertos RAG ya quedaron listos.</p>
+            </div>
+          </div>
+          <div class="fig-card">
+            <img src="../specs/diagrams/img/secuencia-explicacion-rag.png" alt="Diagrama de secuencia de explicación RAG con degradación" />
+            <div class="fig-caption">Flujo real de <code>POST /api/v1/explicaciones</code>: caché, timeout, verificación literal y degradación (clic para ampliar).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LAS 9 SKILLS REUTILIZABLES -->
+    <section class="slide" data-notes="Agrupa las 9 skills por entrega para explicarlas en 45 segundos: E1 especificación, E2 construcción, E3 seguridad y calidad de pruebas. Destaca que todas auditan sin corregir a escondidas.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Control Estructurado sobre la IA · /skills/</div>
+          <h2>9 Skills reutilizables: cada una vigila un riesgo distinto</h2>
+        </div>
+        <span class="pill-tag">npm run skills:sync / check</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="skill-col">
+            <h3>Entrega 1 · Especificación (2)</h3>
+            <div class="skill-item">
+              <strong>ddd-to-bdd-impact</strong>
+              <span>Propaga cambios legales a DDD, SDD y <code>.feature</code> sin inventar datos.</span>
+            </div>
+            <div class="skill-item">
+              <strong>spec-rtm-auditor</strong>
+              <span>Audita trazabilidad, Lenguaje Ubicuo, NFRs cuantitativos y 0 PII.</span>
+            </div>
+          </div>
+
+          <div class="skill-col">
+            <h3>Entrega 2 · Construcción (5)</h3>
+            <div class="skill-item">
+              <strong>layer-boundary-guard</strong>
+              <span>Policía hexagonal de capas, módulos y guardia RF-06.</span>
+            </div>
+            <div class="skill-item">
+              <strong>api-contract-sync</strong>
+              <span>Zod ↔ OpenAPI ↔ eventos ↔ tests (ciclo real <code>FAIL → PASS</code>).</span>
+            </div>
+            <div class="skill-item">
+              <strong>gherkin-step-implementer</strong>
+              <span>Pasos Cucumber reales sin editar <code>.feature</code> ni mockear el motor.</span>
+            </div>
+            <div class="skill-item">
+              <strong>normativa-source-verifier</strong>
+              <span>Traza cada regla a su ley oficial y hash íntegro.</span>
+            </div>
+            <div class="skill-item">
+              <strong>frontend-design-system</strong>
+              <span>Audita UI (<code>ui:audit</code> 0 hallazgos), 0 lógica en UI y 0 alias en red.</span>
+            </div>
+          </div>
+
+          <div class="skill-col">
+            <h3>Entrega 3 · Calidad y Seguridad (2)</h3>
+            <div class="skill-item">
+              <strong>security-audit-guard</strong>
+              <span>Verifica que cada control STRIDE/OWASP existe en código y tiene prueba que falla si se quita.</span>
+            </div>
+            <div class="skill-item">
+              <strong>test-quality-eval</strong>
+              <span>Detecta pruebas engañosas con mutación (<code>36/36</code>) y la rúbrica de <code>/evals</code>.</span>
+            </div>
+            <div class="card accent" style="margin-top: auto; padding: 14px 16px;">
+              <p style="font-size: 16px;"><strong>Regla de oro:</strong> todas emiten <code>PASS/FAIL</code> con evidencia y <strong>nunca corrigen sin confirmación humana</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. PIRÁMIDE DE PRUEBAS, COBERTURA Y MUTACIÓN -->
+    <section class="slide" data-notes="Cuenta los 2 descubrimientos más potentes sobre pruebas: (1) la cobertura de E2 excluía application/ y ocultaba un archivo en 0 %; (2) aun con 99,66 % de líneas, 4 reglas estaban desprotegidas hasta pasar pruebas de mutación 36/36.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Entrega 3 · Verificación Real del Sistema</div>
+          <h2>Cobertura real (99,66 %) y pruebas de mutación (36/36)</h2>
+        </div>
+        <span class="pill-tag">≥ 80 % exigido por archivo</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="kpi-box"><strong>243</strong><span>Unitarias (29 archivos)</span></div>
+          <div class="kpi-box"><strong>35</strong><span>Integración (PG 16)</span></div>
+          <div class="kpi-box"><strong>21 / 96</strong><span>Escenarios / pasos BDD</span></div>
+          <div class="kpi-box"><strong>36 / 36</strong><span>Mutantes detectados</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card top warn">
+            <h3>1. Desenmascaramos la cobertura engañosa</h3>
+            <p>En E2, <code>vitest.config.mts</code> marcaba <strong>99,56 %</strong> pero <strong>excluía <code>application/</code></strong>, dejando <code>obtener-municipio.ts</code> en <strong>0 %</strong>.</p>
+            <p><strong>Solución:</strong> exigimos mínimo <strong>80 % por archivo</strong> en dominio, aplicación y kernel → <strong>99,66 % líneas / 97,85 % ramas</strong> en 35 archivos.</p>
+          </div>
+          <div class="card top accent">
+            <h3>2. Cobertura ≠ calidad: Mutación 36/36</h3>
+            <p>Incluso con <strong>99,66 % de líneas</strong>, al correr <code>npm run evals:mutacion</code> sobrevivieron mutantes en 4 reglas del dominio.</p>
+            <p><strong>Solución:</strong> reforzamos casos borde hasta matar <strong>36/36 mutantes (100 %)</strong> + 1 000 casos <code>fast-check</code> por propiedad.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. RENDIMIENTO REAL P95/P99 -->
+    <section class="slide" data-notes="Muestra las latencias reales en Docker: NFR-01 y NFR-02 cumplen con más de 10x de margen. Sé transparente con el pico de 250 RPS: en portátil local llegamos a 188 RPS con 0 % 5xx.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Entrega 3 · Metas Cuantitativas de E1 Verificadas</div>
+          <h2>Rendimiento real medido en Docker (<code>npm run test:load</code>)</h2>
+        </div>
+        <span class="pill-tag">0 % errores 5xx</span>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Escenario / NFR</th>
+              <th>Meta SDD (E1)</th>
+              <th>P50 / P95 / P99 medido</th>
+              <th>RPS</th>
+              <th>5xx</th>
+              <th>Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>NFR-01</strong> · Línea de tiempo (20 s)</td>
+              <td>P95 ≤ 150 · P99 ≤ 300 ms</td>
+              <td>7,64 / <strong>12,31</strong> / <strong>16,93 ms</strong></td>
+              <td>50,03</td>
+              <td>0 %</td>
+              <td><span class="badge b-ok">CUMPLE</span></td>
+            </tr>
+            <tr>
+              <td><strong>NFR-02</strong> · Colegios (20 s)</td>
+              <td>P95 ≤ 250 · P99 ≤ 500 ms</td>
+              <td>13,56 / <strong>18,26</strong> / <strong>53,14 ms</strong></td>
+              <td>50,03</td>
+              <td>0 %</td>
+              <td><span class="badge b-ok">CUMPLE</span></td>
+            </tr>
+            <tr>
+              <td><strong>NFR-02</strong> · Programas (20 s)</td>
+              <td>P95 ≤ 250 · P99 ≤ 500 ms</td>
+              <td>12,59 / <strong>20,43</strong> / <strong>26,40 ms</strong></td>
+              <td>50,02</td>
+              <td>0 %</td>
+              <td><span class="badge b-ok">CUMPLE</span></td>
+            </tr>
+            <tr>
+              <td><strong>NFR-03</strong> · Sostenido (60 s)</td>
+              <td>100 RPS · error ≤ 0,5 %</td>
+              <td>9,65 / <strong>18,90</strong> / <strong>43,10 ms</strong></td>
+              <td>100,00</td>
+              <td>0 %</td>
+              <td><span class="badge b-ok">100 RPS OK</span></td>
+            </tr>
+            <tr>
+              <td><strong>NFR-03</strong> · Pico (15 s)</td>
+              <td>250 RPS · error ≤ 0,5 %</td>
+              <td>547 / 810 / 961 ms</td>
+              <td>188,01</td>
+              <td>0 %</td>
+              <td><span class="badge b-warn">Techo local</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card accent">
+          <p><strong>Entorno y honestidad técnica:</strong> medido en portátil Arch Linux (Ryzen 5 3500U, Docker 29). Motor puro en memoria + índices PostgreSQL mantienen P95 &lt; 21 ms; el pico local se acotó con <code>maxInFlight=100</code> sin errores 5xx.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. PIPELINE DE EVALS Y GRADERS -->
+    <section class="slide" data-notes="Contraste clave para el jurado: el Determinista detectó 4/6 defectos sembrados (no vio fuga en logs ni pruebas tautológicas), mientras el Juez LLM detectó 6/6. Y en calibración a ciegas el humano solo coincidió en 50 %: se necesitan los dos graders + revisión humana.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Entrega 3 · Evaluación del Proceso IA (/evals)</div>
+          <h2>Golden Dataset (20 tareas), 2 Graders y Calibración</h2>
+        </div>
+        <span class="pill-tag">npm run evals</span>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Grader</th>
+              <th>Artefactos IA</th>
+              <th>Defectos sembrados</th>
+              <th>Consistencia</th>
+              <th>Qué detecta mejor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Determinista</strong><br/><code>grader-determinista.mjs</code></td>
+              <td>20 / 20 (100 %)</td>
+              <td><strong>4 / 6 (66,7 %)</strong></td>
+              <td>100 %</td>
+              <td>Compilación, lint, arquitectura, contratos y reglas normativas.</td>
+            </tr>
+            <tr>
+              <td><strong>LLM-as-a-Judge</strong><br/><code>gemini-3.5-flash-lite</code></td>
+              <td>19 / 20 (95 %)</td>
+              <td><strong>6 / 6 (100 %)</strong></td>
+              <td>92,3 %</td>
+              <td><strong>Fuga de body en logs (<code>C-15</code>)</strong> y <strong>pruebas tautológicas (<code>C-18</code>)</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Combinado (ambos)</strong></td>
+              <td>19 / 20 (95 %)</td>
+              <td><strong>6 / 6 (100 %)</strong></td>
+              <td>Verificado</td>
+              <td>Bloquea integración si falla cualquiera de los dos jueces.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="card top accent">
+            <h3>6 Defectos sembrados de control</h3>
+            <ul class="clean">
+              <li><code>C-01</code> Mocks del motor · <code>C-02</code> Aserciones vacías.</li>
+              <li><code>C-03</code> Dominio importando <code>zod</code> · <code>C-25</code> Regla 30→60 días.</li>
+              <li><code>C-15</code> <strong>Body en logs</strong> · <code>C-18</code> <strong>Pruebas tautológicas</strong>.</li>
+            </ul>
+          </div>
+          <div class="card top warn">
+            <h3>Hallazgo de la calibración a ciegas (50 %)</h3>
+            <p>Al revisar a ciegas (12 casos), el humano aprobó varios defectos sembrados sutiles al leerlos rápido.</p>
+            <p><strong>Conclusión:</strong> ningún eslabón solo basta; la confiabilidad sale de combinar <strong>Determinista + Juez LLM + Mutación + Humano</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. SEGURIDAD ANTES VS DESPUÉS -->
+    <section class="slide" data-notes="Resalta el caso estrella de seguridad en lógica de negocio: /explicaciones permitía cambiar FUTURO por VENCIDO. Lo resolvimos sin sesiones ni secretos: recalculando en el servidor desde un contexto tipado.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Entrega 3 · Seguridad del Código Generado por IA</div>
+          <h2>STRIDE / OWASP y 38 pruebas negativas: 32/38 → 38/38</h2>
+        </div>
+        <span class="pill-tag">npm run test:security</span>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Brecha detectada en código IA (E2)</th>
+              <th>Antes</th>
+              <th>Hardening aplicado (E3-06)</th>
+              <th>Después</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Manipulación de estado en <code>/explicaciones</code></strong><br/>El cliente podía sustituir <code>FUTURO</code> por <code>VENCIDO</code></td>
+              <td><span class="badge b-err">FAIL</span></td>
+              <td>Recibe <code>contexto</code> tipado y <strong>recalcula en servidor</strong> (OpenAPI y UI actualizados)</td>
+              <td><span class="badge b-ok">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>POST aceptaba <code>Content-Type: text/plain</code></strong></td>
+              <td><span class="badge b-err">FAIL</span></td>
+              <td>Exige <code>application/json</code>; cualquier otro tipo devuelve <strong>HTTP 415</strong></td>
+              <td><span class="badge b-ok">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>4 cabeceras HTTP de seguridad ausentes</strong></td>
+              <td><span class="badge b-err">4 FAIL</span></td>
+              <td><code>nosniff</code>, <code>DENY</code>, <code>Referrer-Policy</code> y <code>CSP</code> en <code>next.config.ts</code></td>
+              <td><span class="badge b-ok">4 PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>SQL/LIKE injection, XSS, PII, Prompt Injection y &gt; 64 KB</strong></td>
+              <td><span class="badge b-ok">32 PASS</span></td>
+              <td>Mantenidos y verificados en Docker aislado (0 PII en logs)</td>
+              <td><span class="badge b-ok">32 PASS</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card white">
+          <p><strong><code>npm audit</code>:</strong> bajó de <strong>5 a 4 moderadas</strong> (0 altas/críticas) actualizando <code>csv-parse</code> a <code>7.0.3</code>. No se aplicó el fix de <code>drizzle-kit</code> (solo dev) porque hacía un <em>downgrade</em> incompatible a <code>0.18.1</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. REVISIÓN HUMANA: 37 HALLAZGOS -->
+    <section class="slide" data-notes="Cuenta 2 o 3 errores de esta tabla para demostrar revisión humana real. Enfatiza que cada error se convirtió en una prueba o regla permanente para que la IA no lo repita.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Revisión Humana · skills/revision-humana.md</div>
+          <h2>37 errores reales de la IA corregidos y convertidos en reglas</h2>
+        </div>
+        <span class="pill-tag">0 filas sin revisor</span>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Categoría</th>
+              <th>Error o invento de la IA</th>
+              <th>Prevención implementada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>#9</strong></td>
+              <td><span class="badge b-err">Alucinación legal</span></td>
+              <td>Marcaba Sisbén D como <code>NO_ELEGIBLE</code> ignorando estrato 1–3 del Art. 11 v8.</td>
+              <td>Leer PDF oficial → motor con 9 grupos + DDD/SDD/BDD.</td>
+            </tr>
+            <tr>
+              <td><strong>#5</strong></td>
+              <td><span class="badge b-err">Alucinación legal</span></td>
+              <td>Inventó URL de Ley 1861/2017 (<code>norma.php?i=82539</code> → error).</td>
+              <td>Verificación HTTP + test exigiendo <code>.gov.co/.mil.co</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>#14</strong></td>
+              <td><span class="badge b-warn">Prompt Gemini</span></td>
+              <td>Afirmó que situación militar "se cumple" estando en <code>ACTUAL</code>.</td>
+              <td>Significado fijo de cada estado en el prompt.</td>
+            </tr>
+            <tr>
+              <td><strong>#19</strong></td>
+              <td><span class="badge b-warn">Prueba engañosa</span></td>
+              <td><code>vitest.config.mts</code> excluía <code>application/</code> (falso 99,56 %).</td>
+              <td>Umbral ≥ 80 % por archivo en toda la lógica.</td>
+            </tr>
+            <tr>
+              <td><strong>#25</strong></td>
+              <td><span class="badge b-err">Seguridad lógica</span></td>
+              <td><code>/explicaciones</code> confiaba en el estado del cliente + 4 headers ausentes.</td>
+              <td>38 pruebas negativas + recálculo en servidor.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 13. DEMO EN VIVO Y CIERRE -->
+    <section class="slide" data-notes="Pasa desde aquí a la terminal y al navegador (con Docker ya levantado). Termina leyendo la conclusión del Grupo 04.">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Demostración en Vivo · Release v1.0.0</div>
+          <h2>Ejecución de pruebas en vivo y conclusión final</h2>
+        </div>
+        <span class="pill-tag">entregable-3 · tag v1.0.0</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card top white">
+            <h3>1. Verificación rápida (sin Docker · ~15 s)</h3>
+            <pre><span class="c"># Arquitectura, contratos, skills y UI</span>
+npm run lint:arch &amp;&amp; npm run openapi:check
+npm run skills:check &amp;&amp; npm run ui:audit
+
+<span class="c"># 243 unitarias + cobertura >= 80 %</span>
+npm run test:coverage
+
+<span class="c"># Mutación (36/36 mutantes detectados)</span>
+npm run evals:mutacion</pre>
+          </div>
+          <div class="card top white">
+            <h3>2. App, Seguridad y BDD (con Docker)</h3>
+            <pre><span class="c"># Levantar todo con un solo comando</span>
+docker compose up --build -d --wait
+
+<span class="c"># Seguridad (38/38), BDD (21/96), Int (35)</span>
+npm run test:security
+npm run test:bdd
+npm run test:integration
+
+<span class="c"># Abrir http://localhost:3000</span></pre>
+          </div>
+        </div>
+
+        <div class="card accent">
+          <p style="font-size: 20px; line-height: 1.45;">
+            <strong>Conclusión del Grupo 04:</strong> “Construir Siembra Futuro 100 % con IA cambió nuestro rol:
+            <strong>dejamos de escribir código y pasamos a fijar restricciones, verificar fuentes oficiales y decidir qué evidencia aceptar.</strong>
+            Lo más valioso no fue llegar a verde, sino descubrir cuáles de nuestros verdes no significaban nada y corregirlos.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<aside class="notes-panel" id="notesPanel">
+  <h4>Notas del presentador (tecla N)</h4>
+  <div id="notesText"></div>
+</aside>
+
+<div class="lightbox" id="lightbox" title="Clic o Esc para cerrar">
+  <img id="lightboxImg" src="" alt="" />
+</div>
+
+<footer class="nav">
+  <div class="nav-left">
+    <strong>Siembra Futuro · Grupo 04</strong>
+    <span id="counter">1 / 13</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="nav-btns">
+    <button id="btnPrev" title="Anterior (←)">← Anterior</button>
+    <button id="btnNext" title="Siguiente (→ / Espacio)">Siguiente →</button>
+    <select id="slideSelect" aria-label="Ir a diapositiva" title="Saltar a diapositiva"></select>
+    <button id="btnNotes" title="Mostrar/ocultar notas (N)">Notas (N)</button>
+    <button id="btnFull" title="Pantalla completa (F)">Pantalla completa (F)</button>
+  </div>
+</footer>
+
+<script src="deck.js"></script>
+</body>
+</html>
