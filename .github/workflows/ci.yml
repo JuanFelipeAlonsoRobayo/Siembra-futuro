@@ -47,7 +47,7 @@ jobs:
         run: npm run openapi:check
 
       - name: Sincronización de skills
-        run: npm run skills:check
+        run: npm run skills:sync && npm run skills:check
 
       - name: Auditoría de UI
         run: npm run ui:audit
