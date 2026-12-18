@@ -143,8 +143,9 @@ html, body {
     radial-gradient(circle at 12% 85%, rgba(76, 175, 80, 0.18) 0%, transparent 45%),
     linear-gradient(135deg, #0b240f 0%, #164b1c 52%, #2b7530 100%);
   color: #fff;
-  padding: 54px 72px;
-  justify-content: space-between;
+  padding: 48px 72px 54px 72px;
+  justify-content: center;
+  gap: 34px;
 }
 .cover-top {
   display: flex; justify-content: space-between; align-items: center;

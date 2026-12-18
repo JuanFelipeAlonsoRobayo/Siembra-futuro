@@ -23,27 +23,27 @@
         <p class="lead">
           Plataforma determinista para padres en Colombia que unifica trámites oficiales,
           colegios Saber 11, educación superior (SNIES), Gratuidad v8 y explicaciones con cita literal —
-          <strong>sin login y con 0 PII en servidor</strong>.
+          <strong>sin login y sin guardar datos personales en el servidor</strong>.
         </p>
         <div class="cover-kpis">
           <div class="cover-kpi"><strong>243</strong><span>Unitarias · 99,66 %</span></div>
           <div class="cover-kpi"><strong>38 / 38</strong><span>Pruebas seguridad</span></div>
           <div class="cover-kpi"><strong>36 / 36</strong><span>Mutantes detectados</span></div>
-          <div class="cover-kpi"><strong>0 PII</strong><span>Privacidad Ley 1581</span></div>
+          <div class="cover-kpi"><strong>0</strong><span>Datos personales (PII)</span></div>
         </div>
       </div>
       <div class="cover-team">
         <div class="cover-member">
+          <strong>Juan David Carranza Sánchez</strong>
+          <span>Arquitectura, núcleo determinista, RAG, skills y mutación</span>
+        </div>
+        <div class="cover-member">
           <strong>Juan Felipe Alonso Robayo</strong>
-          <span>Entrega 2: BD, contratos API, UI · Entrega 3: Cobertura, P95/P99 y seguridad</span>
+          <span>Base de datos, contratos API, interfaz, rendimiento y seguridad</span>
         </div>
         <div class="cover-member">
           <strong>Edgar Fernando Vega Morales</strong>
-          <span>Entrega 2: Pruebas base, Docker, skills · Entrega 3: Golden Dataset, graders y calibración</span>
-        </div>
-        <div class="cover-member">
-          <strong>Juan David Carranza Sánchez</strong>
-          <span>Entrega 2: Arquitectura, motor determinista, RAG · Entrega 3: Skills, mutación e informe</span>
+          <span>Pruebas, Docker, Golden Dataset, graders y calibración IA</span>
         </div>
       </div>
     </section>
@@ -53,7 +53,7 @@
       <div class="slide-head">
         <div>
           <div class="kicker">Entrega 1 · Problema Real en Colombia</div>
-          <h2>5 entidades desconectadas, unificadas sin guardar PII</h2>
+          <h2>5 entidades desconectadas, unificadas sin guardar datos personales</h2>
         </div>
         <span class="pill-tag">Ley 1581 de 2012</span>
       </div>
@@ -81,7 +81,7 @@
           </div>
         </div>
         <div class="card">
-          <p><strong>Sin solución equivalente + 0 PII:</strong> verificamos <code>GOV.CO</code>, <code>Carpeta Ciudadana</code>, <code>SUIT</code> y <code>Falalá</code> (todas parciales o con login de adulto). Nuestras reglas son <strong>100 % deterministas y versionadas</strong>, y el servidor tiene <strong>0 tablas de personas</strong>.</p>
+          <p><strong>Sin solución equivalente ni datos personales:</strong> verificamos <code>GOV.CO</code>, <code>Carpeta Ciudadana</code>, <code>SUIT</code> y <code>Falalá</code> (todas parciales o con login de adulto). Nuestras reglas son <strong>100 % deterministas y versionadas</strong>, y el servidor tiene <strong>0 tablas de personas</strong>.</p>
         </div>
       </div>
     </section>
@@ -119,7 +119,7 @@
     <section class="slide" data-notes="Destaca la continuidad del SDLC: Entrega 1 especificó formalmente, Entrega 2 construyó el prototipo modular y Entrega 3 consolidó cobertura, rendimiento, evals, mutación y seguridad.">
       <div class="slide-head">
         <div>
-          <div class="kicker">Ciclo SDLC Completo · 100 % Generado con IA</div>
+          <div class="kicker">Ciclo de Vida Completo · 100 % Generado con IA</div>
           <h2>Evolución del proyecto: Entrega 1 → Entrega 2 → Entrega 3</h2>
         </div>
         <span class="pill-tag">v0.1.0 → v0.2.0 → v1.0.0</span>
@@ -129,16 +129,16 @@
           <div class="card top accent">
             <h3>Entrega 1 · Especificación (<code>v0.1.0</code>)</h3>
             <ul class="clean">
-              <li><strong>DDD:</strong> 3 Bounded Contexts, Lenguaje Ubicuo y ACL DIVIPOLA.</li>
-              <li><strong>SDD + BDD:</strong> <code>RF-01..06</code>, NFRs cuantitativos y 23 escenarios Gherkin.</li>
-              <li><strong>Prompts:</strong> CoT, Few-Shot y Extended Thinking.</li>
-              <li><strong>2 Skills:</strong> impacto DDD→BDD y auditoría RTM.</li>
+              <li><strong>DDD:</strong> 3 Bounded Contexts, Lenguaje Ubicuo y normalización DIVIPOLA.</li>
+              <li><strong>SDD + BDD:</strong> <code>RF-01..06</code>, metas de rendimiento y 23 escenarios Gherkin.</li>
+              <li><strong>Prompts:</strong> razonamiento paso a paso (CoT), Few-Shot y Extended Thinking.</li>
+              <li><strong>2 Skills:</strong> impacto DDD→BDD y auditoría de trazabilidad (RTM).</li>
             </ul>
           </div>
           <div class="card top accent">
             <h3>Entrega 2 · Prototipo (<code>v0.2.0</code>)</h3>
             <ul class="clean">
-              <li><strong>Arquitectura:</strong> Monolito modular hexagonal (5 módulos, Next.js + PG 16).</li>
+              <li><strong>Arquitectura:</strong> Monolito modular hexagonal (5 módulos, Next.js + PostgreSQL 16).</li>
               <li><strong>Contratos:</strong> 8 endpoints OpenAPI 3.1 (Zod), 6 eventos y 3 secuencias.</li>
               <li><strong>RAG:</strong> Gemini + caché + degradación extractiva sin tocar el estado.</li>
               <li><strong>5 Skills:</strong> capas, API, BDD, normativa y UI.</li>
@@ -173,7 +173,7 @@
         <div class="flow">
           <div class="flow-step">
             <strong>1. Entrada HTTP</strong>
-            <span>Zod + <code>Content-Type</code> 415<br/>0 PII · <code>x-request-id</code></span>
+            <span>Zod + <code>Content-Type</code> 415<br/>Sin datos personales · <code>x-request-id</code></span>
           </div>
           <div class="flow-arrow">→</div>
           <div class="flow-step core">
@@ -207,7 +207,7 @@
             <h3>3 Guardias sobre Gemini</h3>
             <ul class="clean">
               <li><strong>Cita literal:</strong> si Gemini recorta o inventa, se descarta y pasa a extractivo.</li>
-              <li><strong>Cero PII al LLM:</strong> nunca viajan alias, fecha de nacimiento ni municipio.</li>
+              <li><strong>Cero datos personales al LLM:</strong> nunca viajan alias, fecha de nacimiento ni municipio.</li>
               <li><strong>Degradación elegante:</strong> ante 429/503/timeout entrega cita oficial (<code>degradado: true</code>).</li>
             </ul>
           </div>
@@ -238,7 +238,7 @@
             </ul>
             <div class="card warn" style="margin-top: 14px; padding: 14px 16px;">
               <h3 style="font-size: 18px; margin-bottom: 6px;">Estado honesto de MCP</h3>
-              <p style="font-size: 16px;">Servidores MCP e ingesta en vivo se postergaron (MoSCoW) para blindar determinismo, seguridad y <code>/evals</code>. Los contratos de eventos y puertos RAG ya quedaron listos.</p>
+              <p style="font-size: 16px;">Servidores MCP e ingesta en vivo se postergaron por priorización de alcance para blindar determinismo, seguridad y <code>/evals</code>. Los contratos de eventos y puertos RAG ya quedaron listos.</p>
             </div>
           </div>
           <div class="fig-card">
@@ -329,7 +329,7 @@
       <div class="slide-body">
         <div class="grid-4">
           <div class="kpi-box"><strong>243</strong><span>Unitarias (29 archivos)</span></div>
-          <div class="kpi-box"><strong>35</strong><span>Integración (PG 16)</span></div>
+          <div class="kpi-box"><strong>35</strong><span>Integración (PostgreSQL 16)</span></div>
           <div class="kpi-box"><strong>21 / 96</strong><span>Escenarios / pasos BDD</span></div>
           <div class="kpi-box"><strong>36 / 36</strong><span>Mutantes detectados</span></div>
         </div>
@@ -522,16 +522,16 @@
               <td><span class="badge b-ok">4 PASS</span></td>
             </tr>
             <tr>
-              <td><strong>SQL/LIKE injection, XSS, PII, Prompt Injection y &gt; 64 KB</strong></td>
+              <td><strong>Inyección SQL/LIKE, XSS, datos personales, Prompt Injection y &gt; 64 KB</strong></td>
               <td><span class="badge b-ok">32 PASS</span></td>
-              <td>Mantenidos y verificados en Docker aislado (0 PII en logs)</td>
+              <td>Mantenidos y verificados en Docker aislado (0 datos personales en logs)</td>
               <td><span class="badge b-ok">32 PASS</span></td>
             </tr>
           </tbody>
         </table>
 
         <div class="card white">
-          <p><strong>5 vectores STRIDE / OWASP auditados:</strong> (1) Inyección SQL/LIKE/XSS, (2) Fuga PII Ley 1581, (3) Prompt Injection / Tampering en <code>/explicaciones</code>, (4) Cabeceras y abuso de payload, y (5) Cadena de suministro (<code>npm audit</code>: <strong>5 → 4 moderadas</strong>, <code>csv-parse 7.0.3</code>; 0 altas/críticas).</p>
+          <p><strong>5 vectores STRIDE / OWASP auditados:</strong> (1) Inyección SQL/LIKE/XSS, (2) Fuga de datos personales (Ley 1581), (3) Prompt Injection / manipulación de estado en <code>/explicaciones</code>, (4) Cabeceras y abuso de payload, y (5) Cadena de suministro (<code>npm audit</code>: <strong>5 → 4 moderadas</strong>, <code>csv-parse 7.0.3</code>; 0 altas/críticas).</p>
         </div>
       </div>
     </section>
