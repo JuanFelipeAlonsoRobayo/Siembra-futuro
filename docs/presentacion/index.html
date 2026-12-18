@@ -161,59 +161,81 @@
     </section>
 
     <!-- 5. ARQUITECTURA Y FRONTERA DETERMINISTA <-> IA -->
-    <section class="slide" data-notes="Enfatiza la regla de oro: LA IA NUNCA DECIDE. El motor calcula y congela el estado; el asistente solo explica con 3 guardias. dependency-cruiser garantiza 0 violaciones en 101 módulos.">
+    <section class="slide" data-notes="Recorre el diagrama de izquierda a derecha: navegador, aplicación y servicios. Enfatiza la regla de oro: LA IA NUNCA DECIDE. El motor calcula y congela el estado; el asistente solo explica con 3 guardias. dependency-cruiser garantiza 0 violaciones en 101 archivos.">
       <div class="slide-head">
         <div>
-          <div class="kicker">Arquitectura Hexagonal · ADR-001 a ADR-009</div>
-          <h2>Frontera Determinista ↔ IA: la IA explica, nunca decide</h2>
+          <div class="kicker">Arquitectura del Software · ADR-001 a ADR-009</div>
+          <h2>Monolito modular hexagonal: la IA explica, nunca decide</h2>
         </div>
-        <span class="pill-tag">101 módulos · 0 violaciones</span>
+        <span class="pill-tag">101 archivos · 0 violaciones</span>
       </div>
       <div class="slide-body">
-        <div class="flow">
-          <div class="flow-step">
-            <strong>1. Entrada HTTP</strong>
-            <span>Zod + <code>Content-Type</code> 415<br/>Sin datos personales · <code>x-request-id</code></span>
+        <div class="arq">
+          <div class="rag-box arq-nodo">
+            <strong>Navegador</strong>
+            <span>Interfaz React<br/>Alias y perfiles solo en <code>localStorage</code></span>
           </div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step core">
-            <strong>2. Motor Determinista</strong>
-            <span><code>perfil</code> · <code>tramites</code> · <code>oferta</code><br/><strong>Estado congelado</strong></span>
+          <div class="arq-flecha"><small>JSON<br/>sin alias</small>→</div>
+
+          <div class="arq-app">
+            <div class="rag-title">Aplicación Next.js · un solo despliegue</div>
+            <div class="rag-box">
+              <strong>API <code>/api/v1</code> · 8 endpoints</strong>
+              <span>Valida con Zod, rechaza datos no pedidos e invoca los casos de uso</span>
+            </div>
+            <div class="arq-zonas">
+              <div class="arq-zona core">
+                <div class="arq-zona-titulo">Reglas deterministas: deciden el estado</div>
+                <div class="arq-modulos">
+                  <div><strong>perfil-familiar</strong><span>Edad y municipio</span></div>
+                  <div><strong>normativa-tramites</strong><span>Motor de 8 trámites</span></div>
+                  <div><strong>oferta-educativa</strong><span>Colegios, SNIES, Gratuidad</span></div>
+                  <div><strong>fuentes-publicas</strong><span>Normaliza datos oficiales</span></div>
+                </div>
+              </div>
+              <div class="arq-flecha"><small>estado<br/>congelado</small>→</div>
+              <div class="arq-zona ai">
+                <div class="arq-zona-titulo">IA: solo explica</div>
+                <div class="arq-modulos una">
+                  <div><strong>asistente-normativo</strong><span>RAG, caché y cita verificada. Único módulo que usa Gemini</span></div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step ai">
-            <strong>3. Asistente (RF-06)</strong>
-            <span>Índice + Gemini + Caché<br/>Timeout 3000 ms<br/><strong>Solo tema + estado</strong></span>
-          </div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step core">
-            <strong>4. Guardias y Salida</strong>
-            <span>Cita literal verificada<br/>Fallback extractivo<br/><strong>Estado intacto</strong></span>
+
+          <div class="arq-flecha">→</div>
+          <div class="arq-servicios">
+            <div class="rag-box core">
+              <strong>PostgreSQL 16</strong>
+              <span>7 tablas, <strong class="arq-en-linea">0 de personas</strong><br/>Catálogos y normas</span>
+            </div>
+            <div class="rag-box arq-externo">
+              <strong>Gemini API</strong>
+              <span>Externo y opcional<br/>Límite de 3 s</span>
+            </div>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card top white">
-            <h3>5 Módulos con capas estrictas</h3>
-            <ul class="clean">
-              <li><code>perfil-familiar</code>: edad exacta y DIVIPOLA.</li>
-              <li><code>normativa-tramites</code>: motor puro de 8 trámites.</li>
-              <li><code>oferta-educativa</code>: colegios, SNIES y Gratuidad v8.</li>
-              <li><code>fuentes-publicas</code>: ACL y datos semilla reales.</li>
-              <li><code>asistente-normativo</code>: <strong>único acceso a <code>@google/genai</code></strong>.</li>
-            </ul>
+            <h3>Capas hexagonales</h3>
+            <div class="arq-capas">
+              <div><strong>infrastructure</strong><span>Base de datos, Gemini</span></div>
+              <b>→</b>
+              <div><strong>application</strong><span>Casos de uso y puertos</span></div>
+              <b>→</b>
+              <div class="core"><strong>domain</strong><span>Reglas puras</span></div>
+            </div>
+            <p style="font-size: 16.5px;">Las dependencias apuntan hacia <code>domain</code>, que no conoce la web, la base de datos ni la IA. Lo verifica <code>npm run lint:arch</code>.</p>
           </div>
           <div class="card top accent">
-            <h3>3 Guardias sobre Gemini</h3>
-            <ul class="clean">
-              <li><strong>Cita literal:</strong> si Gemini recorta o inventa, se descarta y pasa a extractivo.</li>
-              <li><strong>Cero datos personales al LLM:</strong> nunca viajan alias, fecha de nacimiento ni municipio.</li>
-              <li><strong>Degradación elegante:</strong> ante 429/503/timeout entrega cita oficial (<code>degradado: true</code>).</li>
+            <h3>3 guardias sobre Gemini</h3>
+            <ul class="clean arq-guardias">
+              <li><strong>Cita literal:</strong> si la recorta o la inventa, se descarta.</li>
+              <li><strong>Cero datos personales:</strong> nunca viajan alias, fecha de nacimiento ni municipio.</li>
+              <li><strong>Degradación elegante:</strong> si falla o tarda, se muestra la cita oficial.</li>
             </ul>
           </div>
-        </div>
-        <div class="card">
-          <p><strong>Diseño detallado (9 ADRs):</strong> Next.js + PostgreSQL 16 + <code>pgvector</code> (<strong>7 tablas, 0 de personas</strong>) · <strong>8 endpoints</strong> OpenAPI 3.1 desde Zod · <strong>6 eventos v1</strong> · logs estructurados <code>pino</code> con redacción de perfil.</p>
         </div>
       </div>
     </section>
