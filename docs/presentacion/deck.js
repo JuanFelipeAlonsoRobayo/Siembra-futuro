@@ -111,13 +111,17 @@
     { passive: true }
   );
 
-  // Zoom en imágenes al hacer clic
-  document.querySelectorAll('.fig-card img').forEach((img) => {
-    img.addEventListener('click', () => {
-      lightboxImg.src = img.src;
-      lightboxImg.alt = img.alt;
-      lightbox.classList.add('open');
-    });
+  // Zoom en imágenes al hacer clic en la imagen o en el botón de expandir
+  function openZoom(img) {
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightbox.classList.add('open');
+  }
+  document.querySelectorAll('.fig-card').forEach((card) => {
+    const img = card.querySelector('img');
+    const btn = card.querySelector('.zoom-btn');
+    if (img) img.addEventListener('click', () => openZoom(img));
+    if (img && btn) btn.addEventListener('click', () => openZoom(img));
   });
   lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
 

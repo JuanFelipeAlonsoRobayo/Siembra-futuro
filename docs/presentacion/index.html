@@ -93,15 +93,21 @@
           <div class="kicker">Prototipo Operativo · v1.0.0</div>
           <h2>Línea de tiempo determinista y explicación normativa con cita literal</h2>
         </div>
-        <span class="pill-tag">Clic en imagen para ampliar</span>
+        <span class="pill-tag">Interfaz real · v1.0.0</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
           <div class="fig-card">
+            <button class="zoom-btn" type="button" aria-label="Ampliar imagen" title="Ampliar imagen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
             <img src="../entregable-2/capturas/11-linea-de-tiempo.png" alt="Línea de tiempo de Siembra Futuro" />
             <div class="fig-caption">Línea de tiempo por hijo: marcador “Usted está aquí”, vencidos resaltados y hechos con chulo.</div>
           </div>
           <div class="fig-card">
+            <button class="zoom-btn" type="button" aria-label="Ampliar imagen" title="Ampliar imagen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
             <img src="../entregable-2/capturas/05-explicacion-militar.png" alt="Explicación normativa con Gemini y cita literal" />
             <div class="fig-caption">Explicación de Situación Militar: estado ACTUAL congelado + resumen Gemini + cita literal verificada.</div>
           </div>
@@ -233,8 +239,11 @@
             </div>
           </div>
           <div class="fig-card">
+            <button class="zoom-btn" type="button" aria-label="Ampliar diagrama" title="Ampliar diagrama">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
             <img src="../specs/diagrams/img/secuencia-explicacion-rag.png" alt="Diagrama de secuencia de explicación RAG con degradación" />
-            <div class="fig-caption">Flujo real de <code>POST /api/v1/explicaciones</code>: caché, timeout, verificación literal y degradación (clic para ampliar).</div>
+            <div class="fig-caption">Flujo real de <code>POST /api/v1/explicaciones</code>: caché, timeout, verificación literal y degradación.</div>
           </div>
         </div>
       </div>
@@ -545,37 +554,41 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Entrega 2</strong></td>
+              <td class="nowrap"><strong>Entrega 2</strong></td>
               <td><span class="badge b-err">Alucinación legal</span></td>
               <td>Marcaba Sisbén D como <code>NO_ELEGIBLE</code> ignorando estrato 1–3 del Art. 11 v8.</td>
               <td>Leer PDF oficial → motor con 9 grupos + DDD/SDD/BDD.</td>
             </tr>
             <tr>
-              <td><strong>Entrega 2</strong></td>
+              <td class="nowrap"><strong>Entrega 2</strong></td>
               <td><span class="badge b-err">Alucinación legal</span></td>
               <td>Inventó URL de Ley 1861/2017 (<code>norma.php?i=82539</code> → error).</td>
               <td>Verificación HTTP + test exigiendo <code>.gov.co/.mil.co</code>.</td>
             </tr>
             <tr>
-              <td><strong>Entrega 2</strong></td>
+              <td class="nowrap"><strong>Entrega 2</strong></td>
               <td><span class="badge b-warn">Prompt Gemini</span></td>
               <td>Afirmó que situación militar "se cumple" estando en <code>ACTUAL</code>.</td>
               <td>Significado fijo de cada estado en el prompt.</td>
             </tr>
             <tr>
-              <td><strong>Entrega 3</strong></td>
+              <td class="nowrap"><strong>Entrega 3</strong></td>
               <td><span class="badge b-warn">Prueba engañosa</span></td>
               <td><code>vitest.config.mts</code> excluía <code>application/</code> (falso 99,56 %).</td>
               <td>Umbral ≥ 80 % por archivo en toda la lógica.</td>
             </tr>
             <tr>
-              <td><strong>Entrega 3</strong></td>
+              <td class="nowrap"><strong>Entrega 3</strong></td>
               <td><span class="badge b-err">Seguridad lógica</span></td>
               <td><code>/explicaciones</code> confiaba en el estado del cliente + 4 headers ausentes.</td>
               <td>38 pruebas negativas + recálculo en servidor.</td>
             </tr>
           </tbody>
         </table>
+
+        <div class="card accent">
+          <p><strong>Lección del ciclo completo (Entregas 1, 2 y 3):</strong> la IA aceleró la construcción, pero introdujo riesgos silenciosos en normas, contratos y pruebas complacientes. <strong>Cada uno de los 37 hallazgos se convirtió en una prueba o una skill permanente.</strong></p>
+        </div>
       </div>
     </section>
 
