@@ -645,7 +645,47 @@
       </div>
     </section>
 
-    <!-- 13. DEMO EN VIVO Y CIERRE -->
+    <!-- 13. EVOLUCIÓN DEL PIPELINE: LOCAL -> GITHUB ACTIONS -->
+    <section class="slide" data-notes="Explica la evolución del pipeline de calidad: primero lo diseñamos 100 % local y reproducible (sin depender de la nube ni cuotas) para el Entregable 3, y luego lo evolucionamos a CI/CD automático en GitHub Actions en la rama ci/github-actions-pipeline con ambos jobs en verde (incluyendo LLM-as-a-Judge con GEMINI_API_KEY en Secrets y Docker Compose).">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">Evolución CI/CD · Automatización en la Nube</div>
+          <h2>Evolución del Pipeline: Ejecución Local → GitHub Actions</h2>
+        </div>
+        <span class="pill-tag">rama ci/github-actions-pipeline</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card top white">
+            <h3>Cómo lo planteamos inicialmente (Local)</h3>
+            <ul>
+              <li><strong>100 % reproducible en cualquier equipo</strong> (Linux, Windows, macOS) con <code>npm run</code> y Docker Compose.</li>
+              <li><strong>Sin bloqueos de cuota externa:</strong> la app degrada a modo <code>extractivo</code> si no hay <code>GEMINI_API_KEY</code>.</li>
+              <li><strong>Control manual por bloques:</strong> estático, cobertura ≥ 80 %, 36 mutantes, integración, BDD, seguridad y evals.</li>
+              <li><strong>Rama oficial entregada:</strong> <code>entregable-3</code> · tag <code>v1.0.0</code> intactos.</li>
+            </ul>
+          </div>
+          <div class="card top white">
+            <h3>Cómo lo ejecutamos ahora (GitHub Actions)</h3>
+            <ul>
+              <li><strong>Disparo automático</strong> en <code>push</code>, <code>pull_request</code> y ejecución manual (<code>workflow_dispatch</code>).</li>
+              <li><strong>Job 1 — Calidad y Evals (✅ success):</strong> TypeScript, ESLint, arquitectura, OpenAPI, skills, UI, cobertura ≥ 80 %, <strong>36/36 mutantes</strong> y <strong>LLM-as-a-Judge</strong> (<code>GEMINI_API_KEY</code> en Secrets).</li>
+              <li><strong>Job 2 — Docker y Seguridad (✅ success):</strong> PostgreSQL + Next.js, <strong>35 integración</strong>, <strong>21 BDD</strong>, <strong>38 seguridad</strong> y <strong>Grader Determinista 8/8</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card accent">
+          <p style="font-size: 19px; line-height: 1.45;">
+            <strong>Evidencia verificada en vivo:</strong> ambos jobs completaron en verde en
+            <a href="https://github.com/JuanFelipeAlonsoRobayo/Siembra-futuro/actions/runs/50409726091" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline;"><strong>GitHub Actions (Run #50409726091)</strong></a>,
+            manteniendo 100 % operativa la ejecución local original y sin alterar la rama entregada <code>entregable-3</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. DEMO EN VIVO Y CIERRE -->
     <section class="slide" data-notes="Pasa desde aquí a la terminal y al navegador (con Docker ya levantado). Termina leyendo la conclusión del Grupo 04.">
       <div class="slide-head">
         <div>
@@ -707,7 +747,7 @@ npm run test:integration
 <footer class="nav">
   <div class="nav-left">
     <strong>Siembra Futuro · Grupo 04</strong>
-    <span id="counter">1 / 13</span>
+    <span id="counter">1 / 14</span>
   </div>
   <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
   <div class="nav-btns">
