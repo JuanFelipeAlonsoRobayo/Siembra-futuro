@@ -35,15 +35,15 @@
       <div class="cover-team">
         <div class="cover-member">
           <strong>Juan Felipe Alonso Robayo</strong>
-          <span>E2: BD, contratos API, UI · E3: Cobertura, P95/P99 y seguridad</span>
+          <span>Entrega 2: BD, contratos API, UI · Entrega 3: Cobertura, P95/P99 y seguridad</span>
         </div>
         <div class="cover-member">
           <strong>Edgar Fernando Vega Morales</strong>
-          <span>E2: Pruebas base, Docker, skills · E3: Golden Dataset, graders y calibración</span>
+          <span>Entrega 2: Pruebas base, Docker, skills · Entrega 3: Golden Dataset, graders y calibración</span>
         </div>
         <div class="cover-member">
           <strong>Juan David Carranza Sánchez</strong>
-          <span>E2: Arquitectura, motor determinista, RAG · E3: Skills E3, mutación e informe</span>
+          <span>Entrega 2: Arquitectura, motor determinista, RAG · Entrega 3: Skills, mutación e informe</span>
         </div>
       </div>
     </section>
@@ -110,32 +110,32 @@
     </section>
 
     <!-- 4. EVOLUCIÓN E1 -> E2 -> E3 -->
-    <section class="slide" data-notes="Destaca la continuidad del SDLC: E1 especificó formalmente, E2 construyó el prototipo modular y E3 consolidó cobertura, rendimiento, evals, mutación y seguridad.">
+    <section class="slide" data-notes="Destaca la continuidad del SDLC: Entrega 1 especificó formalmente, Entrega 2 construyó el prototipo modular y Entrega 3 consolidó cobertura, rendimiento, evals, mutación y seguridad.">
       <div class="slide-head">
         <div>
           <div class="kicker">Ciclo SDLC Completo · 100 % Generado con IA</div>
-          <h2>Evolución del proyecto: E1 → E2 → E3</h2>
+          <h2>Evolución del proyecto: Entrega 1 → Entrega 2 → Entrega 3</h2>
         </div>
         <span class="pill-tag">v0.1.0 → v0.2.0 → v1.0.0</span>
       </div>
       <div class="slide-body">
         <div class="grid-3">
           <div class="card top accent">
-            <h3>Entrega 1 · Base (<code>v0.1.0</code>)</h3>
+            <h3>Entrega 1 · Especificación (<code>v0.1.0</code>)</h3>
             <ul class="clean">
               <li><strong>DDD:</strong> 3 Bounded Contexts, Lenguaje Ubicuo y ACL DIVIPOLA.</li>
               <li><strong>SDD + BDD:</strong> <code>RF-01..06</code>, NFRs cuantitativos y 23 escenarios Gherkin.</li>
               <li><strong>Prompts:</strong> CoT, Few-Shot y Extended Thinking.</li>
-              <li><strong>2 Skills E1:</strong> impacto DDD→BDD y auditoría RTM.</li>
+              <li><strong>2 Skills:</strong> impacto DDD→BDD y auditoría RTM.</li>
             </ul>
           </div>
           <div class="card top accent">
-            <h3>Entrega 2 · Prototipo</h3>
+            <h3>Entrega 2 · Prototipo (<code>v0.2.0</code>)</h3>
             <ul class="clean">
               <li><strong>Arquitectura:</strong> Monolito modular hexagonal (5 módulos, Next.js + PG 16).</li>
               <li><strong>Contratos:</strong> 8 endpoints OpenAPI 3.1 (Zod), 6 eventos y 3 secuencias.</li>
               <li><strong>RAG:</strong> Gemini + caché + degradación extractiva sin tocar el estado.</li>
-              <li><strong>5 Skills E2:</strong> capas, API, BDD, normativa y UI.</li>
+              <li><strong>5 Skills:</strong> capas, API, BDD, normativa y UI.</li>
             </ul>
           </div>
           <div class="card top accent">
@@ -144,7 +144,7 @@
               <li><strong>Cobertura y Carga:</strong> 99,66 % líneas y P95/P99 medidos en Docker.</li>
               <li><strong>Evals:</strong> 20 tareas, Grader Determinista, Juez LLM y calibración.</li>
               <li><strong>Seguridad:</strong> STRIDE/OWASP + 38 pruebas negativas (<code>32 → 38</code>).</li>
-              <li><strong>Mutación y 2 Skills E3:</strong> <strong>36/36 mutantes</strong> + seguridad y calidad.</li>
+              <li><strong>Mutación y 2 Skills:</strong> <strong>36/36 mutantes</strong> + seguridad y calidad.</li>
             </ul>
           </div>
         </div>
@@ -312,7 +312,7 @@
           <div class="kicker">Entrega 3 · Verificación Real del Sistema</div>
           <h2>Cobertura real (99,66 %) y pruebas de mutación (36/36)</h2>
         </div>
-        <span class="pill-tag">≥ 80 % exigido por archivo</span>
+        <span class="pill-tag">Meta Entrega 3: ≥ 80 % cobertura</span>
       </div>
       <div class="slide-body">
         <div class="grid-4">
@@ -325,8 +325,8 @@
         <div class="grid-2">
           <div class="card top warn">
             <h3>1. Desenmascaramos la cobertura engañosa</h3>
-            <p>En E2, <code>vitest.config.mts</code> marcaba <strong>99,56 %</strong> pero <strong>excluía <code>application/</code></strong>, dejando <code>obtener-municipio.ts</code> en <strong>0 %</strong>.</p>
-            <p><strong>Solución:</strong> exigimos mínimo <strong>80 % por archivo</strong> en dominio, aplicación y kernel → <strong>99,66 % líneas / 97,85 % ramas</strong> en 35 archivos.</p>
+            <p>En la Entrega 2, <code>vitest.config.mts</code> marcaba <strong>99,56 %</strong> pero <strong>excluía <code>application/</code></strong>, dejando <code>obtener-municipio.ts</code> en <strong>0 %</strong>.</p>
+            <p><strong>Solución (Entrega 3):</strong> incluimos dominio, aplicación y kernel con umbral <strong>≥ 80 % por archivo</strong> → <strong>99,66 % líneas / 97,85 % ramas</strong> en 35 archivos.</p>
           </div>
           <div class="card top accent">
             <h3>2. Cobertura ≠ calidad: Mutación 36/36</h3>
@@ -341,17 +341,17 @@
     <section class="slide" data-notes="Muestra las latencias reales en Docker: NFR-01 y NFR-02 cumplen con más de 10x de margen. Sé transparente con el pico de 250 RPS: en portátil local llegamos a 188 RPS con 0 % 5xx.">
       <div class="slide-head">
         <div>
-          <div class="kicker">Entrega 3 · Metas Cuantitativas de E1 Verificadas</div>
+          <div class="kicker">Entrega 3 · Metas de la Entrega 1 Verificadas</div>
           <h2>Rendimiento real medido en Docker (<code>npm run test:load</code>)</h2>
         </div>
-        <span class="pill-tag">0 % errores 5xx</span>
+        <span class="pill-tag">Meta Entrega 1 · 0 % 5xx</span>
       </div>
       <div class="slide-body">
         <table>
           <thead>
             <tr>
               <th>Escenario / NFR</th>
-              <th>Meta SDD (E1)</th>
+              <th>Meta Entrega 1 (SDD)</th>
               <th>P50 / P95 / P99 medido</th>
               <th>RPS</th>
               <th>5xx</th>
@@ -484,9 +484,9 @@
         <table>
           <thead>
             <tr>
-              <th>Brecha detectada en código IA (E2)</th>
+              <th>Brecha detectada en Entrega 2</th>
               <th>Antes</th>
-              <th>Hardening aplicado (E3-06)</th>
+              <th>Hardening aplicado (Entrega 3)</th>
               <th>Después</th>
             </tr>
           </thead>
@@ -528,16 +528,16 @@
     <section class="slide" data-notes="TIP DE DEMO: al entrar en esta diapositiva, lanza `npm run evals:mutacion` en una pestaña aparte de la terminal (~2 min) para que vaya corriendo mientras hablas. Cuenta 2 o 3 errores de esta tabla y cómo cada uno se convirtió en regla permanente.">
       <div class="slide-head">
         <div>
-          <div class="kicker">Revisión Humana · skills/revision-humana.md</div>
+          <div class="kicker">Revisión Humana · Entregas 1, 2 y 3</div>
           <h2>37 errores reales de la IA corregidos y convertidos en reglas</h2>
         </div>
-        <span class="pill-tag">0 filas sin revisor</span>
+        <span class="pill-tag">skills/revision-humana.md</span>
       </div>
       <div class="slide-body">
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th>Entrega</th>
               <th>Categoría</th>
               <th>Error o invento de la IA</th>
               <th>Prevención implementada</th>
@@ -545,31 +545,31 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>#9</strong></td>
+              <td><strong>Entrega 2</strong></td>
               <td><span class="badge b-err">Alucinación legal</span></td>
               <td>Marcaba Sisbén D como <code>NO_ELEGIBLE</code> ignorando estrato 1–3 del Art. 11 v8.</td>
               <td>Leer PDF oficial → motor con 9 grupos + DDD/SDD/BDD.</td>
             </tr>
             <tr>
-              <td><strong>#5</strong></td>
+              <td><strong>Entrega 2</strong></td>
               <td><span class="badge b-err">Alucinación legal</span></td>
               <td>Inventó URL de Ley 1861/2017 (<code>norma.php?i=82539</code> → error).</td>
               <td>Verificación HTTP + test exigiendo <code>.gov.co/.mil.co</code>.</td>
             </tr>
             <tr>
-              <td><strong>#14</strong></td>
+              <td><strong>Entrega 2</strong></td>
               <td><span class="badge b-warn">Prompt Gemini</span></td>
               <td>Afirmó que situación militar "se cumple" estando en <code>ACTUAL</code>.</td>
               <td>Significado fijo de cada estado en el prompt.</td>
             </tr>
             <tr>
-              <td><strong>#19</strong></td>
+              <td><strong>Entrega 3</strong></td>
               <td><span class="badge b-warn">Prueba engañosa</span></td>
               <td><code>vitest.config.mts</code> excluía <code>application/</code> (falso 99,56 %).</td>
               <td>Umbral ≥ 80 % por archivo en toda la lógica.</td>
             </tr>
             <tr>
-              <td><strong>#25</strong></td>
+              <td><strong>Entrega 3</strong></td>
               <td><span class="badge b-err">Seguridad lógica</span></td>
               <td><code>/explicaciones</code> confiaba en el estado del cliente + 4 headers ausentes.</td>
               <td>38 pruebas negativas + recálculo en servidor.</td>
