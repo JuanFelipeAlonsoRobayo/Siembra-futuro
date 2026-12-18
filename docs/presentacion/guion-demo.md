@@ -37,7 +37,7 @@ Dejar abiertas dos pestañas en el navegador:
 
 ## 4. Comandos exactos para la Demo en Vivo (~2 minutos)
 
-> **Tip de tiempo (truco clave):** `npm run evals:mutacion` corre `npm test` 36 veces (~2 min). **Lánzalo en una pestaña aparte al entrar en la Diapositiva 12**; mientras corre, ejecutas los comandos rápidos (A y B) y muestras la app (D). Al volver a esa pestaña ya verás `Mutantes detectados: 36/36` en vivo sin hacer esperar al jurado.
+> **Tip de tiempo (truco clave):** `npm run evals:mutacion` corre `npm test` 36 veces (~2 min). **El compañero de la terminal lo lanza en una pestaña aparte al entrar en la Diapositiva 12**; mientras corre, ejecuta los comandos rápidos (A y B) y Edgar muestra la app (D). Al volver a esa pestaña ya verás `Mutantes detectados: 36/36` en vivo sin hacer esperar al jurado.
 
 ### A. Mutación (pestaña 1, desde Diap. 12) + Estáticas y cobertura (pestaña 2, ~10 s)
 ```bash
@@ -66,8 +66,12 @@ npm run evals:mutacion
 ```
 > **Qué destacar:** al romper 36 reglas del motor a propósito, nuestras pruebas detectan **36/36 mutantes**. Para los resultados del Grader Determinista vs. Juez LLM y calibración, abrir `evals/reportes/resultados.md`.
 
-### D. Navegador en vivo (`http://localhost:3000`) (~45 s)
-1. Crear perfil: **18 años, Masculino, Medellín (`05001`)**, alias `"Demo"`.
-2. Mostrar en *DevTools → Network* que el `alias` **no se envía al servidor**.
-3. En *Situación militar* (`ACTUAL`), clic en **Explicar** → muestra cita literal de la Ley 1861/2017 y estado congelado.
-4. En **Gratuidad v8**, seleccionar **IES oficial + sin título + estrato 2** → resultado `ELEGIBLE` (el caso que la IA había alucinado antes de leer el PDF oficial).
+### D. Navegador en vivo (`http://localhost:3000`) (máximo 2 min, Edgar)
+Antes de exponer, dejar precargada a **"Sofía"** (01/02/2010, femenino, Bogotá). El texto completo está en [`guion-edgar.md`](guion-edgar.md).
+
+1. Crear a **"Mateo"**: 01/06/2008, masculino, **Bogotá (`11001`)**.
+2. Mostrar los contadores y **"Usted está aquí"**: cédula y situación militar en *Hágalo ahora*.
+3. Marcar **Ya lo hicimos** en la cédula.
+4. En *Situación militar*, clic en **Explicar** → cita literal de la Ley 1861/2017; el estado no cambia.
+5. En **Gratuidad v8**: **oficial + sin título + Sisbén D + estrato 2** → `ELEGIBLE` (el caso que la IA había negado antes de leer el PDF oficial).
+6. Cambiar a **"Sofía"**: Saber 11 en *Hágalo ahora* y colegios de Bogotá por puntaje.

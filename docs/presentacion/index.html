@@ -552,17 +552,24 @@
         </table>
 
         <div class="card white">
-          <p><strong>5 vectores STRIDE / OWASP auditados:</strong> (1) Inyección SQL/LIKE/XSS, (2) Fuga de datos personales (Ley 1581), (3) Prompt Injection / manipulación de estado en <code>/explicaciones</code>, (4) Cabeceras y abuso de payload, y (5) Cadena de suministro (<code>npm audit</code>: <strong>5 → 4 moderadas</strong>, <code>csv-parse 7.0.3</code>; 0 altas/críticas).</p>
+          <h3 style="margin-bottom: 10px;">En qué consistieron los 38 ataques</h3>
+          <ul class="clean">
+            <li><strong>Inyección (11):</strong> <code>' OR 1=1 --</code>, <code>DROP TABLE</code>, comodines <code>%%%</code> y scripts HTML.</li>
+            <li><strong>Datos personales (9):</strong> enviar cédula, NUIP, nombre o alias: se rechazan y no quedan en los logs.</li>
+            <li><strong>Engañar a la IA (4):</strong> instrucciones inyectadas, estados inventados y cambiar <code>FUTURO</code> por <code>VENCIDO</code>.</li>
+            <li><strong>Abuso de la API (12):</strong> fechas imposibles, JSON roto, métodos no permitidos, cuerpos &gt; 64 KB y cabeceras.</li>
+            <li><strong>Fuga de detalles internos (2):</strong> tecnología del servidor y trazas de error. <strong>Aparte,</strong> <code>npm audit</code>: 5 → 4 moderadas, 0 altas o críticas.</li>
+          </ul>
         </div>
       </div>
     </section>
 
     <!-- 12. REVISIÓN HUMANA: 37 HALLAZGOS -->
-    <section class="slide" data-notes="TIP DE DEMO: al entrar en esta diapositiva, lanza `npm run evals:mutacion` en una pestaña aparte de la terminal (~2 min) para que vaya corriendo mientras hablas. Cuenta 2 o 3 errores de esta tabla y cómo cada uno se convirtió en regla permanente.">
+    <section class="slide" data-notes="TIP DE DEMO: al entrar en esta diapositiva, el compañero de la terminal lanza `npm run evals:mutacion` (~2 min). Cuenta 3 hallazgos: Sisbén D, la URL inventada de la Ley 1861 y la cobertura que excluía application/.">
       <div class="slide-head">
         <div>
-          <div class="kicker">Revisión Humana · Entregas 1, 2 y 3</div>
-          <h2>37 errores reales de la IA corregidos y convertidos en reglas</h2>
+          <div class="kicker">Revisión Humana · Entregas 2 y 3</div>
+          <h2>37 hallazgos de revisión humana convertidos en prevención</h2>
         </div>
         <span class="pill-tag">skills/revision-humana.md</span>
       </div>
@@ -611,7 +618,7 @@
         </table>
 
         <div class="card accent">
-          <p><strong>Lección del ciclo completo (Entregas 1, 2 y 3):</strong> la IA aceleró la construcción, pero introdujo riesgos silenciosos en normas, contratos y pruebas complacientes. <strong>Cada uno de los 37 hallazgos se convirtió en una prueba o una skill permanente.</strong></p>
+          <p><strong>Lección de las Entregas 2 y 3:</strong> la IA aceleró la construcción, pero introdujo riesgos silenciosos en normas, contratos y pruebas complacientes. <strong>Cada hallazgo quedó con evidencia, corrección y prevención.</strong></p>
         </div>
       </div>
     </section>
