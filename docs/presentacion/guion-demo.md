@@ -37,8 +37,14 @@ Dejar abiertas dos pestañas en el navegador:
 
 ## 4. Comandos exactos para la Demo en Vivo (~2 minutos)
 
-### A. Estáticas, arquitectura, skills y cobertura (~10 s)
+> **Tip de tiempo (truco clave):** `npm run evals:mutacion` corre `npm test` 36 veces (~2 min). **Lánzalo en una pestaña aparte al entrar en la Diapositiva 12**; mientras corre, ejecutas los comandos rápidos (A y B) y muestras la app (D). Al volver a esa pestaña ya verás `Mutantes detectados: 36/36` en vivo sin hacer esperar al jurado.
+
+### A. Mutación (pestaña 1, desde Diap. 12) + Estáticas y cobertura (pestaña 2, ~10 s)
 ```bash
+# Pestaña 1 (lanzar desde Diapositiva 12):
+npm run evals:mutacion
+
+# Pestaña 2 (rápido, ~10 s):
 npm run lint:arch
 npm run openapi:check
 npm run skills:check

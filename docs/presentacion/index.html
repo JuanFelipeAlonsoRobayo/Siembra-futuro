@@ -525,7 +525,7 @@
     </section>
 
     <!-- 12. REVISIÓN HUMANA: 37 HALLAZGOS -->
-    <section class="slide" data-notes="Cuenta 2 o 3 errores de esta tabla para demostrar revisión humana real. Enfatiza que cada error se convirtió en una prueba o regla permanente para que la IA no lo repita.">
+    <section class="slide" data-notes="TIP DE DEMO: al entrar en esta diapositiva, lanza `npm run evals:mutacion` en una pestaña aparte de la terminal (~2 min) para que vaya corriendo mientras hablas. Cuenta 2 o 3 errores de esta tabla y cómo cada uno se convirtió en regla permanente.">
       <div class="slide-head">
         <div>
           <div class="kicker">Revisión Humana · skills/revision-humana.md</div>
@@ -591,19 +591,19 @@
       <div class="slide-body">
         <div class="grid-2">
           <div class="card top white">
-            <h3>1. Verificación rápida (sin Docker · ~15 s)</h3>
-            <pre><span class="c"># Arquitectura, contratos, skills y UI</span>
+            <h3>1. Verificación estática, cobertura y mutación</h3>
+            <pre><span class="c"># Mutación sobre el motor y guardias (36/36 · ~2 min)</span>
+npm run evals:mutacion
+
+<span class="c"># Arquitectura, contratos, skills y UI (~5 s)</span>
 npm run lint:arch &amp;&amp; npm run openapi:check
 npm run skills:check &amp;&amp; npm run ui:audit
 
-<span class="c"># 243 unitarias + cobertura >= 80 %</span>
-npm run test:coverage
-
-<span class="c"># Mutación (36/36 mutantes detectados)</span>
-npm run evals:mutacion</pre>
+<span class="c"># 243 unitarias + cobertura >= 80 % (~5 s)</span>
+npm run test:coverage</pre>
           </div>
           <div class="card top white">
-            <h3>2. App, Seguridad y BDD (con Docker)</h3>
+            <h3>2. App, Seguridad, BDD e Integración (Docker · ~10 s)</h3>
             <pre><span class="c"># Levantar todo con un solo comando</span>
 docker compose up --build -d --wait
 

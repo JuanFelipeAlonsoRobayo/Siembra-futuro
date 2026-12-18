@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 const configuredBaseUrl = process.env.BASE_URL?.trim();
 const BASE_URL = (configuredBaseUrl?.startsWith('http') ? configuredBaseUrl : 'http://localhost:3000').replace(/\/+$/, '');
-const COMPOSE_PROJECT = process.env.SECURITY_COMPOSE_PROJECT || 'sf-e3-security';
+const COMPOSE_PROJECT = process.env.SECURITY_COMPOSE_PROJECT || 'siembra-futuro';
 const PERFIL = {
   fechaNacimiento: '2012-05-10',
   sexoRegistrado: 'MASCULINO',

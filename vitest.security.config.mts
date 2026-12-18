@@ -13,7 +13,7 @@ export default defineConfig({
       BASE_URL: process.env.BASE_URL?.startsWith('http')
         ? process.env.BASE_URL
         : 'http://localhost:3000',
-      SECURITY_COMPOSE_PROJECT: process.env.SECURITY_COMPOSE_PROJECT || 'sf-e3-security',
+      SECURITY_COMPOSE_PROJECT: process.env.SECURITY_COMPOSE_PROJECT || 'siembra-futuro',
     },
     fileParallelism: false,
     testTimeout: 15_000,
