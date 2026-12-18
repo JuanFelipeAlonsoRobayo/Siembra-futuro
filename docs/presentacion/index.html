@@ -241,12 +241,33 @@
               <p style="font-size: 16px;">Servidores MCP e ingesta en vivo se postergaron por priorización de alcance para blindar determinismo, seguridad y <code>/evals</code>. Los contratos de eventos y puertos RAG ya quedaron listos.</p>
             </div>
           </div>
-          <div class="fig-card">
-            <button class="zoom-btn" type="button" aria-label="Ampliar diagrama" title="Ampliar diagrama">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            </button>
-            <img src="../specs/diagrams/img/secuencia-explicacion-rag.png" alt="Diagrama de secuencia de explicación RAG con degradación" />
-            <div class="fig-caption">Flujo real de <code>POST /api/v1/explicaciones</code>: caché, timeout, verificación literal y degradación.</div>
+          <div class="rag-diagram">
+            <div class="rag-title">Flujo verificable de POST /api/v1/explicaciones</div>
+
+            <div class="rag-box core">
+              <strong>1. Recálculo determinista en servidor</strong>
+              <span>Recibe <code>{ tema, contexto }</code> → el motor recalcula y congela el <code>estado</code> (nunca confía en el cliente ni envía datos personales).</span>
+            </div>
+
+            <div class="rag-down">↓</div>
+
+            <div class="rag-box">
+              <strong>2. Recuperación en PostgreSQL + Caché</strong>
+              <span>Busca artículos reales en el corpus oficial (284 fragmentos) y revisa caché por <code>(tema, estado)</code> → <strong>22 ms</strong> si ya existe.</span>
+            </div>
+
+            <div class="rag-down">↓</div>
+
+            <div class="rag-branches">
+              <div class="rag-branch ok">
+                <strong>Modo Gemini (con guardia)</strong>
+                <span>Resume con significado fijo del estado y exige que <code>citaLiteral</code> exista <strong>textualmente</strong> en la norma oficial.</span>
+              </div>
+              <div class="rag-branch fallback">
+                <strong>Degradación elegante</strong>
+                <span>Si hay timeout (3 s), 429/503, sin clave o cita inválida → devuelve <strong>cita oficial directa</strong> (<code>degradado: true</code>).</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
