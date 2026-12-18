@@ -149,7 +149,7 @@
             <ul class="clean">
               <li><strong>Cobertura y Carga:</strong> 99,66 % líneas y P95/P99 medidos en Docker.</li>
               <li><strong>Evals:</strong> 20 tareas, Grader Determinista, Juez LLM y calibración.</li>
-              <li><strong>Seguridad:</strong> STRIDE/OWASP + 38 pruebas negativas (<code>32 → 38</code>).</li>
+              <li><strong>Seguridad:</strong> STRIDE/OWASP + 38 pruebas negativas (<code>32/38 → 38/38</code>).</li>
               <li><strong>Mutación y 2 Skills:</strong> <strong>36/36 mutantes</strong> + seguridad y calidad.</li>
             </ul>
           </div>
@@ -351,7 +351,7 @@
         <div class="grid-4">
           <div class="kpi-box"><strong>243</strong><span>Unitarias (29 archivos)</span></div>
           <div class="kpi-box"><strong>35</strong><span>Integración (PostgreSQL 16)</span></div>
-          <div class="kpi-box"><strong>21 / 96</strong><span>Escenarios / pasos BDD</span></div>
+          <div class="kpi-box"><strong>21</strong><span>Escenarios BDD (96 pasos)</span></div>
           <div class="kpi-box"><strong>36 / 36</strong><span>Mutantes detectados</span></div>
         </div>
 
@@ -387,7 +387,7 @@
               <th>Meta Entrega 1 (SDD)</th>
               <th>P50 / P95 / P99 medido</th>
               <th>RPS</th>
-              <th>5xx</th>
+              <th>Error 5xx</th>
               <th>Resultado</th>
             </tr>
           </thead>
@@ -455,8 +455,8 @@
           <thead>
             <tr>
               <th>Grader</th>
-              <th>Artefactos IA</th>
-              <th>Defectos sembrados</th>
+              <th>Artefactos IA aprobados</th>
+              <th>Defectos detectados</th>
               <th>Consistencia</th>
               <th>Qué detecta mejor</th>
             </tr>
@@ -644,7 +644,7 @@ npm run test:coverage</pre>
             <pre><span class="c"># Levantar todo con un solo comando</span>
 docker compose up --build -d --wait
 
-<span class="c"># Seguridad (38/38), BDD (21/96), Int (35)</span>
+<span class="c"># Seguridad (38/38), BDD (21 esc. · 96 pasos), Int (35/35)</span>
 npm run test:security
 npm run test:bdd
 npm run test:integration
