@@ -58,9 +58,6 @@ jobs:
       - name: Pruebas de mutación (36 mutantes)
         run: npm run evals:mutacion
 
-      - name: Grader determinista sobre el repositorio
-        run: npm run evals:repo
-
       - name: Grader LLM-as-a-Judge y calibración (si GEMINI_API_KEY está configurado)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -123,6 +120,9 @@ jobs:
 
       - name: Pruebas negativas de seguridad (38 casos)
         run: npm run test:security
+
+      - name: Grader determinista completo sobre el repositorio (8/8 checks)
+        run: npm run skills:sync && npm run evals:repo
 
       - name: Detener y limpiar contenedores
         if: always()
