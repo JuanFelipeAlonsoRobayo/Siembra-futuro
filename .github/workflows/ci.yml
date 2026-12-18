@@ -1,0 +1,129 @@
+name: CI — Verificación de Calidad y Seguridad
+
+on:
+  push:
+    branches:
+      - main
+      - entregable-3
+      - 'ci/**'
+  pull_request:
+    branches:
+      - main
+      - entregable-3
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad-y-cobertura:
+    name: Calidad estática, cobertura (≥80%) y mutación
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificación de tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Linter de código (ESLint)
+        run: npm run lint
+
+      - name: Arquitectura hexagonal (dependency-cruiser)
+        run: npm run lint:arch
+
+      - name: Sincronización de contrato OpenAPI
+        run: npm run openapi:check
+
+      - name: Sincronización de skills
+        run: npm run skills:check
+
+      - name: Auditoría de UI
+        run: npm run ui:audit
+
+      - name: Pruebas unitarias y cobertura mínima (80% por archivo)
+        run: npm run test:coverage
+
+      - name: Pruebas de mutación (36 mutantes)
+        run: npm run evals:mutacion
+
+      - name: Grader determinista sobre el repositorio
+        run: npm run evals:repo
+
+      - name: Grader LLM-as-a-Judge y calibración (si GEMINI_API_KEY está configurado)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            npm run evals:juez
+            npm run evals:calibrar
+          else
+            echo "GEMINI_API_KEY no configurado en Secrets: se omite LLM-as-a-Judge."
+          fi
+
+  integracion-bdd-seguridad:
+    name: Integración, BDD (Cucumber) y Seguridad (38 casos)
+    runs-on: ubuntu-latest
+    needs: calidad-y-cobertura
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgres://siembra:siembra@localhost:54329/siembra
+      EXPLICADOR_MODO: extractivo
+      BASE_URL: http://localhost:3000
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar .env para entorno CI (modo extractivo, sin secretos)
+        run: |
+          cp .env.example .env
+          sed -i 's/^EXPLICADOR_MODO=.*/EXPLICADOR_MODO=extractivo/' .env
+
+      - name: Levantar PostgreSQL y aplicación con Docker Compose
+        run: docker compose up -d --build --wait
+
+      - name: Esperar a que /api/v1/ready responda 200
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/v1/ready >/dev/null; then
+              echo "Aplicación lista."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs app --tail=50
+          exit 1
+
+      - name: Pruebas de integración (35 casos)
+        run: npm run test:integration
+
+      - name: Pruebas BDD / Gherkin (21 escenarios, 96 pasos)
+        run: npm run test:bdd
+
+      - name: Pruebas negativas de seguridad (38 casos)
+        run: npm run test:security
+
+      - name: Detener y limpiar contenedores
+        if: always()
+        run: docker compose down -v
