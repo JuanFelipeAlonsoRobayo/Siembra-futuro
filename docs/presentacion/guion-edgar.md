@@ -48,7 +48,7 @@ Total: unos 3 minutos de diapositivas y máximo 2 de demo.
 3. Crear a Mateo, pulsar **Explicar** en situación militar para dejar la respuesta de Gemini en caché, y eliminarlo. No reiniciar la app después, porque la caché se pierde.
 4. Respaldo: si Gemini falla, la app muestra solo la cita oficial. En ese caso, decir: "El estado lo calcula el motor de reglas. Aquí el resumen de la IA no está disponible, y el sistema no inventa: muestra la cita literal de la Ley 1861." Si falla la app, usar las capturas de `docs/entregable-2/capturas/`.
 
-**Problema en el equipo de Edgar (18 de diciembre):** Avast intercepta las conexiones HTTPS y Docker no confía en su certificado. Por eso fallan `docker compose up --build` (no descarga las fuentes de Google) y el resumen de Gemini. La imagen ya construida funciona y corresponde al código actual. Para mostrar el resumen de la IA, usar el equipo de un compañero sin Avast o resolver antes el certificado.
+**Equipo de Edgar:** Avast intercepta las conexiones HTTPS. Un `docker-compose.override.yml` local (no se sube) hace que la app confíe en su certificado y amplía a 10 s el límite de Gemini. `--build` sigue fallando allí al descargar las fuentes de Google; la imagen ya construida funciona. Cada vez que se reinicie la app hay que repetir el paso 3, porque la caché se pierde.
 
 ## 3. Preguntas probables
 - **¿Por qué el acuerdo humano-juez fue de 50 %?** Un solo calificador y 12 casos; kappa 0. No valida al juez, pero muestra que leer no basta.
