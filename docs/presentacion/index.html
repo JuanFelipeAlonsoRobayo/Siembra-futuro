@@ -81,7 +81,7 @@
           </div>
         </div>
         <div class="card">
-          <p><strong>Por qué determinismo + 0 PII:</strong> fallar un plazo cuesta matrícula o financiación. Las reglas son <strong>100 % deterministas y versionadas</strong>, y el servidor tiene <strong>0 tablas de personas</strong>.</p>
+          <p><strong>Sin solución equivalente + 0 PII:</strong> verificamos <code>GOV.CO</code>, <code>Carpeta Ciudadana</code>, <code>SUIT</code> y <code>Falalá</code> (todas parciales o con login de adulto). Nuestras reglas son <strong>100 % deterministas y versionadas</strong>, y el servidor tiene <strong>0 tablas de personas</strong>.</p>
         </div>
       </div>
     </section>
@@ -211,6 +211,9 @@
               <li><strong>Degradación elegante:</strong> ante 429/503/timeout entrega cita oficial (<code>degradado: true</code>).</li>
             </ul>
           </div>
+        </div>
+        <div class="card">
+          <p><strong>Diseño detallado (9 ADRs):</strong> Next.js + PostgreSQL 16 + <code>pgvector</code> (<strong>7 tablas, 0 de personas</strong>) · <strong>8 endpoints</strong> OpenAPI 3.1 desde Zod · <strong>6 eventos v1</strong> · logs estructurados <code>pino</code> con redacción de perfil.</p>
         </div>
       </div>
     </section>
@@ -528,7 +531,7 @@
         </table>
 
         <div class="card white">
-          <p><strong><code>npm audit</code>:</strong> bajó de <strong>5 a 4 moderadas</strong> (0 altas/críticas) actualizando <code>csv-parse</code> a <code>7.0.3</code>. No se aplicó el fix de <code>drizzle-kit</code> (solo dev) porque hacía un <em>downgrade</em> incompatible a <code>0.18.1</code>.</p>
+          <p><strong>5 vectores STRIDE / OWASP auditados:</strong> (1) Inyección SQL/LIKE/XSS, (2) Fuga PII Ley 1581, (3) Prompt Injection / Tampering en <code>/explicaciones</code>, (4) Cabeceras y abuso de payload, y (5) Cadena de suministro (<code>npm audit</code>: <strong>5 → 4 moderadas</strong>, <code>csv-parse 7.0.3</code>; 0 altas/críticas).</p>
         </div>
       </div>
     </section>
