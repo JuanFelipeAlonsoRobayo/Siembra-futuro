@@ -245,8 +245,8 @@ export const EstadoDeterminista = z.enum([...EstadoTramite.options, ...EstadoGra
 
 export const ContextoExplicacion = z
   .discriminatedUnion('tipo', [
-    z.object({ tipo: z.literal('TRAMITE'), perfil: SolicitudLineaDeTiempo }),
-    z.object({ tipo: z.literal('GRATUIDAD'), criterios: SolicitudEvaluacionGratuidad }),
+    z.object({ tipo: z.literal('TRAMITE'), perfil: SolicitudLineaDeTiempo }).strict(),
+    z.object({ tipo: z.literal('GRATUIDAD'), criterios: SolicitudEvaluacionGratuidad }).strict(),
   ])
   .meta({ id: 'ContextoExplicacion' });
 

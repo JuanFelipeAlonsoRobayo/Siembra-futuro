@@ -5,6 +5,7 @@ import { ErrorContenidoNoSoportado } from '@/shared/infrastructure/http/problema
 import { ErrorDominio } from '@/shared/kernel';
 
 const esquema = z.object({ a: z.string() });
+const esquemaAnidado = z.object({ a: z.object({ b: z.string() }).strict() });
 
 function peticion(cuerpo: BodyInit | null): Request {
   return new Request('http://localhost/api/v1/prueba', {
@@ -38,6 +39,18 @@ describe('leerCuerpo: contrato de entrada (NFR-05)', () => {
     expect(error).toMatchObject({
       codigo: 'PII_PROHIBIDA',
       detalles: { errores: [{ campo: 'nuip', codigo: 'CAMPO_NO_PERMITIDO' }] },
+    });
+    expect(JSON.stringify(error)).not.toContain('VALOR-SECRETO');
+  });
+
+  it('rechaza un campo desconocido anidado e informa su ruta, no su valor', async () => {
+    const error = await leerCuerpo(
+      peticion('{"a":{"b":"x","nuip":"VALOR-SECRETO"}}'),
+      esquemaAnidado,
+    ).catch((e: unknown) => e);
+    expect(error).toMatchObject({
+      codigo: 'PII_PROHIBIDA',
+      detalles: { errores: [{ campo: 'a.nuip', codigo: 'CAMPO_NO_PERMITIDO' }] },
     });
     expect(JSON.stringify(error)).not.toContain('VALOR-SECRETO');
   });

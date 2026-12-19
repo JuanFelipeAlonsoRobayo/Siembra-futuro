@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z, ZodError } from 'zod';
 import { ErrorDominio } from '@/shared/kernel';
 import { ErrorContenidoNoSoportado } from './problema';
 
@@ -7,6 +7,21 @@ export const MAX_BYTES_CUERPO = 4096;
 
 function cuerpoDemasiadoGrande(): ErrorDominio {
   return new ErrorDominio('CUERPO_DEMASIADO_GRANDE', 'La solicitud es demasiado grande.');
+}
+
+function camposNoPermitidos(campos: readonly string[]): ErrorDominio {
+  return new ErrorDominio(
+    'PII_PROHIBIDA',
+    'La solicitud incluye campos que el servidor no acepta. Solo se usan fecha de nacimiento, sexo registrado y municipio; el alias se queda en su navegador.',
+    'PII_PROHIBIDA',
+    {
+      errores: campos.map((campo) => ({
+        campo,
+        codigo: 'CAMPO_NO_PERMITIDO',
+        mensaje: 'Campo no permitido (Ley 1581 de 2012).',
+      })),
+    },
+  );
 }
 
 /**
@@ -65,19 +80,18 @@ export async function leerCuerpo<T extends z.ZodObject>(
   }
   const permitidos = new Set(Object.keys(esquema.shape));
   const rechazados = Object.keys(cuerpo).filter((campo) => !permitidos.has(campo));
-  if (rechazados.length > 0) {
-    throw new ErrorDominio(
-      'PII_PROHIBIDA',
-      'La solicitud incluye campos que el servidor no acepta. Solo se usan fecha de nacimiento, sexo registrado y municipio; el alias se queda en su navegador.',
-      'PII_PROHIBIDA',
-      {
-        errores: rechazados.map((campo) => ({
-          campo,
-          codigo: 'CAMPO_NO_PERMITIDO',
-          mensaje: 'Campo no permitido (Ley 1581 de 2012).',
-        })),
-      },
-    );
+  if (rechazados.length > 0) throw camposNoPermitidos(rechazados);
+  try {
+    return esquema.parse(cuerpo);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const anidados = error.issues.flatMap((issue) =>
+        issue.code === 'unrecognized_keys'
+          ? issue.keys.map((clave) => [...issue.path, clave].join('.'))
+          : [],
+      );
+      if (anidados.length > 0) throw camposNoPermitidos(anidados);
+    }
+    throw error;
   }
-  return esquema.parse(cuerpo);
 }
